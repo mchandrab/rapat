@@ -47,7 +47,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - **Foto peserta** diambil langsung dari kamera perangkat (input `capture="environment"`); bila perangkat tidak mendukung `capture`, browser menampilkan pemilih berkas biasa.
 - **Tanda tangan** digambar di layar (canvas) dan dikirim sebagai PNG data URL; bukan foto tanda tangan di kertas.
 - Foto dan tanda tangan **wajib** ada sebelum presensi dicatat. Bila salah satu tidak valid, presensi dibatalkan dan tidak ada baris `presensi`, `transport_pembayaran`, atau pengurangan kas.
-- Keduanya disimpan di disk **privat** (`storage/app/private/presensi/{rapat_id}/{peserta_id}/foto.<ext>` dan `tte.png`), tidak pernah disajikan sebagai URL publik, dan disembunyikan dari serialisasi model.
+- Keduanya disimpan di disk **privat** (`storage/app/private/presensi/{tanggal}-{slug-judul-rapat}/{no_anggota}/foto.<ext>` dan `tte.png`), tidak pernah disajikan sebagai URL publik, dan disembunyikan dari serialisasi model.
 - **Retensi: disimpan terus tanpa penghapusan.** Tidak ada pembersihan otomatis; penghapusan hanya mungkin melalui tindakan manual yang diaudit, di luar lingkup aplikasi ini.
 - Batas: foto maksimal 5 MB; tanda tangan PNG maksimal 2 MB dan wajib berisi PNG asli (magic byte diperiksa server).
 - Berkas yang wajib diperbarui: `docs/03-technical/SECURITY_PRIVACY.md`, `docs/03-technical/DATABASE_SCHEMA.md`, `docs/02-workflows/SOP_PRESENSI_DAN_TRANSPORT.md`, `docs/02-workflows/ALUR_PROSES_SEMUA_ROLE.md`, `docs/05-quality/TESTING.md`, `docs/04-development/IMPLEMENTATION_PLAN.md`.
@@ -145,7 +145,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 ## D-034 - Mode Presensi 2x (Datang–Pulang) dipakai untuk semua agenda [FINAL, 3 November 2026]
 - **Menggantikan D-024.** Aplikasi dipakai untuk seluruh agenda rapat, bukan hanya RAT. Mode Presensi 2x (Datang–Pulang) dibangun penuh dan boleh dipilih Admin per rapat; Mode Presensi 1x tetap tersedia.
 - **Kedatangan:** peserta dipindai, foto + tanda tangan wajib, nominal transport dihitung server lalu **dikunci**. Tidak ada uang diserahkan dan kas Scanner tidak dipakai saat datang.
-- **Kepulangan:** peserta dipindai lagi dan hanya membutuhkan token QR (tanpa foto/tanda tangan). Uang transport diambil dari kas **Scanner yang mencatat pulang**, boleh berbeda dari Scanner pencatat datang. Resi terbit saat pulang.
+- **Kepulangan:** peserta dipindai lagi dan hanya membutuhkan QR atau Nomor Buku Anggota (tanpa foto/tanda tangan). Uang transport diambil dari kas **Scanner yang mencatat pulang**, boleh berbeda dari Scanner pencatat datang. Resi terbit saat pulang.
 - Kepulangan dan pembayaran berhasil **bersama atau tidak sama sekali**; satu pembayaran per peserta. Bila kas Scanner tidak cukup, kepulangan tidak tercatat dan peserta diarahkan ke Scanner lain.
 - **Datang tetapi tidak pernah pulang:** tetap dihitung hadir untuk kuorum, hak transportnya **hangus** dan tidak dibayarkan. Pemindaian pulang masih dapat dilakukan sampai Admin menetapkan rapat **Selesai** atau **Dibatalkan**.
 - Doorprize tetap memakai popup "masih ada / sudah pulang" sebagai pemeriksaan kehadiran manusia; pemenang yang gugur tidak boleh ikut undian berikutnya. Tidak ada pengecualian "hadir menurut pembawa acara, tetap dibayar".
@@ -164,7 +164,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 
 ## D-036 - Helpdesk tidak dapat melakukan presensi [FINAL, 4 November 2026]
 - Helpdesk **tidak dapat mencatat, mengubah, membatalkan, atau mengoreksi presensi** dalam keadaan apa pun.
-- Presensi datang/pulang hanya dilakukan Scanner melalui token QR atau token cadangan yang tetap melewati validasi server yang sama. Masalah identitas, status anggota, atau verifikasi ditangani Helpdesk sebelum peserta kembali ke Scanner.
+- Presensi datang/pulang hanya dilakukan Scanner melalui QR undangan atau Nomor Buku Anggota yang diketik, keduanya melewati validasi server yang sama. Masalah identitas, status anggota, atau verifikasi ditangani Helpdesk sebelum peserta kembali ke Scanner.
 - Tidak ada fitur "presensi manual darurat Helpdesk". Gangguan koneksi tetap mengikuti D-032: pemindaian berhenti total dan tidak diganti catatan manual.
 - Berkas yang wajib diperbarui: `BUSINESS_RULES.md`, `PRD.md`, `ROLE_PERMISSION_MATRIX.md`, `USER_FLOW.md`, `TESTING.md`, `ACCEPTANCE_CRITERIA.md`.
 

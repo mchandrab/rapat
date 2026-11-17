@@ -68,7 +68,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-QR-02 | Scanner atau Keuangan membuka undangan | 403 |
 | T-QR-03 | Peserta belum Verified dibuka undangannya | 404, tidak ada QR |
 | T-QR-04 | Dua peserta berbeda | QR berbeda, token masing-masing |
-| T-QR-05 | Halaman pindai | Kontrol kamera dan kolom token manual sama-sama ada |
+| T-QR-05 | Halaman pindai | Kontrol kamera dan kolom Nomor Buku Anggota sama-sama ada |
 | T-KAS-09 | Ambang peringatan kosong | Dipakai 5 × nominal dasar transport |
 | T-KAS-10 | Sisa kas di bawah ambang | Banner "Kas menipis" di Kas Saya dan badge di Kas Scanner; scan tetap boleh |
 | T-KAS-11 | Alokasi baru sebelum dikonfirmasi | Status `menunggu`, `diterima_pada` kosong; scan ditolak dengan pesan konfirmasi terima kas |

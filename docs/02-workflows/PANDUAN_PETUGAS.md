@@ -9,7 +9,7 @@
 - Helpdesk menyelesaikan verifikasi; hanya peserta **Verified** yang punya QR.
 - Keuangan mencatat kas awal tiap Scanner. Scanner menekan **Saya sudah menerima kas** sebelum memindai apa pun.
 - Uji sekali: scan satu peserta uji, lalu koreksi bila perlu (koreksi diaudit).
-- Uji kamera QR sekali di laptop: jalankan `php artisan serve`, buka `http://localhost:8000/kas-saya`, izinkan kamera. Alternatif: `http://rapat.localhost` setelah menekan **Apache → Reload** di Laragon. Kamera hanya aktif di `localhost` atau HTTPS, **tidak** di `http://rapat.test`.
+- Uji kamera QR sekali di laptop: jalankan `php artisan serve`, buka `http://localhost:8000/scan`, izinkan kamera. Alternatif: `http://rapat.localhost` setelah menekan **Apache → Reload** di Laragon. Kamera hanya aktif di `localhost` atau HTTPS, **tidak** di `http://rapat.test`.
 
 ## Admin
 
@@ -42,15 +42,16 @@ Informasi jadwal, status, dan kriteria kelayakan tersedia baca-saja di Dashboard
 
 ## Scanner
 
-1. Buka **Scan QR** di HP. Kamera aktif otomatis bila izin sudah pernah diberikan; kolom token manual selalu tersedia.
-2. Arahkan kamera ke QR undangan peserta. Sistem menampilkan nama, nominal transport, dan sisa kas.
-3. Jika muncul peringatan **Kas menipis**, lanjutkan sampai kas habis; jangan meminjam kas Scanner lain.
-4. Jika saldo tidak cukup untuk nominal peserta, scan ditolak — arahkan peserta ke Keuangan, jangan mencatat manual.
-5. Cek **Kas Saya** untuk melihat kas awal, terpakai, dan sisa.
+Pada HP, semua menu Scanner berada di **Bottom Navigation Bar**: **Dashboard**, **Kas Saya**, **Scan QR**, **Status Koneksi**, dan **Akun**. Setiap menu membuka halamannya sendiri; **Kas Saya** hanya menampilkan kas dan riwayat pembayaran, sedangkan pemindaian dilakukan di **Scan QR**.
+
+1. Buka **Scan QR** di HP. Berikan izin kamera satu kali; kamera yang sama tetap aktif untuk scan berikutnya dan foto peserta. Bila QR tidak terbaca, ketik **Nomor Buku Anggota** (15 digit) pada kolom di bawah kamera.
+2. Arahkan kamera ke QR undangan. Cocokkan popup data anggota—nama, Nomor Buku Anggota, jenis, status anggota, dan status Verified—dengan orang yang hadir.
+3. Bila data sesuai, lanjutkan ke foto dan tanda tangan. Tekan **Ambil foto dari kamera aktif**, lalu minta peserta menggambar tanda tangan di layar.
+4. Simpan presensi. Setelah berhasil, resi tampil langsung pada tahap akhir; serahkan uang hanya setelah respons sukses.
+5. Jika muncul peringatan **Kas menipis**, lanjutkan sampai kas habis; jangan meminjam kas Scanner lain. Jika saldo tidak cukup, scan ditolak dan peserta diarahkan ke Scanner lain.
 6. **Status Koneksi** hanya informasi; aplikasi berjalan online saja dan pemindaian berhenti total saat koneksi putus (D-032).
-7. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk mencatat kehadiran + foto/TTE (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang, jadi pastikan kas Anda cukup. Peserta yang tidak pulang tetap dihitung hadir, tetapi transportnya hangus (D-034).
+7. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk data anggota + foto/TTE (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang.
 8. Lihat **Ringkasan Kuorum** di Dashboard Scanner. Angka hadir, target, populasi, persentase, dan kekurangan diperbarui otomatis setiap 10 detik.
-9. Dashboard juga menampilkan jadwal, mode, dan status gerbang presensi secara baca-saja.
 
 Papan untuk layar umum tersedia di `/papan-kuorum`. Halaman ini dapat dibuka tanpa login dan hanya menampilkan angka agregat, bukan nama/NBA peserta.
 
@@ -71,7 +72,7 @@ Keuangan tidak dapat mengubah SHU, doorprize, atau parameter rapat.
 |---|---|
 | Scan ditolak "kas belum diterima" | Scanner menekan **Saya sudah menerima kas** di **Kas Saya** |
 | Scan ditolak "kas tidak cukup" | Catat di kertas, arahkan ke Keuangan; jangan memindai peserta lain sebagai pengganti |
-| QR tidak terbaca | Minta token manual dari petugas; token hanya berlaku untuk rapat itu |
+| QR tidak terbaca | Ketik Nomor Buku Anggota peserta (15 digit); hanya berlaku untuk rapat ini |
 | Anggota Nonaktif | Undangan tidak dapat dipakai; arahkan ke Helpdesk untuk verifikasi status |
 | Halaman lambat | Laporkan ke Admin; jalankan `php artisan erat:benchmark` untuk mengukur |
 | Data perlu dipulihkan | Hentikan input, hubungi Admin teknis; jangan menjalankan restore sendiri |

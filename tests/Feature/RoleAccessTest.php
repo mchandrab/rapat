@@ -19,7 +19,7 @@ class RoleAccessTest extends TestCase
         return [
             'admin' => ['admin', ['dashboard', 'anggota.index', 'rapat.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'doorprize.index', 'doorprize.undian', 'audit.index', 'integrasi.index'], []],
             'helpdesk' => ['helpdesk', ['dashboard', 'anggota.index', 'verifikasi.index', 'undangan.index'], ['shu.index', 'integrasi.index', 'kas.index', 'audit.index', 'kas-saya', 'rekonsiliasi']],
-            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'sinkron'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
+            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'sinkron', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
             'keuangan' => ['keuangan', ['dashboard', 'kas.index', 'rekonsiliasi', 'transport'], ['anggota.index', 'shu.index', 'integrasi.index', 'verifikasi.index', 'kas-saya']],
         ];
     }
@@ -41,6 +41,43 @@ class RoleAccessTest extends TestCase
     public function test_tamu_diarahkan_ke_login(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');
+    }
+
+    public function test_menu_bawah_scanner_berisi_lima_menu_utama_berurutan(): void
+    {
+        $scanner = User::factory()->create(['role' => 'scanner']);
+
+        $html = $this->actingAs($scanner)->get(route('dashboard'))->assertOk()->getContent();
+        $nav = substr($html, (int) strpos($html, 'class="erat-bottom-nav '));
+
+        $posisi = [];
+        foreach (['Dashboard', 'Kas Saya', 'Scan QR', 'Status Koneksi', 'Akun'] as $label) {
+            $posisi[$label] = strpos($nav, '<span class="erat-bottom-nav-label">'.$label.'</span>');
+            $this->assertNotFalse($posisi[$label], "Menu {$label} tidak ada di bottom nav.");
+        }
+
+        $urut = $posisi;
+        asort($urut);
+        $this->assertSame(array_keys($posisi), array_keys($urut));
+    }
+
+    #[DataProvider('halamanPerRole')]
+    public function test_menu_bawah_memuat_seluruh_menu_role(string $role, array $diizinkan, array $ditolak): void
+    {
+        $user = User::factory()->create(['role' => $role]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $response->assertSeeHtml('class="erat-bottom-nav d-lg-none d-print-none"');
+
+        $html = $response->getContent();
+        $nav = substr($html, (int) strpos($html, 'class="erat-bottom-nav '));
+
+        foreach (config('menu.'.$role) as $grup) {
+            foreach ($grup['items'] as $item) {
+                $this->assertStringContainsString(route($item['route']), $nav);
+                $this->assertStringContainsString(e($item['label']), $nav);
+            }
+        }
     }
 
     public function test_petugas_bisa_masuk_dan_keluar(): void
@@ -156,7 +193,7 @@ class RoleAccessTest extends TestCase
         $this->actingAs($scanner)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Mode Presensi 2x (Datang–Pulang)')
-            ->assertSee('Gerbang presensi')
+            ->assertSee('Presensi belum dibuka Admin')
             ->assertDontSee('Kriteria kelayakan')
             ->assertDontSee('Konfigurasi transport');
 
@@ -236,8 +273,7 @@ class RoleAccessTest extends TestCase
         $scanner = User::factory()->create(['role' => 'scanner']);
         $this->actingAs($scanner)->get(route('dashboard'))
             ->assertOk()
-            ->assertSeeInOrder(['Utama', 'Operasional'])
-            ->assertSee('Status Koneksi')
+            ->assertSeeInOrder(['Utama', 'Dashboard', 'Kas Saya', 'Scan QR', 'Status Koneksi', 'Akun'])
             ->assertDontSee('Pengaturan');
 
         $keuangan = User::factory()->create(['role' => 'keuangan']);

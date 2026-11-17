@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Anggota;
+use App\Models\LogUndangan;
 use App\Models\Peserta;
 use App\Models\Rapat;
 use App\Services\PenilaianKelayakan;
@@ -34,7 +35,7 @@ new class extends Component
 
     public string $pesan = '';
 
-    public ?string $urlCetak = null;
+    public ?array $notifikasiUndangan = null;
 
     public function updated(string $properti): void
     {
@@ -110,6 +111,11 @@ new class extends Component
         $this->undangan($anggotaId, 'wa');
     }
 
+    public function tutupNotifikasiUndangan(): void
+    {
+        $this->notifikasiUndangan = null;
+    }
+
     public function cetakUndangan(int $anggotaId): void
     {
         $this->undangan($anggotaId, 'cetak');
@@ -127,10 +133,22 @@ new class extends Component
 
         $log = (new UndanganPeserta)->kirim($peserta, auth()->user(), $metode);
 
-        $this->urlCetak = $metode === 'cetak' ? route('undangan.cetak', $peserta) : null;
-        $this->pesan = $log->detail_error ?? ($metode === 'cetak'
-            ? 'Undangan dicetak dan dicatat pada Riwayat Undangan.'
-            : 'Permintaan kirim WhatsApp diterima Fonnte dan dicatat pada Riwayat Undangan.');
+        if ($metode === 'wa') {
+            $gagal = $log->status === LogUndangan::GAGAL;
+            $this->notifikasiUndangan = [
+                'berhasil' => ! $gagal,
+                'judul' => $gagal ? 'Pesan gagal dikirim' : 'Pesan berhasil dikirim',
+                'pesan' => $gagal
+                    ? ($log->detail_error ?? 'Fonnte menolak pengiriman undangan.')
+                    : null,
+            ];
+            $this->pesan = '';
+            $this->dispatch('notifikasi-undangan-tampil');
+
+            return;
+        }
+
+        $this->pesan = 'Undangan dibuka dan dicatat pada Riwayat Undangan.';
     }
 
     /**
@@ -212,12 +230,26 @@ new class extends Component
 ?>
 
 <div>
+    @if ($notifikasiUndangan)
+        <div class="position-fixed top-0 end-0 p-3" style="z-index: 1090; width: min(90vw, 420px)">
+            <div class="alert alert-{{ $notifikasiUndangan['berhasil'] ? 'success' : 'danger' }} alert-dismissible shadow" role="alert">
+                <div class="d-flex">
+                    <div><i class="ti ti-{{ $notifikasiUndangan['berhasil'] ? 'circle-check' : 'alert-circle' }} alert-icon"></i></div>
+                    <div>
+                        <h4 class="alert-title">{{ $notifikasiUndangan['judul'] }}</h4>
+                    @if ($notifikasiUndangan['pesan'])
+                            <div class="alert-description">{{ $notifikasiUndangan['pesan'] }}</div>
+                    @endif
+                    </div>
+                </div>
+                <button type="button" class="btn-close" wire:click="tutupNotifikasiUndangan" aria-label="Tutup notifikasi"></button>
+            </div>
+        </div>
+    @endif
+
     @if ($pesan !== '')
         <div class="alert alert-info" role="status">
             {{ $pesan }}
-            @if ($urlCetak)
-                <a href="{{ $urlCetak }}" target="_blank" rel="noopener" class="alert-link ms-1">Buka &amp; cetak undangan</a>
-            @endif
         </div>
     @endif
 
@@ -425,7 +457,7 @@ new class extends Component
                                         <span wire:loading.remove wire:target="kirimWhatsApp"><i class="ti ti-brand-whatsapp me-1"></i>Kirim WhatsApp</span>
                                         <span wire:loading wire:target="kirimWhatsApp" role="status"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Mengirim...</span>
                                     </button>
-                                    <button type="button" class="btn btn-outline-secondary" wire:click="cetakUndangan({{ $terpilih->id }})" wire:loading.attr="disabled" wire:target="cetakUndangan" @disabled($pesertaTerpilih->status_verifikasi !== 'verified')>
+                                    <button type="button" class="btn btn-outline-secondary" wire:click="cetakUndangan({{ $terpilih->id }})" wire:loading.attr="disabled" wire:target="cetakUndangan" onclick="const tab = window.open(@js(route('undangan.cetak', ['peserta' => $pesertaTerpilih, 'print' => 1])), '_blank'); if (tab) tab.opener = null;" @disabled($pesertaTerpilih->status_verifikasi !== 'verified')>
                                         <span wire:loading.remove wire:target="cetakUndangan"><i class="ti ti-printer me-1"></i>Cetak Undangan</span>
                                         <span wire:loading wire:target="cetakUndangan" role="status"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Menyiapkan...</span>
                                     </button>
@@ -448,3 +480,14 @@ new class extends Component
         <div class="modal-backdrop show"></div>
     @endif
 </div>
+
+@script
+<script>
+    let timerNotifikasiUndangan;
+
+    $wire.on('notifikasi-undangan-tampil', () => {
+        clearTimeout(timerNotifikasiUndangan);
+        timerNotifikasiUndangan = setTimeout(() => $wire.tutupNotifikasiUndangan(), 2000);
+    });
+</script>
+@endscript

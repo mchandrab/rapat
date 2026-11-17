@@ -2,7 +2,7 @@
 
 > **Status dokumen:** 7 November 2026. Database MySQL `erat_rukun` dapat direset dari aplikasi; setelah reset hanya akun Admin yang tersedia dan akun petugas lain dibuat melalui menu **Pengguna**.
 > **Fitur peserta aktif:** peserta rapat, penilaian kelayakan, keputusan Verified/Rejected, dan token QR tersimpan di database.
-> **Fitur presensi aktif:** presensi dibuka Admin, Scanner memindai QR (kamera atau token manual), mencatat kehadiran beserta foto dan tanda tangan, transport dipotong dari kas Scanner. Mode Presensi 2x (Datang-Pulang) tersedia per rapat dan membayar transport saat pulang (D-034); offline tidak dikerjakan (D-032).
+> **Fitur presensi aktif:** presensi dibuka Admin, Scanner memindai QR (kamera atau Nomor Buku Anggota), mencatat kehadiran beserta foto dan tanda tangan, transport dipotong dari kas Scanner. Mode Presensi 2x (Datang-Pulang) tersedia per rapat dan membayar transport saat pulang (D-034); offline tidak dikerjakan (D-032).
 > **Tujuan:** panduan langkah demi langkah untuk mencoba aplikasi dan menguji tiap role tanpa menebak tombol mana yang harus diklik.
 > **Aturan bisnis acuan:** `docs/01-business/BUSINESS_RULES.md` dan `DECISION_LOG.md`. Dokumen ini hanya menjelaskan alur, bukan mengganti aturan.
 
@@ -156,7 +156,7 @@ Scanner memegang kas dan melakukan presensi. Kas terikat pada **akun Scanner**, 
 9. Bila kas tidak cukup, presensi yang memerlukan pembayaran **ditolak**. Arahkan anggota ke Scanner lain.
 10. Bila transport menjadi **Rp0 (hangus)**, presensi tetap tercatat, tidak ada uang diserahkan, tidak ada resi, dan kas tidak berkurang.
 
-**Bila rapat memakai Mode Presensi 2x (Datang-Pulang):** tab **1. Datang** mencatat kehadiran, foto, tanda tangan, dan mengunci nominal tanpa menyerahkan uang. Tab **2. Pulang & Bayar** hanya memerlukan token QR; uang diambil dari kas Scanner yang mencatat pulang (boleh Scanner berbeda) dan resi terbit saat itu. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
+**Bila rapat memakai Mode Presensi 2x (Datang-Pulang):** tab **1. Datang** mencatat kehadiran, foto, tanda tangan, dan mengunci nominal tanpa menyerahkan uang. Tab **2. Pulang & Bayar** hanya memerlukan QR atau Nomor Buku Anggota; uang diambil dari kas Scanner yang mencatat pulang (boleh Scanner berbeda) dan resi terbit saat itu. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
 
 **Kebijakan koneksi:** aplikasi berjalan online. Halaman **Status Koneksi** menjelaskan bahwa pemindaian berhenti total saat koneksi putus; tidak ada antrean offline (D-032).
 
@@ -206,7 +206,7 @@ Urutan ini memakai fitur yang benar-benar tersimpan.
 | 24 | Keuangan | Buka **Rekonsiliasi** | Daftar kas per Scanner dengan sisa seharusnya dan tombol **Tutup kas**; selisih bukan nol ditolak bila catatan kosong |
 | 25 | Admin | Klik **Buka Presensi** saat rapat Verifikasi | Status tetap Verifikasi, badge "Presensi dibuka" muncul, audit `buka_presensi` tercatat |
 | 26 | Admin | Klik **Buka Presensi** lagi | Ditolak: presensi hanya dapat dibuka sekali |
-| 27 | Scanner | Masukkan token QR peserta Verified | Presensi tercatat, sisa kas berkurang sesuai nominal transport |
+| 27 | Scanner | Pindai QR atau masukkan Nomor Buku Anggota peserta Verified | Presensi tercatat, sisa kas berkurang sesuai nominal transport |
 | 28 | Scanner | Masukkan token yang sama lagi | Ditolak: peserta sudah tercatat presensi |
 | 29 | Scanner | Anggota Nonaktif, peserta belum Verified, atau token rapat lain | Ditolak dengan pesan masing-masing |
 | 30 | Scanner | Kas tidak cukup untuk nominal transport | Ditolak, arahkan anggota ke Scanner lain |
@@ -230,7 +230,7 @@ Urutan ini memakai fitur yang benar-benar tersimpan.
 | Rekonsiliasi kas | OK halaman berisi kas nyata dan form Tutup kas; selisih beralasan + audit (D-031) | - |
 | Konfirmasi penerimaan kas & ganti Scanner | OK konfirmasi terima kas (D-026) aktif; ganti Scanner = alokasi baru, saldo tidak dipindah | - |
 | Verifikasi tersimpan per rapat | ✅ keputusan, snapshot, dan token QR tersimpan di `peserta` | — |
-| QR undangan asli | ✅ QR dicetak dari token rapat (undangan.cetak) dan dibaca kamera atau token manual | — |
+| QR undangan asli | ✅ QR dicetak dari token rapat (undangan.cetak) dan dibaca kamera atau diketik sebagai Nomor Buku Anggota | — |
 | Kirim WhatsApp sungguhan | ✅ lewat Fonnte dari Integrasi v2.2; status maksimal `diterima_api` | — |
 | SHU Admin | ✅ input manual, koreksi beralasan, impor XLSX per tahun buku, total setahun, audit sebelum/sesudah | — |
 | Cek SHU publik | OK halaman `/cek-shu`: NBA + Turnstile, rate limit 10/menit, log 14 hari, purge harian | - |

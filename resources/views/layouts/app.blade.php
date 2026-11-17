@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'eRAT') — eRAT Koperasi Kredit Rukun</title>
     @include('layouts.partials.theme-init')
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler.min.css') }}?v={{ filemtime(public_path('vendor/tabler/tabler.min.css')) }}">
+    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler-icons.min.css') }}?v={{ filemtime(public_path('vendor/tabler/tabler-icons.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/erat.css') }}?v={{ filemtime(public_path('css/erat.css')) }}">
 </head>
-<body class="erat-app">
+<body class="erat-app @yield('body-class')">
 <a class="erat-skip-link" href="#konten-utama">Lewati ke konten utama</a>
 <div class="page erat-shell">
     <aside class="navbar navbar-vertical navbar-expand-lg" aria-label="Navigasi utama">
@@ -106,7 +106,22 @@
         </footer>
     </div>
 </div>
-<script src="{{ asset('vendor/tabler/tabler.min.js') }}"></script>
+
+@php($menuBawah = collect(config('menu.'.auth()->user()->role, []))->flatMap(fn ($grup) => $grup['items']))
+<nav class="erat-bottom-nav d-lg-none d-print-none" aria-label="Menu utama">
+    <div class="erat-bottom-nav-scroll">
+        @foreach ($menuBawah as $item)
+            @php($bawahActive = request()->routeIs(...($item['active'] ?? [$item['route']])))
+            <a href="{{ route($item['route']) }}" class="erat-bottom-nav-item {{ ($item['fab'] ?? false) ? 'erat-bottom-nav-item-fab' : '' }} {{ $bawahActive ? 'active' : '' }}"
+               title="{{ $item['label'] }}" @if ($bawahActive) aria-current="page" @endif>
+                <span class="erat-bottom-nav-icon"><i class="ti ti-{{ $item['icon'] }}" aria-hidden="true"></i></span>
+                <span class="erat-bottom-nav-label">{{ $item['label'] }}</span>
+            </a>
+        @endforeach
+    </div>
+</nav>
+
+<script src="{{ asset('vendor/tabler/tabler.min.js') }}?v={{ filemtime(public_path('vendor/tabler/tabler.min.js')) }}"></script>
 <script src="{{ asset('js/theme.js') }}?v={{ filemtime(public_path('js/theme.js')) }}"></script>
 </body>
 </html>

@@ -59,6 +59,9 @@ Route::post('/logout', function (Request $request) {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
 
+    // Halaman akun sendiri: identitas, tema, dan keluar. Tidak mengubah data pengguna.
+    Route::get('/akun', fn () => view('akun'))->name('akun');
+
     // Resi transport: hak akses dicek di controller (Scanner pembayar, Admin, Keuangan).
     Route::get('/resi/{kode}', [ResiController::class, 'show'])->name('resi.show');
 
@@ -140,6 +143,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:scanner')->group(function () {
+        Route::get('/scan', fn () => view('scanner.scan'))->name('scan');
         Route::get('/kas-saya', fn () => view('scanner.kas-saya'))->name('kas-saya');
         Route::post('/kas-saya/terima', [KasController::class, 'terima'])->name('kas.terima');
         Route::get('/sinkron', fn () => view('scanner.sinkron'))->name('sinkron');

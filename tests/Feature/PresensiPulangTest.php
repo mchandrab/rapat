@@ -259,8 +259,11 @@ class PresensiPulangTest extends TestCase
         $komponen = Livewire::test('presensi-scan')
             ->assertSee('1. Datang')
             ->set('mode', 'pulang')
-            ->assertSee('Catat Pulang')
             ->set('token', $token)
+            ->call('periksaToken')
+            ->assertSee($peserta->anggota->nama)
+            ->call('lanjutKeBukti')
+            ->assertSee('Konfirmasi Pulang')
             ->call('scan');
 
         $this->assertTrue($komponen->instance()->berhasil);

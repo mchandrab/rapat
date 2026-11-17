@@ -275,14 +275,14 @@ class KuorumTest extends TestCase
         $this->actingAs($scanner)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Ringkasan Kuorum')
+            ->assertSee('Kategori Kehadiran')
             ->assertSee('Rapat Scanner');
 
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Ringkasan Kuorum');
+            ->assertDontSee('Kategori Kehadiran');
     }
 
     public function test_dashboard_admin_menampilkan_angka_kuorum_nyata(): void

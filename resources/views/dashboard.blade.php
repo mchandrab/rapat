@@ -8,7 +8,17 @@
     $role = auth()->user()->role;
     $rapatModel = \App\Models\Rapat::query()->latest('id')->first();
     $rapat = Demo::rapat();
-    $peserta = $rapatModel?->peserta()->with('anggota')->get() ?? collect();
+    // Dashboard hanya butuh jumlah per status, bukan seluruh baris peserta.
+    $statusPeserta = $rapatModel === null ? collect() : $rapatModel->peserta()
+        ->selectRaw('status_verifikasi, count(*) as jumlah')
+        ->groupBy('status_verifikasi')
+        ->pluck('jumlah', 'status_verifikasi');
+    $jumlahPeserta = (int) $statusPeserta->sum();
+    $hitungPeserta = fn (string $status): int => (int) ($statusPeserta[$status] ?? 0);
+    // Antrean Helpdesk dibatasi 50 baris; sisanya lewat halaman Verifikasi.
+    $antrean = $role === 'helpdesk' && $rapatModel !== null
+        ? $rapatModel->peserta()->with('anggota')->where('status_verifikasi', 'pending')->latest('id')->limit(50)->get()
+        : collect();
     $undanganGagal = $rapatModel?->id === null ? 0 : \App\Models\LogUndangan::query()
         ->where('rapat_id', $rapatModel->id)
         ->where('status', \App\Models\LogUndangan::GAGAL)
@@ -23,13 +33,38 @@
     $kuorum = $rapatModel === null ? null : (new Kuorum)->hitung($rapatModel);
     $totalTerbayar = (float) $kas->sum(fn ($row) => (float) ($row->terbayar_total ?? 0));
     $aktivitas = \App\Models\LogAudit::query()->with('aktor')->latest('id')->limit(5)->get();
+
+    // Dashboard Scanner (Material 3): tanggal Indonesia, chip sisa kas, status hero, dan log registrasi.
+    $bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $hariIni = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][now()->dayOfWeek]
+        .', '.now()->format('j').' '.$bulan[now()->month - 1].' '.now()->year;
+    $statusHero = match ($rapatModel?->status) {
+        \App\Models\Rapat::BERLANGSUNG => 'is-live',
+        \App\Models\Rapat::SELESAI => 'is-done',
+        \App\Models\Rapat::DIBATALKAN => 'is-off',
+        default => 'is-wait',
+    };
+    $registrasi = $role !== 'scanner' || $rapatModel === null ? collect() : \App\Models\Presensi::query()
+        ->with('peserta.anggota')
+        ->whereHas('peserta', fn ($q) => $q->where('rapat_id', $rapatModel->id))
+        ->orderByDesc('datang_at')
+        ->orderByDesc('id')
+        ->limit(5)
+        ->get();
+    $jumlahRegistrasi = $role !== 'scanner' || $rapatModel === null ? 0 : \App\Models\Presensi::query()
+        ->whereHas('peserta', fn ($q) => $q->where('rapat_id', $rapatModel->id))
+        ->count();
+    $persenTarget = (int) ($kuorum['target'] ?? 0) === 0
+        ? 0.0
+        : min(100.0, round($kuorum['hadir'] / $kuorum['target'] * 100, 1));
 @endphp
 
 @section('title', 'Dashboard')
 @section('pretitle', ucfirst($role))
+@section('body-class', $role === 'scanner' ? 'erat-halaman-m3' : '')
 
 @section('content')
-    @if (in_array($role, ['helpdesk', 'scanner', 'keuangan'], true))
+    @if (in_array($role, ['helpdesk', 'keuangan'], true))
         @include('partials.rapat-ringkas')
     @endif
 
@@ -43,8 +78,8 @@
         <div class="row row-cards mb-3">
             @foreach ([
                 ['Data Anggota', (string) \App\Models\Anggota::query()->count(), 'users', 'bg-blue-lt text-blue'],
-                ['Peserta Verified', $peserta->where('status_verifikasi', 'verified')->count().' / '.$peserta->count(), 'checks', 'bg-green-lt text-green'],
-                ['Menunggu Verifikasi', $peserta->where('status_verifikasi', 'pending')->count(), 'clock', 'bg-yellow-lt text-yellow'],
+                ['Peserta Verified', $hitungPeserta('verified').' / '.$jumlahPeserta, 'checks', 'bg-green-lt text-green'],
+                ['Menunggu Verifikasi', $hitungPeserta('pending'), 'clock', 'bg-yellow-lt text-yellow'],
                 ['Kuorum', $kuorum === null ? '0 / 0' : $kuorum['hadir'].' / '.$kuorum['target'], 'users-group', 'bg-azure-lt text-azure'],
             ] as [$label, $value, $icon, $tone])
                 <div class="col-sm-6 col-lg-3">
@@ -68,23 +103,23 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2">
                             <span>Keputusan verifikasi anggota</span>
-                            <span class="text-secondary">{{ $peserta->where('status_verifikasi', 'verified')->count() }} dari {{ $peserta->count() }} peserta</span>
+                            <span class="text-secondary">{{ $hitungPeserta('verified') }} dari {{ $jumlahPeserta }} peserta</span>
                         </div>
                         <div class="progress mb-3">
-                            <div class="progress-bar bg-primary" style="width: {{ round($peserta->where('status_verifikasi', 'verified')->count() / max($peserta->count(), 1) * 100) }}%"></div>
+                            <div class="progress-bar bg-primary" style="width: {{ round($hitungPeserta('verified') / max($jumlahPeserta, 1) * 100) }}%"></div>
                         </div>
                         <div class="row g-3">
                             <div class="col-4">
                                 <div class="text-secondary small">Verified</div>
-                                <div class="h2 mb-0">{{ $peserta->where('status_verifikasi', 'verified')->count() }}</div>
+                                <div class="h2 mb-0">{{ $hitungPeserta('verified') }}</div>
                             </div>
                             <div class="col-4">
                                 <div class="text-secondary small">Pending</div>
-                                <div class="h2 mb-0">{{ $peserta->where('status_verifikasi', 'pending')->count() }}</div>
+                                <div class="h2 mb-0">{{ $hitungPeserta('pending') }}</div>
                             </div>
                             <div class="col-4">
                                 <div class="text-secondary small">Rejected</div>
-                                <div class="h2 mb-0">{{ $peserta->where('status_verifikasi', 'rejected')->count() }}</div>
+                                <div class="h2 mb-0">{{ $hitungPeserta('rejected') }}</div>
                             </div>
                         </div>
                         <div class="text-secondary small mt-3">
@@ -153,8 +188,8 @@
     @if ($role === 'helpdesk')
         <div class="row row-cards mb-3">
             @foreach ([
-                ['Antrean Verifikasi', $peserta->where('status_verifikasi', 'pending')->count(), 'clock', 'bg-yellow-lt text-yellow'],
-                ['Verified Hari Ini', $peserta->where('status_verifikasi', 'verified')->count(), 'checks', 'bg-green-lt text-green'],
+                ['Antrean Verifikasi', $hitungPeserta('pending'), 'clock', 'bg-yellow-lt text-yellow'],
+                ['Verified Hari Ini', $hitungPeserta('verified'), 'checks', 'bg-green-lt text-green'],
                 ['Undangan Gagal', $undanganGagal, 'alert-triangle', 'bg-red-lt text-red'],
             ] as [$label, $value, $icon, $tone])
                 <div class="col-sm-6 col-lg-4">
@@ -182,7 +217,7 @@
                 <table class="table table-vcenter mb-0">
                     <thead><tr><th>Anggota</th><th>Kelayakan</th><th>Status</th></tr></thead>
                     <tbody>
-                        @forelse ($peserta->where('status_verifikasi', 'pending') as $row)
+                        @forelse ($antrean as $row)
                             <tr>
                                 <td>
                                     <div>{{ $row->anggota?->nama ?? '—' }}</div>
@@ -205,60 +240,151 @@
     @endif
 
     @if ($role === 'scanner')
-        <div class="row row-cards">
-            <div class="col-lg-7">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="text-center py-4">
-                            <span class="avatar avatar-xl bg-primary-lt text-primary mb-3"><i class="ti ti-scan" style="font-size:2rem"></i></span>
-                            <h3>Pindai QR Undangan</h3>
-                            <p class="text-secondary mb-3">Presensi baru aktif setelah Admin membuka presensi pada hari-H.</p>
-                            <div class="mx-auto" style="max-width:320px">
-                                @if ($rapatModel?->presensiDibuka())
-                                    <span class="badge bg-green-lt text-green mb-3">Presensi dibuka</span>
-                                    <p class="text-secondary mb-3">Pindai QR peserta Verified dari halaman Kas Saya.</p>
-                                    <a href="{{ route('kas-saya') }}" class="btn btn-primary w-100">
-                                        <i class="ti ti-scan me-1"></i>Buka Pemindai
-                                    </a>
-                                @else
-                                    <span class="badge bg-secondary-lt text-secondary mb-3">Presensi belum dibuka</span>
-                                    <p class="text-secondary mb-3">Presensi aktif setelah Admin membuka presensi pada hari-H.</p>
-                                    <a href="{{ route('kas-saya') }}" class="btn btn-outline-primary w-100">Lihat Kas Saya</a>
-                                @endif
+        <div class="erat-m3 mx-auto">
+            {{-- Sapaan: pola header aplikasi mobile Material 3. --}}
+            <div class="erat-m3-sapa">
+                <div>
+                    <p class="erat-m3-tanggal">{{ $hariIni }}</p>
+                    <h2 class="erat-m3-halo">Halo, {{ auth()->user()->name }} 👋</h2>
+                    <span class="erat-m3-pill">
+                        <i class="ti ti-id-badge" aria-hidden="true"></i>Petugas Scanner
+                    </span>
+                </div>
+                <a href="{{ route('kas-saya') }}" class="erat-m3-info">
+                    <span class="erat-m3-info-ikon"><i class="ti ti-wallet" aria-hidden="true"></i></span>
+                    <span class="erat-m3-info-teks">
+                        <span class="erat-m3-info-label">Sisa kas saya</span>
+                        <span class="erat-m3-info-nilai">{{ $kasSaya === null ? '—' : Demo::rupiah($kasSaya->sisa()) }}</span>
+                    </span>
+                </a>
+            </div>
+
+            {{-- Kartu status kuorum hari ini. --}}
+            <div class="erat-m3-hero">
+                <span class="erat-m3-orb erat-m3-orb-a" aria-hidden="true"></span>
+                <span class="erat-m3-orb erat-m3-orb-b" aria-hidden="true"></span>
+
+                <div class="erat-m3-hero-top">
+                    <span class="erat-m3-hero-label">
+                        <i class="ti ti-users" aria-hidden="true"></i>
+                        Statistik Kuorum eRAT {{ $rapatModel?->tgl_rapat->year ?? now()->year }}
+                    </span>
+                    <span class="erat-m3-status {{ $statusHero }}">{{ $rapatModel?->labelStatus() ?? 'Belum ada rapat' }}</span>
+                </div>
+
+                <div class="erat-m3-hero-utama">
+                    <p class="erat-m3-hero-ket">Total Anggota Hadir Fisik</p>
+                    <div class="erat-m3-hero-angka">
+                        <span class="erat-m3-hero-besar">{{ $kuorum['hadir'] ?? 0 }}</span>
+                        <span class="erat-m3-hero-target">/ {{ $kuorum['target'] ?? 0 }} Peserta</span>
+                    </div>
+                    <div class="erat-m3-bar" role="progressbar" aria-valuenow="{{ $kuorum['hadir'] ?? 0 }}"
+                         aria-valuemin="0" aria-valuemax="{{ $kuorum['target'] ?? 0 }}" aria-label="Kehadiran terhadap target kuorum">
+                        <div class="erat-m3-bar-isi" style="width: {{ $persenTarget }}%"></div>
+                    </div>
+                    <p class="erat-m3-hero-persen">{{ $persenTarget }}% — Kuorum {{ ($kuorum['tercapai'] ?? false) ? 'tercapai' : 'belum tercapai' }}</p>
+                </div>
+
+                {{-- Konteks rapat + nama lengkap mode presensi yang berlaku. --}}
+                <div class="erat-m3-hero-meta">
+                    <p class="fw-semibold">{{ $rapatModel?->judul ?? 'Belum ada rapat yang disiapkan Admin' }}</p>
+                    @if ($rapatModel !== null)
+                        <p>
+                            <i class="ti ti-clock" aria-hidden="true"></i>
+                            Presensi {{ $rapatModel->jam_mulai_presensi }} WIB · {{ $rapatModel->labelModePresensi() }}
+                        </p>
+                    @endif
+                </div>
+
+                @if ($rapatModel?->presensiDibuka())
+                    <a href="{{ route('scan') }}" class="erat-m3-cta">
+                        <i class="ti ti-qrcode" aria-hidden="true"></i>Scan QR Peserta eRAT
+                    </a>
+                @else
+                    <span class="erat-m3-cta is-mati" aria-disabled="true">
+                        <i class="ti ti-lock" aria-hidden="true"></i>Presensi belum dibuka Admin
+                    </span>
+                @endif
+            </div>
+
+            {{-- Kas hanya muncul sebagai peringatan; rincian lengkap ada di halaman Kas Saya. --}}
+            @if ($rapatModel !== null && ($kasSaya === null
+                || $kasSaya->status === \App\Models\KasScanner::MENUNGGU
+                || ($kasSaya->status === \App\Models\KasScanner::AKTIF && $kasSaya->sisa() < $rapatModel->batasPeringatan())))
+                <a href="{{ route('kas-saya') }}" class="erat-m3-notif {{ $kasSaya === null ? 'is-netral' : 'is-warning' }}">
+                    <i class="ti {{ $kasSaya === null ? 'ti-info-circle' : 'ti-alert-triangle' }}" aria-hidden="true"></i>
+                    <span>
+                        @if ($kasSaya === null)
+                            Kas awal belum dialokasikan Keuangan — presensi yang memerlukan pembayaran ditolak.
+                        @elseif ($kasSaya->status === \App\Models\KasScanner::MENUNGGU)
+                            Kas sudah diserahkan. Hitung dan konfirmasi penerimaan di Kas Saya.
+                        @else
+                            Kas menipis: sisa {{ Demo::rupiah($kasSaya->sisa()) }}. Arahkan anggota ke Scanner lain bila habis.
+                        @endif
+                    </span>
+                </a>
+            @endif
+
+            {{-- Ringkasan kategori kehadiran. --}}
+            <div class="erat-m3-card">
+                <div class="erat-m3-card-head">
+                    <h3>Kategori Kehadiran</h3>
+                    <span>Target {{ $kuorum['target'] ?? 0 }} Anggota</span>
+                </div>
+                <div class="erat-m3-cats">
+                    <div class="erat-m3-cat">
+                        <span class="erat-m3-cat-ikon is-biru"><i class="ti ti-user-check" aria-hidden="true"></i></span>
+                        <p class="erat-m3-cat-angka">{{ $kuorum['hadir'] ?? 0 }}</p>
+                        <p class="erat-m3-cat-label">Anggota Biasa</p>
+                    </div>
+                    <div class="erat-m3-cat">
+                        <span class="erat-m3-cat-ikon is-indigo"><i class="ti ti-users-group" aria-hidden="true"></i></span>
+                        <p class="erat-m3-cat-angka">{{ $kuorum['hadir_luar_biasa'] ?? 0 }}</p>
+                        <p class="erat-m3-cat-label">Luar Biasa</p>
+                    </div>
+                    <div class="erat-m3-cat">
+                        <span class="erat-m3-cat-ikon is-oranye"><i class="ti ti-user-off" aria-hidden="true"></i></span>
+                        <p class="erat-m3-cat-angka">{{ $kuorum['kekurangan'] ?? 0 }}</p>
+                        <p class="erat-m3-cat-label">Belum Hadir</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Log registrasi terbaru pada rapat ini. --}}
+            <div class="erat-m3-log">
+                <div class="erat-m3-log-head">
+                    <h3>Log Registrasi Terbaru</h3>
+                    <span>{{ $jumlahRegistrasi }} tercatat</span>
+                </div>
+                <div class="erat-m3-log-list">
+                    @forelse ($registrasi as $presensi)
+                        @php
+                            $anggota = $presensi->peserta?->anggota;
+                            $luarBiasa = $anggota?->jenis_anggota === 'luar_biasa';
+                        @endphp
+                        <div class="erat-m3-row">
+                            <div class="erat-m3-row-kiri">
+                                <span class="erat-m3-row-ikon {{ $luarBiasa ? 'is-oranye' : '' }}">
+                                    <i class="ti ti-user-check" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                    <p class="erat-m3-row-nama text-truncate">{{ $anggota?->nama ?? 'Anggota tidak ditemukan' }}</p>
+                                    <p class="erat-m3-row-sub">{{ $anggota?->nbaTampil() ?? '—' }}</p>
+                                </div>
+                            </div>
+                            <div class="erat-m3-row-kanan">
+                                <p class="erat-m3-row-jam">{{ $presensi->datang_at?->format('H:i') }} WIB</p>
+                                <span class="erat-m3-row-badge {{ $luarBiasa ? 'is-oranye' : '' }}">{{ $luarBiasa ? 'Luar Biasa' : 'Biasa' }}</span>
                             </div>
                         </div>
-                    </div>
+                    @empty
+                        <div class="erat-m3-kosong">
+                            <i class="ti ti-inbox" aria-hidden="true"></i>
+                            <p>Belum ada registrasi pada rapat ini.</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
-            <div class="col-lg-5">
-                <div class="card">
-                    <div class="card-header"><h3 class="card-title">Kas Saya</h3></div>
-                    <div class="card-body">
-                        <div class="text-secondary small">Kas awal (satu kali per rapat)</div>
-                        <div class="h2">{{ Demo::rupiah($kasSaya === null ? 0 : (float) $kasSaya->kas_awal) }}</div>
-                        <div class="text-secondary small">Sisa tersedia</div>
-                        <div class="h3 mb-3">{{ Demo::rupiah($kasSaya === null ? 0 : $kasSaya->sisa()) }}</div>
-                        @if ($kasSaya === null)
-                            <div class="alert alert-secondary mb-0">
-                                <i class="ti ti-info-circle me-1"></i>Kas awal belum dialokasikan Keuangan.
-                                Bila kas tidak cukup, presensi yang memerlukan pembayaran ditolak — arahkan anggota ke Scanner lain.
-                            </div>
-                        @else
-                            <div class="alert alert-info mb-0">
-                                <i class="ti ti-info-circle me-1"></i>Kas {{ $kasSaya->labelStatus() }} sejak
-                                {{ $kasSaya->diserahkan_pada?->format('d/m/Y H:i') ?? '—' }}.
-                                Bila kas tidak cukup, presensi yang memerlukan pembayaran ditolak — arahkan anggota ke Scanner lain.
-                            </div>
-                        @endif
-                    </div>
-                    <div class="card-footer">
-                        <a href="{{ route('kas-saya') }}" class="btn btn-outline-primary btn-sm">Lihat rincian kas</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="mt-3">
-            <livewire:kuorum-ringkas />
         </div>
     @endif
 

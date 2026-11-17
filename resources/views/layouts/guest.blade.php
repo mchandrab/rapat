@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Masuk') — eRAT</title>
     @include('layouts.partials.theme-init')
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler.min.css') }}?v={{ filemtime(public_path('vendor/tabler/tabler.min.css')) }}">
+    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler-icons.min.css') }}?v={{ filemtime(public_path('vendor/tabler/tabler-icons.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/erat.css') }}?v={{ filemtime(public_path('css/erat.css')) }}">
 </head>
 

@@ -74,6 +74,18 @@ class UndanganQrTest extends TestCase
         }
     }
 
+    public function test_alur_cetak_langsung_memanggil_dialog_print(): void
+    {
+        $this->actingAs($this->sebagai('helpdesk'))
+            ->get(route('undangan.cetak', ['peserta' => $this->peserta, 'print' => 1]))
+            ->assertOk()
+            ->assertSee("window.addEventListener('load', () => window.print());", false);
+
+        $this->get(route('undangan.publik', $this->token).'?print=1')
+            ->assertOk()
+            ->assertDontSee('window.print()', false);
+    }
+
     public function test_tamu_diarahkan_ke_login(): void
     {
         $this->get(route('undangan.cetak', $this->peserta))

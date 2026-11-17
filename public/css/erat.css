@@ -525,30 +525,22 @@ body.erat-guest {
     }
 }
 
-/* Header mobile: brand di tengah kolom sendiri, tidak terdorong tombol menu/aksi kanan. */
+/* Header mobile: logo aplikasi di kiri, aksi tema/pengguna di kanan. */
 @media (max-width: 991.98px) {
     .erat-app .navbar-vertical > .container-fluid {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        display: flex;
         align-items: center;
+        gap: 0.5rem;
     }
 
+    /* Semua menu ada di bottom bar, jadi tombol menu tidak ditampilkan. */
     .erat-app .navbar-vertical > .container-fluid > .navbar-toggler {
-        justify-self: start;
+        display: none;
     }
 
     .erat-app .navbar-vertical > .container-fluid > .navbar-brand {
-        justify-self: center;
         margin-inline: 0;
         border-bottom: 0;
-    }
-
-    .erat-app .navbar-vertical > .container-fluid > .navbar-nav {
-        justify-self: end;
-    }
-
-    .erat-app .navbar-vertical > .container-fluid > .navbar-collapse {
-        grid-column: 1 / -1;
     }
 }
 
@@ -557,9 +549,1016 @@ body.erat-guest {
     max-width: 20rem;
 }
 
+/* Bingkai pemindai: hanya video kamera bersudut membulat, tanpa hiasan di atasnya. */
+.erat-viewfinder {
+    position: relative;
+    max-width: 20rem;
+}
+
+.erat-viewfinder .erat-qr-reader {
+    max-width: none;
+}
+
+/* Alur presensi Scanner: satu layar per tahap, mengikuti pola aplikasi mobile. */
+.erat-flow {
+    max-width: 34rem;
+}
+
+/* Halaman pindai di HP: judul halaman tidak perlu karena wizard sudah punya bilah tahap. */
+@media (max-width: 991.98px) {
+    .erat-halaman-scan .erat-page-header {
+        display: none;
+    }
+
+    .erat-halaman-scan .page-body {
+        padding-top: 0.5rem;
+    }
+}
+
+/* ===== Dashboard Scanner: mengikuti referensi aplikasi mobile Material 3. ===== */
+.erat-m3 {
+    --m3-primary: #0061a4;
+    --m3-primary-container: #d1e4ff;
+    --m3-on-primary-container: #001d36;
+    --m3-surface: #fdfbff;
+    --m3-surface-low: #f3f2f8;
+    --m3-on-surface: #1a1c1e;
+    --m3-on-surface-variant: #43474e;
+    --m3-outline-variant: #c3c7cf;
+    max-width: 28rem;
+    color: var(--m3-on-surface);
+}
+
+[data-bs-theme="dark"] .erat-m3 {
+    --m3-primary: #9ccaff;
+    --m3-primary-container: #00497d;
+    --m3-on-primary-container: #d1e4ff;
+    --m3-surface: #111418;
+    --m3-surface-low: #1a1e23;
+    --m3-on-surface: #e3e2e6;
+    --m3-on-surface-variant: #c3c7cf;
+    --m3-outline-variant: #43474e;
+}
+
+.erat-m3-sapa {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.erat-m3-sapa > div {
+    min-width: 0;
+}
+
+.erat-m3-tanggal {
+    margin: 0;
+    color: var(--m3-on-surface-variant);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.erat-m3-halo {
+    margin: 0.125rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+}
+
+.erat-m3-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    color: var(--m3-primary);
+    background: color-mix(in srgb, var(--m3-primary-container) 50%, transparent);
+    border-radius: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.erat-m3-info {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--m3-on-surface);
+    background: var(--m3-surface-low);
+    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 40%, transparent);
+    border-radius: 1rem;
+    text-decoration: none;
+}
+
+.erat-m3-info:hover {
+    color: var(--m3-on-surface);
+    background: var(--m3-surface);
+}
+
+.erat-m3-info-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--m3-on-primary-container);
+    background: var(--m3-primary-container);
+    border-radius: 50%;
+    font-size: 1.125rem;
+}
+
+.erat-m3-info-teks {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.erat-m3-info-label {
+    color: var(--m3-on-surface-variant);
+    font-size: 0.625rem;
+}
+
+.erat-m3-info-nilai {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.erat-m3-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem;
+    color: #fff;
+    background: linear-gradient(135deg, #004b87 0%, #002a54 100%);
+    border-radius: 1.5rem;
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 42, 84, 0.25);
+}
+
+.erat-m3-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.erat-m3-orb-a {
+    top: -2rem;
+    right: -2rem;
+    width: 8rem;
+    height: 8rem;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.erat-m3-orb-b {
+    bottom: -2.5rem;
+    left: -1.5rem;
+    width: 7rem;
+    height: 7rem;
+    background: rgba(147, 197, 253, 0.1);
+}
+
+.erat-m3-hero > :not(.erat-m3-orb) {
+    position: relative;
+    z-index: 1;
+}
+
+.erat-m3-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.erat-m3-hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #bfdbfe;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.erat-m3-status {
+    flex: 0 0 auto;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: 99rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.erat-m3-status.is-live {
+    color: #dcfce7;
+    background: rgba(74, 222, 128, 0.25);
+    border-color: rgba(134, 239, 172, 0.3);
+}
+
+.erat-m3-status.is-done {
+    color: #dbeafe;
+    background: rgba(96, 165, 250, 0.25);
+    border-color: rgba(147, 197, 253, 0.3);
+}
+
+.erat-m3-status.is-off {
+    color: #fee2e2;
+    background: rgba(248, 113, 113, 0.25);
+    border-color: rgba(252, 165, 165, 0.3);
+}
+
+.erat-m3-status.is-wait {
+    color: #fef3c7;
+    background: rgba(251, 191, 36, 0.22);
+    border-color: rgba(253, 230, 138, 0.3);
+}
+
+.erat-m3-hero-utama {
+    margin-bottom: 1rem;
+}
+
+.erat-m3-hero-ket {
+    margin: 0 0 0.25rem;
+    color: rgba(219, 234, 254, 0.9);
+    font-size: 0.6875rem;
+}
+
+.erat-m3-hero-angka {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.erat-m3-hero-besar {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.erat-m3-hero-target {
+    color: #bfdbfe;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.erat-m3-bar {
+    overflow: hidden;
+    height: 0.5rem;
+    margin-top: 0.75rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 99rem;
+}
+
+.erat-m3-bar-isi {
+    height: 100%;
+    background: #4ade80;
+    border-radius: 99rem;
+    transition: width 0.3s ease;
+}
+
+.erat-m3-hero-persen {
+    margin: 0.375rem 0 0;
+    color: #bfdbfe;
+    font-size: 0.625rem;
+    text-align: right;
+}
+
+.erat-m3-hero-meta {
+    margin-bottom: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+}
+
+.erat-m3-hero-meta p {
+    margin: 0;
+}
+
+.erat-m3-hero-meta p + p {
+    color: #bfdbfe;
+}
+
+.erat-m3-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--m3-on-primary-container);
+    background: var(--m3-primary-container);
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 0.125rem 0.5rem rgba(0, 29, 54, 0.25);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.12s ease;
+}
+
+.erat-m3-cta:hover {
+    color: var(--m3-on-primary-container);
+    transform: scale(0.99);
+}
+
+.erat-m3-cta .ti {
+    font-size: 1.25rem;
+}
+
+.erat-m3-cta.is-mati {
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+}
+
+.erat-m3-notif {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--m3-outline-variant);
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.erat-m3-notif .ti {
+    flex: 0 0 auto;
+    margin-top: 0.0625rem;
+    font-size: 1rem;
+}
+
+.erat-m3-notif.is-netral {
+    color: var(--m3-on-surface-variant);
+    background: var(--m3-surface-low);
+}
+
+.erat-m3-notif.is-warning {
+    color: #92400e;
+    background: #fef3c7;
+    border-color: #fcd34d;
+}
+
+[data-bs-theme="dark"] .erat-m3-notif.is-warning {
+    color: #fde68a;
+    background: rgba(120, 53, 15, 0.35);
+    border-color: rgba(252, 211, 77, 0.4);
+}
+
+.erat-m3-card {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--m3-surface-low);
+    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 40%, transparent);
+    border-radius: 1.375rem;
+}
+
+.erat-m3-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.erat-m3-card-head h3 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.erat-m3-card-head span {
+    color: var(--m3-primary);
+    font-size: 0.6875rem;
+    font-weight: 500;
+}
+
+.erat-m3-cats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+}
+
+.erat-m3-cat {
+    padding: 0.75rem;
+    text-align: center;
+    background: var(--m3-surface);
+    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 30%, transparent);
+    border-radius: 1rem;
+}
+
+.erat-m3-cat-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.375rem;
+    border-radius: 50%;
+    font-size: 1.125rem;
+}
+
+.erat-m3-cat-ikon.is-biru {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.erat-m3-cat-ikon.is-indigo {
+    color: #4338ca;
+    background: #e0e7ff;
+}
+
+.erat-m3-cat-ikon.is-oranye {
+    color: #c2410c;
+    background: #ffedd5;
+}
+
+[data-bs-theme="dark"] .erat-m3-cat-ikon.is-biru {
+    color: #bfdbfe;
+    background: rgba(29, 78, 216, 0.35);
+}
+
+[data-bs-theme="dark"] .erat-m3-cat-ikon.is-indigo {
+    color: #c7d2fe;
+    background: rgba(67, 56, 202, 0.35);
+}
+
+[data-bs-theme="dark"] .erat-m3-cat-ikon.is-oranye {
+    color: #fed7aa;
+    background: rgba(194, 65, 12, 0.35);
+}
+
+.erat-m3-cat-angka {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.erat-m3-cat-label {
+    margin: 0.25rem 0 0;
+    color: var(--m3-on-surface-variant);
+    font-size: 0.625rem;
+    line-height: 1.25;
+}
+
+.erat-m3-log {
+    margin-top: 1rem;
+}
+
+.erat-m3-log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.625rem;
+    padding-inline: 0.25rem;
+}
+
+.erat-m3-log-head h3 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.erat-m3-log-head span {
+    color: var(--m3-primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.erat-m3-log-list {
+    display: grid;
+    gap: 0.625rem;
+}
+
+.erat-m3-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    background: var(--m3-surface-low);
+    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 30%, transparent);
+    border-radius: 1.25rem;
+}
+
+.erat-m3-row-kiri {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.erat-m3-row-kiri > div {
+    min-width: 0;
+}
+
+.erat-m3-row-ikon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: #3b82f6;
+    background: var(--m3-surface);
+    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 20%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0.0625rem 0.25rem rgba(15, 23, 42, 0.08);
+    font-size: 1.25rem;
+}
+
+.erat-m3-row-ikon.is-oranye {
+    color: #f59e0b;
+}
+
+.erat-m3-row-nama {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.erat-m3-row-sub {
+    margin: 0.125rem 0 0;
+    color: var(--m3-on-surface-variant);
+    font-size: 0.625rem;
+}
+
+.erat-m3-row-kanan {
+    flex: 0 0 auto;
+    text-align: right;
+}
+
+.erat-m3-row-jam {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.erat-m3-row-badge {
+    display: inline-block;
+    margin-top: 0.125rem;
+    padding: 0.125rem 0.5rem;
+    color: #1d4ed8;
+    background: #dbeafe;
+    border-radius: 0.25rem;
+    font-size: 0.5625rem;
+    font-weight: 700;
+}
+
+.erat-m3-row-badge.is-oranye {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+[data-bs-theme="dark"] .erat-m3-row-badge {
+    color: #bfdbfe;
+    background: rgba(29, 78, 216, 0.35);
+}
+
+[data-bs-theme="dark"] .erat-m3-row-badge.is-oranye {
+    color: #fde68a;
+    background: rgba(146, 64, 14, 0.4);
+}
+
+.erat-m3-kosong {
+    padding: 1.5rem 1rem;
+    color: var(--m3-on-surface-variant);
+    text-align: center;
+    background: var(--m3-surface-low);
+    border: 1px dashed var(--m3-outline-variant);
+    border-radius: 1.25rem;
+    font-size: 0.75rem;
+}
+
+.erat-m3-kosong .ti {
+    font-size: 1.5rem;
+    opacity: 0.6;
+}
+
+.erat-m3-kosong p {
+    margin: 0.25rem 0 0;
+}
+
+/* Kas Saya: kartu saldo ala mobile banking, mengikuti referensi. */
+.erat-m3-saldo {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem;
+    color: #fff;
+    background: linear-gradient(45deg, #134e4a 0%, #0f766e 50%, #115e59 100%);
+    border-radius: 1.5rem;
+    box-shadow: 0 0.5rem 1.25rem rgba(15, 118, 110, 0.25);
+}
+
+.erat-m3-saldo-air {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    color: #fff;
+    opacity: 0.1;
+    font-size: 8rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.erat-m3-saldo-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.erat-m3-saldo .erat-m3-status {
+    color: #ecfdf5;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.erat-m3-saldo-label {
+    margin: 0;
+    color: #99f6e4;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.erat-m3-saldo-sub {
+    margin: 0.125rem 0 0;
+    color: rgba(153, 246, 228, 0.75);
+    font-size: 0.6875rem;
+}
+
+.erat-m3-saldo-utama {
+    position: relative;
+    z-index: 1;
+    margin: 1rem 0;
+}
+
+.erat-m3-saldo-ket {
+    margin: 0;
+    color: #ccfbf1;
+    font-size: 0.6875rem;
+}
+
+.erat-m3-saldo-angka {
+    margin: 0.125rem 0 0;
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.erat-m3-saldo-info {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0.375rem 0 0;
+    color: #a7f3d0;
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+.erat-m3-saldo-info .ti {
+    flex: 0 0 auto;
+    margin-top: 0.0625rem;
+}
+
+.erat-m3-saldo-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.erat-m3-saldo-grid p {
+    margin: 0;
+}
+
+.erat-m3-saldo-grid p:first-child {
+    color: #99f6e4;
+    font-size: 0.625rem;
+}
+
+.erat-m3-saldo-grid p:last-child {
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.erat-m3-rincian {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.erat-m3-rincian div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+}
+
+.erat-m3-rincian span {
+    color: var(--m3-on-surface-variant);
+}
+
+.erat-m3-rincian b {
+    font-weight: 600;
+    text-align: right;
+}
+
+.erat-m3-rincian-catatan {
+    margin: 0.75rem 0 0;
+    color: var(--m3-on-surface-variant);
+    font-size: 0.625rem;
+    line-height: 1.5;
+}
+
+.erat-m3-row-ikon.is-hijau {
+    color: #0f766e;
+}
+
+[data-bs-theme="dark"] .erat-m3-row-ikon.is-hijau {
+    color: #5eead4;
+}
+
+/* Daftar pembayaran Kas Saya: tabel bergulir untuk data banyak. */
+.erat-m3-tabel tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.erat-m3-tabel th {
+    color: var(--m3-on-surface-variant);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.erat-m3-tabel td {
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.erat-m3-tabel td:first-child {
+    white-space: normal;
+}
+
+.erat-m3-paginasi {
+    margin-top: 0.75rem;
+}
+
+.erat-m3-paginasi .pagination {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.erat-m3-notif p {
+    margin: 0;
+}
+
+.erat-m3-notif form {
+    margin-top: 0.5rem;
+}
+
+.erat-m3-cta.is-kuning {
+    margin-top: 0;
+    color: #1f2937;
+    background: #f59e0b;
+    box-shadow: none;
+}
+
+/* Halaman Scanner dipakai dari HP: judul halaman diganti sapaan dashboard. */
+@media (max-width: 991.98px) {
+    .erat-halaman-m3 .erat-page-header {
+        display: none;
+    }
+
+    .erat-halaman-m3 .page-body {
+        padding-top: 0.75rem;
+    }
+}
+
+.erat-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 99rem;
+}
+
+.erat-mode-switch .btn {
+    border-radius: 99rem;
+}
+
+.erat-camera-card {
+    overflow: hidden;
+    background: var(--tblr-bg-surface);
+    border-radius: 1.5rem;
+}
+
+/* Video kamera selalu mengisi lebar kartu, juga setelah layar berubah ukuran.
+   Pustaka QR mengunci lebar video dalam piksel saat kamera dinyalakan. */
+.erat-camera-stage .erat-viewfinder {
+    width: 100%;
+    max-width: none;
+}
+
+.erat-qr-reader video {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+}
+
+.erat-camera-actions {
+    padding: 0.875rem;
+    background: var(--tblr-bg-surface);
+}
+
+/* Bottom sheet verifikasi data anggota. */
+.erat-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 1045;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.erat-sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.erat-sheet-panel {
+    position: relative;
+    width: 100%;
+    max-width: 34rem;
+    padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    background: var(--tblr-bg-surface);
+    border-radius: 1.75rem 1.75rem 0 0;
+    box-shadow: 0 -1rem 2.5rem rgba(15, 23, 42, 0.25);
+}
+
+.erat-sheet-handle {
+    display: block;
+    width: 2.25rem;
+    height: 0.25rem;
+    margin: 0 auto 1rem;
+    border-radius: 99rem;
+    background: var(--tblr-border-color);
+}
+
+.erat-sheet-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.9rem;
+    background: rgba(var(--tblr-primary-rgb), 0.12);
+    color: var(--tblr-primary);
+    font-size: 1.5rem;
+}
+
+.erat-sheet-list {
+    padding: 0.75rem 1rem;
+    background: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 1rem;
+    font-size: 0.8125rem;
+}
+
+/* Layar foto/TTE dan resi. */
+.erat-flow-screen {
+    padding: 1rem;
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 1.5rem;
+    box-shadow: var(--erat-shadow);
+}
+
+.erat-flow-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--tblr-border-color-translucent);
+}
+
+/* Bingkai foto 3:4 portrait: isi pratinjau sama persis dengan hasil foto. */
+.erat-photo-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    max-width: 21rem;
+    margin-inline: auto;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    color: var(--tblr-secondary-color);
+    background: var(--tblr-bg-surface-secondary);
+    border-radius: 1.25rem;
+}
+
+.erat-photo-preview,
+.erat-photo-hasil {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.erat-photo-hint {
+    position: relative;
+    z-index: 1;
+    padding: 0.375rem 0.75rem;
+    border-radius: 99rem;
+    background: rgba(15, 23, 42, 0.55);
+    color: #e2e8f0;
+    font-size: 0.75rem;
+}
+
+.erat-tte-box {
+    padding: 0.75rem;
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color);
+    border-radius: 1rem;
+}
+
+.erat-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    margin-inline: auto;
+    border-radius: 50%;
+    background: var(--tblr-primary);
+    color: #fff;
+    font-size: 2.5rem;
+    box-shadow: 0 0 0 0.5rem rgba(var(--tblr-primary-rgb), 0.12);
+}
+
+.erat-ticket {
+    position: relative;
+    padding: 1.25rem;
+    overflow: hidden;
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 1.25rem;
+    box-shadow: var(--erat-shadow);
+}
+
+.erat-ticket::before,
+.erat-ticket::after {
+    content: "";
+    position: absolute;
+    top: 3.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 50%;
+}
+
+.erat-ticket::before {
+    left: -0.85rem;
+}
+
+.erat-ticket::after {
+    right: -0.85rem;
+}
+
+.erat-ticket-cut {
+    margin: 0.875rem -1.25rem 0.75rem;
+    border-top: 2px dashed var(--tblr-border-color);
+}
+
 .erat-tte-canvas {
     height: 150px;
     padding: 0;
+    background: #fff;
     touch-action: none;
 }
 
@@ -626,23 +1625,6 @@ body.erat-guest {
         height: 11.25rem;
     }
 
-    .erat-kamera-aksi .btn {
-        flex: 1 1 100%;
-        min-height: 2.75rem;
-    }
-
-    .erat-scan-actions {
-        position: sticky;
-        bottom: 0.5rem;
-        z-index: 3;
-    }
-
-    .erat-scan-actions .btn {
-        width: 100%;
-        min-height: 3rem;
-        box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.25);
-    }
-
     .erat-quorum-card-header {
         align-items: flex-start;
     }
@@ -673,6 +1655,131 @@ body.erat-guest {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+
+/* Bottom Navigation Bar: seluruh menu role ada di bawah pada HP/tablet. */
+.erat-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    background: var(--tblr-bg-surface);
+    border-top: 1px solid var(--tblr-border-color-translucent);
+    box-shadow: 0 -0.25rem 1rem rgba(30, 41, 59, 0.08);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.erat-bottom-nav-scroll {
+    display: flex;
+    overflow-x: auto;
+    /* Ruang untuk tombol tengah yang menonjol, tanpa menambah tinggi bar. */
+    padding-top: 1.25rem;
+    margin-top: -1.25rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.erat-bottom-nav-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.erat-bottom-nav-item {
+    flex: 1 1 0;
+    min-width: 3.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem 0.3rem;
+    color: var(--tblr-secondary-color);
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.erat-bottom-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 1.75rem;
+    border-radius: 99rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.erat-bottom-nav-icon .ti {
+    font-size: 1.25rem;
+}
+
+.erat-bottom-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.erat-bottom-nav-item.active {
+    color: var(--tblr-primary);
+    font-weight: 600;
+}
+
+.erat-bottom-nav-item.active .erat-bottom-nav-icon {
+    background: rgba(var(--tblr-primary-rgb), 0.12);
+}
+
+.erat-bottom-nav-item:active .erat-bottom-nav-icon {
+    background: rgba(var(--tblr-primary-rgb), 0.2);
+}
+
+/* Menu utama Scanner tampil sebagai tombol menonjol di tengah bottom bar. */
+.erat-bottom-nav-item-fab {
+    color: var(--tblr-primary);
+}
+
+.erat-bottom-nav-item-fab .erat-bottom-nav-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: -1.5rem;
+    border-radius: 1rem;
+    background: var(--tblr-primary);
+    color: #fff;
+    box-shadow: 0 0.5rem 1rem rgba(var(--tblr-primary-rgb), 0.35);
+}
+
+.erat-bottom-nav-item-fab .erat-bottom-nav-icon .ti {
+    font-size: 1.5rem;
+}
+
+.erat-bottom-nav-item-fab.active .erat-bottom-nav-icon,
+.erat-bottom-nav-item-fab:active .erat-bottom-nav-icon {
+    background: var(--tblr-primary);
+    color: #fff;
+}
+
+@media (max-width: 991.98px) {
+    /* HP/tablet: judul halaman dilewati agar isi langsung terlihat; menu ada di bawah. */
+    .erat-page-header {
+        display: none;
+    }
+
+    /* Tombol aksi halaman (Tambah, Cetak, ...) tetap tampil tanpa judul. */
+    .erat-page-header:has(.btn-list) {
+        display: block;
+        padding-block: 0.75rem 0;
+    }
+
+    .erat-page-header:has(.btn-list) .row > .col:first-child {
+        display: none;
+    }
+
+    .erat-page-header:has(.btn-list) .btn-list {
+        margin-top: 0;
+    }
+
+    body.erat-app {
+        padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
     }
 }
 

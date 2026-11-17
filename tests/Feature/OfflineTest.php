@@ -22,7 +22,7 @@ class OfflineTest extends TestCase
     public function test_halaman_pindai_menampilkan_peringatan_koneksi_putus(): void
     {
         $this->actingAs($this->scanner())
-            ->get(route('kas-saya'))
+            ->get(route('scan'))
             ->assertOk()
             ->assertSee('Koneksi terputus')
             ->assertSee('D-032')

@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Anggota;
+use App\Models\PengaturanIntegrasi;
 use App\Models\Peserta;
 use App\Models\Rapat;
 use App\Models\User;
 use App\Services\PenyiapanPeserta;
 use Database\Seeders\AnggotaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -126,7 +128,8 @@ class VerifikasiTest extends TestCase
 
         Livewire::test('peserta-verifikasi')
             ->call('verifikasi', $anggota->id)
-            ->call('cetakUndangan', $anggota->id);
+            ->call('cetakUndangan', $anggota->id)
+            ->assertSee('Undangan dibuka dan dicatat');
 
         $this->assertDatabaseHas('log_undangan', [
             'rapat_id' => $this->rapat->id,
@@ -144,12 +147,43 @@ class VerifikasiTest extends TestCase
         Livewire::test('peserta-verifikasi')
             ->call('verifikasi', $anggota->id)
             ->call('kirimWhatsApp', $anggota->id)
+            ->assertSet('notifikasiUndangan.berhasil', false)
+            ->assertSee('Pesan gagal dikirim')
             ->assertSee('Integrasi Fonnte belum aktif');
 
         $this->assertDatabaseHas('log_undangan', [
             'rapat_id' => $this->rapat->id,
             'metode' => 'wa',
             'status' => 'gagal',
+        ]);
+    }
+
+    public function test_whatsapp_diterima_fonnte_menampilkan_popup_berhasil(): void
+    {
+        $this->actingAs($this->helpdesk());
+        PengaturanIntegrasi::create([
+            'layanan' => PengaturanIntegrasi::FONNTE,
+            'aktif' => true,
+            'secret' => 'token-fonnte',
+        ]);
+        Http::fake([
+            'api.fonnte.com/*' => Http::response(['status' => true, 'id' => ['987']], 200),
+        ]);
+
+        $anggota = $this->anggota('020006000010343');
+
+        Livewire::test('peserta-verifikasi')
+            ->call('verifikasi', $anggota->id)
+            ->call('kirimWhatsApp', $anggota->id)
+            ->assertSet('notifikasiUndangan.berhasil', true)
+            ->assertSee('Pesan berhasil dikirim')
+            ->call('tutupNotifikasiUndangan')
+            ->assertSet('notifikasiUndangan', null);
+
+        $this->assertDatabaseHas('log_undangan', [
+            'rapat_id' => $this->rapat->id,
+            'metode' => 'wa',
+            'status' => 'diterima_api',
         ]);
     }
 

@@ -23,7 +23,7 @@
 | Laporan semua | Ya | Terbatas | Ringkasan diri | Kas & transport |
 | Pengaturan user & audit | Ya | — | — | — |
 
-Semua hak dicek di server melalui policy/action, bukan hanya menyembunyikan tombol. **Helpdesk tidak dapat melakukan presensi dalam keadaan apa pun**; QR/kamera bermasalah ditangani Scanner dengan token cadangan yang tetap melalui validasi server. Tidak boleh ada Scanner membayar dari kas akun Scanner lain. Semua pembatasan mengikuti BUSINESS_RULES.md.
+Semua hak dicek di server melalui policy/action, bukan hanya menyembunyikan tombol. **Helpdesk tidak dapat melakukan presensi dalam keadaan apa pun**; QR/kamera bermasalah ditangani Scanner dengan Nomor Buku Anggota yang tetap melalui validasi server. Tidak boleh ada Scanner membayar dari kas akun Scanner lain. Semua pembatasan mengikuti BUSINESS_RULES.md.
 
 Papan `/papan-kuorum` dapat dibuka publik tanpa login, tetapi hanya menampilkan angka agregat; data pribadi dan baris presensi individu dilarang tampil.
 

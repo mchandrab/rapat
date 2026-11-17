@@ -16,6 +16,7 @@ use Database\Seeders\AnggotaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -391,14 +392,23 @@ class PresensiTest extends TestCase
         $this->actingAs($scanner);
 
         // Pipeline unggah Livewire sendiri tidak diuji; komponen diuji dengan file tmp Livewire sungguhan.
-        $komponen = Livewire::test('presensi-scan')->assertSee('Rp500.000');
-        $komponen->instance()->token = $token;
+        $komponen = Livewire::test('presensi-scan')
+            ->assertSee('Rp500.000')
+            ->set('token', $token)
+            ->call('periksaToken')
+            ->assertSee('Verifikasi data anggota')
+            ->assertSee('Nomor Buku Anggota');
+        $this->assertSame('verifikasi', $komponen->instance()->tahap);
+        $this->assertSame($peserta->anggota->nama, $komponen->instance()->pesertaDitemukan['nama']);
+        $komponen->call('lanjutKeBukti')
+            ->assertSeeHtml('erat-camera-card border-0 d-none')
+            ->assertSeeHtml('id="fotoPreview"');
         $komponen->instance()->foto = $this->fotoTmp();
         $komponen->instance()->tandaTangan = $this->tte();
         $komponen->instance()->scan();
 
         $this->assertTrue($komponen->instance()->berhasil);
-        $this->assertSame('', $komponen->instance()->token);
+        $this->assertSame('resi', $komponen->instance()->tahap);
         $this->assertStringContainsString($peserta->anggota->nama, $komponen->instance()->pesan);
         $this->assertNotNull($komponen->instance()->resiTerakhir);
         $this->assertSame(400000.0, $kas->fresh()->sisa());
@@ -415,7 +425,32 @@ class PresensiTest extends TestCase
 
         Livewire::test('presensi-scan')
             ->assertSeeHtml('id="qrReader"')
-            ->assertSeeHtml('id="tokenPresensi"');
+            ->assertSeeHtml('id="nbaPresensi"');
+    }
+
+    public function test_nomor_buku_anggota_dipakai_saat_qr_tidak_terpindai(): void
+    {
+        $scanner = $this->scanner();
+        $this->kas($scanner);
+        $peserta = $this->peserta();
+        $this->token($peserta); // Verifikasi peserta lewat jalur resmi.
+        $this->rapat->bukaPresensi($this->admin());
+
+        $this->actingAs($scanner);
+
+        Livewire::test('presensi-scan')
+            ->set('token', $peserta->anggota->nbaTampil())
+            ->call('periksaToken')
+            ->assertSee('Verifikasi data anggota')
+            ->assertSee($peserta->anggota->nama);
+
+        $hasil = (new PresensiScan)->catat(
+            $this->rapat, $peserta->anggota->no_anggota, $scanner,
+            $this->fotoTmp(), $this->tte(),
+        );
+
+        $this->assertTrue($hasil['ok']);
+        $this->assertDatabaseCount('presensi', 1);
     }
 
     public function test_halaman_pindai_memuat_pustaka_kamera(): void
@@ -425,9 +460,12 @@ class PresensiTest extends TestCase
         $this->rapat->bukaPresensi($this->admin());
 
         $this->actingAs($scanner)
-            ->get('/kas-saya')
+            ->get('/scan')
             ->assertOk()
-            ->assertSee('html5-qrcode.min.js', false);
+            ->assertSee('html5-qrcode.min.js', false)
+            ->assertSee('Nomor Buku Anggota')
+            ->assertSee('pemindai.pause(false)', false)
+            ->assertSee('$wire.upload', false);
     }
 
     public function test_livewire_menolak_scan_tanpa_foto_dan_tanda_tangan(): void
@@ -441,6 +479,8 @@ class PresensiTest extends TestCase
 
         Livewire::test('presensi-scan')
             ->set('token', $token)
+            ->call('periksaToken')
+            ->call('lanjutKeBukti')
             ->call('scan')
             ->assertHasErrors(['foto', 'tandaTangan']);
 
@@ -499,7 +539,8 @@ class PresensiTest extends TestCase
 
         Storage::disk('local')->assertExists($presensi->foto_path);
         Storage::disk('local')->assertExists($presensi->tte_path);
-        $this->assertSame("presensi/{$this->rapat->id}/{$peserta->id}/tte.png", $presensi->tte_path);
+        $folder = 'presensi/'.$this->rapat->tgl_rapat->format('Y-m-d').'-'.Str::slug($this->rapat->judul).'/'.$peserta->anggota->no_anggota;
+        $this->assertSame($folder.'/tte.png', $presensi->tte_path);
 
         $this->assertArrayNotHasKey('foto_path', $presensi->toArray());
         $this->assertArrayNotHasKey('tte_path', $presensi->toArray());

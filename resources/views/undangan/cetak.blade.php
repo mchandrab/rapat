@@ -98,5 +98,8 @@
         @endunless
     </div>
 </div>
+@if ($cetakOtomatis ?? false)
+    <script>window.addEventListener('load', () => window.print());</script>
+@endif
 </body>
 </html>

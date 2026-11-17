@@ -17,7 +17,7 @@ class UndanganController extends Controller
 {
     public function show(Peserta $peserta): View
     {
-        return $this->tampilkan($peserta, false);
+        return $this->tampilkan($peserta, false, request()->boolean('print'));
     }
 
     /**
@@ -30,10 +30,10 @@ class UndanganController extends Controller
             ->where('qr_token_hash', hash('sha256', $token))
             ->firstOrFail();
 
-        return $this->tampilkan($peserta, true);
+        return $this->tampilkan($peserta, true, false);
     }
 
-    private function tampilkan(Peserta $peserta, bool $publik): View
+    private function tampilkan(Peserta $peserta, bool $publik, bool $cetakOtomatis): View
     {
         $token = (new VerifikasiPeserta)->token($peserta);
 
@@ -51,6 +51,7 @@ class UndanganController extends Controller
             'token' => $token,
             'qr' => (new SvgWriter)->write($qr)->getString(),
             'publik' => $publik,
+            'cetakOtomatis' => $cetakOtomatis,
         ]);
     }
 }

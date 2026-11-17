@@ -8,14 +8,15 @@
 Admin mengunci aturan saat Berlangsung, menentukan jam mulai presensi dan jam acara, tier dan toleransi. Keuangan menyerahkan satu kas awal per Scanner per rapat. Scanner memeriksa ketersediaan perangkat dan saldo.
 
 ## Mode Presensi 1x
-1. Scan QR undangan dengan kamera perangkat (atau tempel token manual bila kamera tidak tersedia); server cek QR sesuai rapat, Verified, status anggota Aktif terkini, belum pernah hadir, jam buka presensi.
-2. Hitung nominal dengan waktu datang relatif jam mulai acara dan toleransi. Cek kas tersedia Scanner; bila tidak cukup tampilkan penolakan tanpa menyimpan presensi sukses. Bila sisa kas di bawah ambang peringatan rapat, tampilkan banner **Kas menipis** (tidak memblokir).
-3. Ambil foto peserta dari kamera perangkat dan minta peserta menggambar tanda tangan di layar; keduanya wajib. Konfirmasi bayar jumlah sistem; simpan pembayaran, catatan presensi, saldo logis, waktu, petugas, dan kedua bukti secara atomik; terbitkan resi. Bila foto atau tanda tangan tidak valid, presensi dibatalkan seluruhnya.
-4. Serahkan uang dan berikan resi. Resi dapat dibuka lagi dari daftar pembayaran di **Kas Saya** dan dicetak; hanya Scanner yang menyerahkan, Admin, dan Keuangan yang dapat membukanya.
+1. Scan QR undangan dengan kamera perangkat (atau ketik Nomor Buku Anggota bila kamera tidak tersedia); server cek QR sesuai rapat, Verified, status anggota Aktif terkini, belum pernah hadir, jam buka presensi.
+2. Sistem menampilkan nama, Nomor Buku Anggota, jenis anggota, status anggota, status verifikasi, dan rapat. Scanner mencocokkan data tersebut dengan orang yang hadir sebelum melanjutkan.
+3. Hitung nominal dengan waktu datang relatif jam mulai acara dan toleransi. Cek kas tersedia Scanner; bila tidak cukup tampilkan penolakan tanpa menyimpan presensi sukses. Bila sisa kas di bawah ambang peringatan rapat, tampilkan banner **Kas menipis** (tidak memblokir).
+4. Ambil foto peserta dari aliran kamera yang sama dan minta peserta menggambar tanda tangan di layar; keduanya wajib. Kamera dipertahankan selama halaman Scanner terbuka agar izin tidak diminta ulang untuk setiap scan dan foto. Konfirmasi bayar jumlah sistem; simpan pembayaran, catatan presensi, saldo logis, waktu, petugas, dan kedua bukti secara atomik; terbitkan resi.
+5. Resi langsung tampil pada tahap akhir dan dapat dibuka lagi dari daftar pembayaran di **Kas Saya**; hanya Scanner yang menyerahkan, Admin, dan Keuangan yang dapat membukanya.
 
 ## Mode Presensi 2x (Datang–Pulang)
 1. Scan datang memvalidasi peserta, mewajibkan foto + tanda tangan, dan mengunci nominal transport tanpa menyerahkan uang.
-2. Pulang hanya dilayani setelah datang tercatat; nominal mengikuti waktu datang, bukan waktu pulang. Scan pulang hanya memerlukan token QR.
+2. Pulang hanya dilayani setelah datang tercatat; nominal mengikuti waktu datang, bukan waktu pulang. Scan pulang hanya memerlukan QR atau Nomor Buku Anggota.
 3. Uang transport diambil dari kas **Scanner yang mencatat pulang** (boleh berbeda dari Scanner pencatat datang); kepulangan dan pembayaran tersimpan bersama atau tidak sama sekali, resi terbit saat pulang. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
 4. Pemindaian pulang masih dapat dilakukan sampai Admin menetapkan rapat **Selesai** atau **Dibatalkan**.
 

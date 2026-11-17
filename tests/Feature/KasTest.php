@@ -205,6 +205,22 @@ class KasTest extends TestCase
             ->assertSee('Kas awal belum dialokasikan Keuangan');
     }
 
+    public function test_halaman_kas_saya_dan_scan_qr_terpisah(): void
+    {
+        $rapat = $this->rapat(['status' => Rapat::VERIFIKASI]);
+        $scanner = $this->scanner();
+        (new AlokasiKas)->serahkan($rapat, $scanner, $this->keuangan(), 500000);
+
+        $this->actingAs($scanner)->get(route('kas-saya'))
+            ->assertOk()
+            ->assertSee('Rincian kas')
+            ->assertDontSeeHtml('wire:name="presensi-scan"');
+
+        $this->actingAs($scanner)->get(route('scan'))
+            ->assertOk()
+            ->assertSeeHtml('wire:name="presensi-scan"');
+    }
+
     public function test_dashboard_keuangan_memakai_kas_nyata(): void
     {
         $rapat = $this->rapat();
@@ -244,7 +260,7 @@ class KasTest extends TestCase
             ->assertSee('Rp2.875.000');
     }
 
-    public function test_dashboard_scanner_memakai_kas_nyata(): void
+    public function test_dashboard_scanner_menandai_kas_belum_dikonfirmasi(): void
     {
         $rapat = $this->rapat();
         $scanner = $this->scanner();
@@ -253,7 +269,7 @@ class KasTest extends TestCase
 
         $this->actingAs($scanner)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Rp1.750.000')
+            ->assertSee('Hitung dan konfirmasi penerimaan')
             ->assertDontSee('Kas awal belum dialokasikan Keuangan');
     }
 

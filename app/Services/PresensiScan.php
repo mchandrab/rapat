@@ -9,6 +9,7 @@ use App\Models\Presensi;
 use App\Models\Rapat;
 use App\Models\TransportPembayaran;
 use App\Models\User;
+use App\Support\Nba;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -53,14 +54,10 @@ final class PresensiScan
             return $this->gagal('Presensi belum dibuka Admin.');
         }
 
-        $peserta = Peserta::query()
-            ->where('rapat_id', $rapat->id)
-            ->where('qr_token_hash', hash('sha256', $token))
-            ->with('anggota')
-            ->first();
+        $peserta = $this->peserta($rapat, $token);
 
         if ($peserta === null) {
-            return $this->gagal('QR tidak dikenali untuk rapat ini.');
+            return $this->gagal('QR atau Nomor Buku Anggota tidak dikenali untuk rapat ini.');
         }
 
         if ($peserta->status_verifikasi !== Peserta::VERIFIED) {
@@ -101,7 +98,7 @@ final class PresensiScan
             return $this->gagal('Kas Anda tidak cukup untuk transport ini. Arahkan anggota ke Scanner lain.');
         }
 
-        $folder = "presensi/{$rapat->id}/{$peserta->id}";
+        $folder = "presensi/{$this->folderRapat($rapat)}/{$peserta->anggota->no_anggota}";
         $fotoPath = $foto->storeAs($folder, 'foto.'.($foto->guessExtension() ?: 'jpg'), 'local');
         $ttePath = $this->simpanTandaTangan($folder, $tandaTangan);
 
@@ -188,6 +185,33 @@ final class PresensiScan
     }
 
     /**
+     * Satu pintu pencarian peserta: QR undangan (token acak) atau Nomor Buku Anggota
+     * yang diketik petugas ketika QR tidak dapat dipindai.
+     */
+    public function peserta(Rapat $rapat, string $kode): ?Peserta
+    {
+        $kode = trim($kode);
+
+        if ($kode === '') {
+            return null;
+        }
+
+        $nba = Nba::normalize($kode);
+
+        return Peserta::query()
+            ->where('rapat_id', $rapat->id)
+            ->where(function ($query) use ($kode, $nba): void {
+                $query->where('qr_token_hash', hash('sha256', $kode));
+
+                if ($nba !== null) {
+                    $query->orWhereHas('anggota', fn ($anggota) => $anggota->where('no_anggota', $nba));
+                }
+            })
+            ->with('anggota')
+            ->first();
+    }
+
+    /**
      * D-034: kepulangan Mode 2x. Membayar nominal yang sudah dikunci saat datang,
      * memakai kas Scanner yang mencatat pulang (boleh Scanner berbeda dari pencatat datang).
      *
@@ -207,14 +231,10 @@ final class PresensiScan
             return $this->gagal('Rapat memakai Mode Presensi 1x; tidak ada presensi pulang.');
         }
 
-        $peserta = Peserta::query()
-            ->where('rapat_id', $rapat->id)
-            ->where('qr_token_hash', hash('sha256', $token))
-            ->with('anggota')
-            ->first();
+        $peserta = $this->peserta($rapat, $token);
 
         if ($peserta === null) {
-            return $this->gagal('QR tidak dikenali untuk rapat ini.');
+            return $this->gagal('QR atau Nomor Buku Anggota tidak dikenali untuk rapat ini.');
         }
 
         if ($peserta->status_verifikasi !== Peserta::VERIFIED) {
@@ -347,6 +367,18 @@ final class PresensiScan
         return $nominal > 0
             ? "Presensi {$nama} dicatat. Transport Rp".number_format($nominal, 0, ',', '.').' diserahkan dari kas Anda.'
             : "Presensi {$nama} dicatat. Transport hangus (Rp0); tidak ada uang yang diserahkan.";
+    }
+
+    /**
+     * Folder bukti memakai tanggal + judul rapat: terbaca manusia, urut kronologis,
+     * dan judul rapat yang sama di tahun lain tidak saling menimpa.
+     */
+    private function folderRapat(Rapat $rapat): string
+    {
+        $slug = Str::limit(Str::slug((string) $rapat->judul), 60, '') ?: 'rapat-'.$rapat->id;
+        $tanggal = $rapat->tgl_rapat?->format('Y-m-d');
+
+        return $tanggal === null ? $slug : $tanggal.'-'.$slug;
     }
 
     /**
