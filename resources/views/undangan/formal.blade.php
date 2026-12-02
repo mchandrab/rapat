@@ -185,6 +185,7 @@
             height: 21.7mm;
             display: flex;
             align-items: flex-end;
+            margin-left: 8mm;
         }
 
         /* Tanda tangan ditempel di dalam ruang kosong sehingga nama di bawahnya
