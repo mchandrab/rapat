@@ -21,6 +21,11 @@ class Rapat extends Model
 
     public const DIBATALKAN = 'dibatalkan';
 
+    /** D-054: format undangan cetak per rapat. */
+    public const UNDANGAN_BIASA = 'biasa';
+
+    public const UNDANGAN_FORMAL = 'formal';
+
     /** Status tujuan per aksi. */
     private const TUJUAN = [
         'verifikasi' => self::VERIFIKASI,
@@ -50,6 +55,7 @@ class Rapat extends Model
         'lokasi',
         'alamat_lokasi',
         'catatan_undangan',
+        'jenis_undangan',
         'tautan_google_maps',
         'status',
         'presensi_dibuka_at',
@@ -109,6 +115,7 @@ class Rapat extends Model
             'lokasi' => 'Aula Koperasi Kredit Rukun',
             'alamat_lokasi' => null,
             'tautan_google_maps' => null,
+            'jenis_undangan' => self::UNDANGAN_BIASA,
             'status' => self::DRAF,
             'mode_presensi' => '1x',
             'mode_kelayakan' => 'A',

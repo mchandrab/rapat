@@ -26,6 +26,7 @@ class RapatRequest extends FormRequest
             'lokasi' => ['required', 'string', 'max:150'],
             'alamat_lokasi' => ['required', 'string', 'max:500'],
             'catatan_undangan' => ['nullable', 'string', 'max:1000'],
+            'jenis_undangan' => ['required', Rule::in(['biasa', 'formal'])],
             'tautan_google_maps' => [
                 'nullable',
                 'url:http,https',
@@ -74,6 +75,7 @@ class RapatRequest extends FormRequest
             'tanggal_acuan_saldo.before_or_equal' => 'Tanggal acuan saldo tidak boleh setelah tanggal rapat.',
             'tautan_google_maps.url' => 'Tautan Google Maps harus berupa URL yang valid.',
             'tautan_google_maps.starts_with' => 'Tautan Google Maps harus menggunakan HTTPS.',
+            'jenis_undangan.in' => 'Jenis undangan hanya boleh biasa atau formal.',
             'tier.*.menit_akhir.gte' => 'Menit akhir tier harus lebih besar atau sama dengan menit mulai.',
         ];
     }

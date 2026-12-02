@@ -35,6 +35,7 @@ class RapatTest extends TestCase
             'lokasi' => 'Aula Koperasi Kredit Rukun',
             'alamat_lokasi' => 'Jl. Rukun No. 10, Kota Contoh',
             'catatan_undangan' => "Presensi dibuka pukul 07.00 WIB\nWajib membawa KTP/buku anggota",
+            'jenis_undangan' => 'biasa',
             'tautan_google_maps' => 'https://maps.app.goo.gl/11FgFNfe5FVhPPmq6',
             'mode_presensi' => '1x',
             'mode_kelayakan' => 'A',
@@ -81,6 +82,23 @@ class RapatTest extends TestCase
         $this->assertSame([1, 2], $rapat->tier()->pluck('urutan')->all());
         $this->assertSame(2, $rapat->tier()->count());
         $this->assertDatabaseHas('log_audit', ['entitas' => 'rapat', 'aksi' => 'ubah']);
+    }
+
+    public function test_jenis_undangan_disimpan_dan_nilai_asing_ditolak(): void
+    {
+        $rapat = $this->rapat();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put(route('rapat.update', $rapat), $this->payload(['jenis_undangan' => 'formal']))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(Rapat::UNDANGAN_FORMAL, $rapat->refresh()->jenis_undangan);
+
+        $this->actingAs($admin)
+            ->put(route('rapat.update', $rapat), $this->payload(['jenis_undangan' => 'kartu']))
+            ->assertSessionHasErrors('jenis_undangan');
     }
 
     public function test_tanggal_acuan_saldo_tidak_boleh_setelah_rapat(): void

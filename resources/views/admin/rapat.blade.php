@@ -259,6 +259,19 @@
                         </div>
                     </div>
 
+                    <div class="row g-3 mt-0">
+                        <div class="col-md-4">
+                            <label class="form-label" for="jenis_undangan">Jenis Undangan Cetak</label>
+                            <select id="jenis_undangan" name="jenis_undangan" class="form-select @error('jenis_undangan') is-invalid @enderror" @disabled($terkunci)>
+                                @foreach (['biasa' => 'Biasa — kartu 16,5 × 10,5 cm', 'formal' => 'Formal — surat F4 215 × 330 mm'] as $nilai => $label)
+                                    <option value="{{ $nilai }}" @selected(old('jenis_undangan', $rapat->jenis_undangan ?? 'biasa') === $nilai)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('jenis_undangan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-hint">Berlaku untuk semua undangan rapat ini. Formal memakai kop dan tanda tangan surat resmi.</div>
+                        </div>
+                    </div>
+
                     <h3 class="erat-subsection-title">Jadwal</h3>
                     <div class="row g-3">
                         <div class="col-sm-6 col-xl-3">

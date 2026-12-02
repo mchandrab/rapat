@@ -66,6 +66,34 @@ class UndanganQrTest extends TestCase
         }
     }
 
+    public function test_rapat_formal_mencetak_surat_dan_halaman_digital_tetap_kartu(): void
+    {
+        $this->peserta->rapat->update(['jenis_undangan' => Rapat::UNDANGAN_FORMAL]);
+
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('undangan.cetak', $this->peserta))
+            ->assertOk()
+            ->assertSee('KOPERASI KREDIT RUKUN')
+            ->assertSee('Perihal')
+            ->assertSee('Undangan Rapat Anggota Tahunan')
+            ->assertSee('Hormat kami')
+            ->assertSee('Lusianus Intarso')
+            ->assertSee('Budi Santoso')
+            ->assertSee('NBA 020006.000.010.339')
+            ->assertSee('Jl. Rukun No. 10, Kota Contoh')
+            ->assertSee('Pembahasan dan Pengesahan Program Kerja')
+            ->assertSee('<svg', false)
+            ->assertSee($this->token, false)
+            ->assertSee('size: 215mm 330mm', false)
+            ->assertSee('width: 30mm', false)
+            ->assertDontSee('size: 165mm 105mm', false);
+
+        $this->get(route('undangan.publik', $this->token))
+            ->assertOk()
+            ->assertSee('size: 165mm 105mm', false)
+            ->assertDontSee('size: 215mm 330mm', false);
+    }
+
     public function test_scanner_dan_keuangan_ditolak(): void
     {
         foreach (['scanner', 'keuangan'] as $role) {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Peserta;
+use App\Models\Rapat;
 use App\Services\VerifikasiPeserta;
 use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\QrCode;
@@ -46,8 +47,13 @@ class UndanganController extends Controller
             margin: 8,
         );
 
-        return view('undangan.cetak', [
-            'peserta' => $peserta->load('anggota', 'rapat'),
+        $peserta = $peserta->load('anggota', 'rapat');
+
+        // D-054: surat formal hanya untuk cetak; tautan digital tetap kartu agar nyaman di ponsel.
+        $formal = ! $publik && $peserta->rapat?->jenis_undangan === Rapat::UNDANGAN_FORMAL;
+
+        return view($formal ? 'undangan.formal' : 'undangan.cetak', [
+            'peserta' => $peserta,
             'token' => $token,
             'qr' => (new SvgWriter)->write($qr)->getString(),
             'publik' => $publik,
