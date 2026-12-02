@@ -191,9 +191,19 @@ class UndanganQrTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_scanner_dan_keuangan_ditolak_di_cetak_massal(): void
+    public function test_nama_berkas_undangan_memakai_nba_dan_nama_anggota(): void
     {
-        foreach (['scanner', 'keuangan'] as $role) {
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('undangan.cetak', $this->peserta))
+            ->assertOk()
+            ->assertSee('020006000010339 - Budi Santoso', false);
+
+        $this->assertSame('020006000010339 - Budi Santoso', $this->peserta->anggota->namaBerkasUndangan());
+    }
+
+    public function test_helpdesk_dan_role_lain_ditolak_di_cetak_massal(): void
+    {
+        foreach (['helpdesk', 'scanner', 'keuangan'] as $role) {
             $this->actingAs($this->sebagai($role))
                 ->get(route('undangan.massal'))
                 ->assertForbidden();

@@ -441,7 +441,7 @@
 
     @unless (($publik ?? false) || ($tanpaAksi ?? false))
         <div class="surat-aksi d-print-none">
-            @include('undangan.partials.aksi', ['namaBerkas' => 'undangan-'.($anggota?->nba ?? $peserta->id)])
+            @include('undangan.partials.aksi', ['namaBerkas' => $anggota?->namaBerkasUndangan() ?? 'undangan-'.$peserta->id])
         </div>
     @endunless
 </div>

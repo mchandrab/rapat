@@ -22,12 +22,14 @@ class UndanganController extends Controller
     }
 
     /**
-     * Cetak massal: satu surat per peserta Verified pada rapat terbaru. Halaman
-     * ini hanya kerangka; tiap surat dimuat lewat undangan.cetak agar hasilnya
-     * identik dengan cetak satuan.
+     * Cetak massal: satu surat per peserta Verified pada rapat terbaru. Hanya
+     * Admin (D-054); Helpdesk mencetak undangan satuan. Halaman ini murni
+     * tampilan dan tidak mencatat apa pun ke Riwayat Undangan.
      */
     public function massal(): View
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
         $rapat = Rapat::query()->latest('id')->first();
 
         $peserta = $rapat === null

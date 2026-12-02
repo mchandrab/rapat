@@ -70,6 +70,17 @@ class Anggota extends Model
         return Nba::format($this->no_anggota);
     }
 
+    /**
+     * Nama berkas undangan saat dicetak/disimpan: `020006000000020 - Agnes Bellin`.
+     * Karakter yang merusak nama berkas (mis. `/`, `\`, `:`) diganti spasi.
+     */
+    public function namaBerkasUndangan(): string
+    {
+        $nama = trim(preg_replace('/[\\\\\\/:*?"<>|]+/', ' ', (string) $this->nama) ?? '');
+
+        return ($this->no_anggota ?? 'anggota').($nama === '' ? '' : ' - '.$nama);
+    }
+
     public function labelJenis(): string
     {
         return $this->jenis_anggota === 'luar_biasa' ? 'Anggota Luar Biasa' : 'Anggota Biasa';
