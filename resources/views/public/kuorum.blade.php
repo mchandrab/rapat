@@ -28,4 +28,26 @@
             Hanya data agregat yang ditampilkan. Tidak ada data pribadi peserta pada halaman ini.
         </p>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script>
+        // Confetti sekali saat kuorum pertama kali terpenuhi; angka tetap dari server.
+        (() => {
+            const papan = document.querySelector('.erat-quorum-public.is-terpenuhi');
+            if (!papan || typeof window.confetti !== 'function') return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            window.confetti({
+                particleCount: 70,
+                spread: 75,
+                origin: { y: 0.55 },
+                colors: ['#10B981', '#38BDF8', '#2563EB', '#FFFFFF'],
+                disableForReducedMotion: true,
+            });
+            const toast = papan.querySelector('[data-erat-toast]');
+            if (toast) {
+                toast.hidden = false;
+                setTimeout(() => { toast.hidden = true; }, 4000);
+            }
+        })();
+    </script>
 @endsection

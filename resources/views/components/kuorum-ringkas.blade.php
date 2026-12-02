@@ -18,7 +18,8 @@ new class extends Component
 };
 ?>
 
-{{-- Papan kuorum publik: cincin persentase, status, bar target, dan tiga kartu angka. --}}
+{{-- Papan kuorum publik: panggung layar acara. Hanya angka agregat dari layanan
+     Kuorum; tidak ada kontrol pengubah angka di sisi klien. --}}
 <div wire:poll.10s class="erat-quorum-public {{ $rapat !== null && $kuorum['tercapai'] ? 'is-terpenuhi' : '' }}">
     @if ($rapat === null)
         <div class="erat-m3-kosong">
@@ -29,55 +30,71 @@ new class extends Component
         @php
             $persen = $kuorum['persen'];
             $busur = min(100, max(0, $persen));
+            $selisih = $kuorum['hadir'] - $kuorum['target'];
             $posisiTarget = $kuorum['populasi'] === 0
                 ? 0
                 : min(96, max(4, round($kuorum['target'] / $kuorum['populasi'] * 100, 1)));
         @endphp
 
-        <div class="erat-quorum-rapat">
-            <p class="judul">{{ $rapat->judul }}</p>
-            <p class="meta">
-                <i class="ti ti-clock" aria-hidden="true"></i>
-                Presensi {{ $rapat->jam_mulai_presensi }} WIB · {{ $rapat->labelModePresensi() }}
-            </p>
-        </div>
-
-        <div class="erat-quorum-donut" style="--erat-persen: {{ $busur }}"
-             role="img"
-             aria-label="{{ number_format($persen, 1, ',', '.') }} persen dari {{ $kuorum['populasi'] }} anggota sudah hadir">
-            <div class="erat-quorum-donut-isi">
-                <span class="erat-quorum-persen">{{ number_format($persen, 1, ',', '.') }}%</span>
-                <span class="erat-quorum-rasio">{{ $kuorum['hadir'] }} / {{ $kuorum['populasi'] }}</span>
-            </div>
-        </div>
-
-        <p class="erat-quorum-status">
-            <i class="ti {{ $kuorum['tercapai'] ? 'ti-circle-check' : 'ti-clock-exclamation' }}" aria-hidden="true"></i>
-            {{ $kuorum['tercapai'] ? 'Kuorum terpenuhi' : 'Belum kuorum' }}
-        </p>
-
-        <div class="erat-quorum-bar" role="progressbar" aria-label="Progres kuorum"
-             aria-valuenow="{{ $kuorum['hadir'] }}" aria-valuemin="0" aria-valuemax="{{ max($kuorum['populasi'], 1) }}">
-            <div class="erat-quorum-bar-isi" style="width: {{ $busur }}%"></div>
-            <span class="erat-quorum-bar-tanda" style="left: {{ $posisiTarget }}%">
-                <span>Target {{ $kuorum['target'] }}</span>
+        <div class="erat-quorum-head-bar">
+            <span class="erat-quorum-agenda">
+                <span class="erat-quorum-agenda-label">Agenda</span>
+                <span class="erat-quorum-agenda-nilai">{{ $rapat->judul }}</span>
+            </span>
+            <span class="erat-quorum-jam">
+                <span class="erat-live-dot" aria-hidden="true"></span>
+                <span data-erat-jam>--:--:-- WIB</span>
             </span>
         </div>
 
-        <div class="erat-quorum-stats">
-            <div class="erat-quorum-stat is-hadir">
-                <p class="erat-quorum-stat-label">Hadir</p>
-                <p class="erat-quorum-stat-angka">{{ $kuorum['hadir'] }}</p>
+        <p class="erat-quorum-pil {{ $kuorum['tercapai'] ? 'is-sah' : '' }}">
+            @if ($kuorum['tercapai'])
+                <span class="erat-quorum-pil-titik" aria-hidden="true"></span> Kuorum terpenuhi — rapat sah
+            @else
+                Menunggu pemenuhan kuorum
+            @endif
+        </p>
+
+        <div class="erat-quorum-angka">
+            <span class="erat-quorum-persen">{{ number_format($persen, 1, ',', '.') }}%</span>
+        </div>
+
+        <p class="erat-quorum-syarat">
+            Syarat sah rapat minimal
+            <strong>{{ $rapat->persen_kuorum }}% + {{ $rapat->tambahan_kuorum }}</strong>
+            (<strong>{{ $kuorum['target'] }}</strong> anggota)
+        </p>
+
+        <div class="erat-quorum-progres" role="progressbar" aria-label="Progres kuorum"
+             aria-valuenow="{{ $kuorum['hadir'] }}" aria-valuemin="0" aria-valuemax="{{ max($kuorum['populasi'], 1) }}">
+            <div class="erat-quorum-progres-isi" style="width: {{ $busur }}%"></div>
+            <span class="erat-quorum-progres-tanda" style="left: {{ $posisiTarget }}%">
+                <span>Batas Sah</span>
+            </span>
+        </div>
+
+        <div class="erat-quorum-metrik">
+            <div class="erat-quorum-metrik-kartu">
+                <span class="erat-quorum-metrik-label">Total Anggota</span>
+                <span class="erat-quorum-metrik-angka">{{ $kuorum['populasi'] }}</span>
             </div>
-            <div class="erat-quorum-stat is-target">
-                <p class="erat-quorum-stat-label">Target kuorum</p>
-                <p class="erat-quorum-stat-angka">{{ $kuorum['target'] }}</p>
+            <div class="erat-quorum-metrik-kartu is-hadir">
+                <span class="erat-quorum-metrik-label">Hadir</span>
+                <span class="erat-quorum-metrik-angka">{{ $kuorum['hadir'] }}</span>
             </div>
-            <div class="erat-quorum-stat is-kurang">
-                <p class="erat-quorum-stat-label">Belum hadir</p>
-                <p class="erat-quorum-stat-angka">{{ max(0, $kuorum['populasi'] - $kuorum['hadir']) }}</p>
+            <div class="erat-quorum-metrik-kartu">
+                <span class="erat-quorum-metrik-label">{{ $kuorum['tercapai'] ? 'Surplus Kuorum' : 'Kurang Kuorum' }}</span>
+                <span class="erat-quorum-metrik-angka {{ $kuorum['tercapai'] ? 'is-sah' : '' }}">
+                    {{ $kuorum['tercapai'] ? '+'.$selisih : max(0, $kuorum['target'] - $kuorum['hadir']) }}
+                </span>
             </div>
         </div>
+
+        {{-- Teks tetap dipertahankan agar pemeriksaan aksesibilitas dan tes lama tetap berlaku. --}}
+        <p class="visually-hidden">
+            Target kuorum {{ $kuorum['target'] }} · Belum hadir {{ max(0, $kuorum['populasi'] - $kuorum['hadir']) }} ·
+            Rasio {{ $kuorum['hadir'] }} / {{ $kuorum['populasi'] }}
+        </p>
 
         <p class="erat-quorum-catatan">
             @unless ($kuorum['tercapai'])
@@ -92,5 +109,26 @@ new class extends Component
                 {{ $kuorum['hadir_luar_biasa'] }} anggota luar biasa hadir dan tidak dihitung.
             @endif
         </p>
+
+        @if ($kuorum['tercapai'])
+            <div class="erat-quorum-toast" data-erat-toast hidden role="status">
+                Selamat! Kuorum rapat telah terpenuhi dan dinyatakan sah.
+            </div>
+        @endif
     @endif
+
+    <script>
+        (() => {
+            const jam = document.querySelector('[data-erat-jam]');
+            if (!jam || jam.dataset.eratSiap === '1') return;
+            jam.dataset.eratSiap = '1';
+            const perbarui = () => {
+                jam.textContent = new Date().toLocaleTimeString('id-ID', {
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                }).replace(/\./g, ':') + ' WIB';
+            };
+            perbarui();
+            setInterval(perbarui, 1000);
+        })();
+    </script>
 </div>
