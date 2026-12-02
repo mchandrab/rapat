@@ -64,13 +64,13 @@
 
         .surat-logo {
             flex: 0 0 auto;
-            width: 16mm;
-            height: 16mm;
+            width: 25mm;
+            height: 25mm;
             object-fit: contain;
         }
 
         .surat-kop-teks {
-            flex: 1 1 auto;
+            flex: auto;
             text-align: center;
         }
 
@@ -84,7 +84,7 @@
 
         .surat-kop-kecil {
             margin: 0;
-            font-size: 11pt;
+            font-size: 9pt;
             line-height: 1.05;
             text-align: center;
         }
@@ -96,13 +96,23 @@
             height: 1.6mm;
         }
 
-        .surat-meta,
+        .surat-meta {
+            border-collapse: collapse;
+        }
+
         .surat-jadwal {
+            margin-top: 5.6mm !important;
+            border-collapse: collapse;
+        }
+
+        .surat-dokumen {
+            margin-top: 5.6mm;
             border-collapse: collapse;
         }
 
         .surat-meta th,
-        .surat-jadwal th {
+        .surat-jadwal th,
+        .surat-dokumen th {
             padding: 0;
             text-align: left;
             vertical-align: top;
@@ -110,22 +120,25 @@
         }
 
         .surat-meta td,
-        .surat-jadwal td {
+        .surat-jadwal td,
+        .surat-dokumen td {
             padding: 0;
             vertical-align: top;
         }
 
-        .surat-meta th {
+        .surat-meta th,
+        .surat-dokumen th {
             width: 17.9mm;
         }
 
         .surat-meta td.kolom,
-        .surat-jadwal td.kolom {
+        .surat-jadwal td.kolom,
+        .surat-dokumen td.kolom {
             width: 2.2mm;
         }
 
         .surat-jadwal {
-            margin-left: 10mm;
+            margin-left: 15mm;
         }
 
         .surat-jadwal th {
@@ -136,14 +149,15 @@
             text-align: left;
         }
 
-        .surat-nama {
-            font-weight: 700;
+        /* Label agenda pada daftar acara menjorok 2,5 mm seperti contoh surat. */
+        .surat-agenda {
+            margin: 0;
+            padding-left: 10mm;
+            line-height: 1.15;
         }
 
-        .surat-agenda {
-            margin: 0 0 0 18.7mm;
-            padding-left: 3mm;
-            line-height: 1.15;
+        .surat-nama {
+            font-weight: 700;
         }
 
         .surat-agenda li {
@@ -183,13 +197,13 @@
 
         .surat-qr svg {
             display: block;
-            width: 30mm;
-            height: 30mm;
+            width: 45mm;
+            height: 45mm;
             margin: 0 auto;
         }
 
         .surat-qr p {
-            margin: 1.2mm 0 0;
+            margin: 1mm 0 0;
             font-size: 8pt;
             line-height: 1.3;
             color: #444;
@@ -203,15 +217,16 @@
             word-break: break-all;
         }
 
-        .surat-catatan {
-            margin-top: 6mm;
-            line-height: 1.15;
-        }
-
         .surat-inisial {
-            margin-top: 6mm;
             font-size: 11pt;
             line-height: 1.05;
+            margin-top: 13mm !important;
+            font-weight: 700;
+        }
+
+        .surat-catatan {
+            margin-top: 5.6mm;
+            line-height: 1.15;
         }
 
         .surat-aksi {
@@ -326,7 +341,7 @@
             </tbody>
         </table>
 
-        <div class="surat-tujuan surat-gap-2">
+        <div class="surat-tujuan surat-gap">
             <p>Kepada Yth. Anggota Koperasi Kredit Rukun</p>
             <p class="surat-nama">{{ $anggota?->nama ?? '—' }} <span class="surat-nama">NBA {{ $anggota?->nbaTampil() ?? '—' }}</span></p>
             <p>Di tempat</p>
@@ -365,16 +380,16 @@
             <tr>
                 <th>Acara</th>
                 <td class="kolom">:</td>
-                <td></td>
+                <td>
+                    <ol class="surat-agenda">
+                        @foreach (config('undangan.agenda') as $acara)
+                            <li>{{ $acara }}</li>
+                        @endforeach
+                    </ol>
+                </td>
             </tr>
             </tbody>
-        </table>
-
-        <ol class="surat-agenda">
-            @foreach (config('undangan.agenda') as $acara)
-                <li>{{ $acara }}</li>
-            @endforeach
-        </ol>
+        </table>        
 
         <p class="surat-gap">
             Mengingat pentingnya agenda yang akan dibahas dan diputuskan bersama demi kemajuan koperasi,
@@ -385,6 +400,18 @@
             Demikian surat undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan
             terima kasih.
         </p>
+
+        <!-- Panjang 17,9 mm + kolon 2,2 mm + margin kiri 20 mm + 2 x 5 mm = 50 mm,
+             sama dengan kolon daftar acara pada contoh surat. -->
+        <table class="surat-dokumen">
+            <tbody>
+            <tr>
+                <th>Tembusan</th>
+                <td class="kolom">:</td>
+                <td>Arsip</td>
+            </tr>
+            </tbody>
+        </table>
 
         <div class="surat-kaki">
             <div class="surat-ttd">
@@ -401,23 +428,20 @@
             </div>
         </div>
 
+        @if (filled(config('undangan.inisial')))
+            <p class="surat-inisial">{{ config('undangan.inisial') }}</p>
+        @endif
+
         @if (filled($rapat?->catatan_undangan))
             <div class="surat-catatan">
                 {!! nl2br(e($rapat->catatan_undangan)) !!}
             </div>
         @endif
-
-        @if (filled(config('undangan.inisial')))
-            <p class="surat-inisial">{{ config('undangan.inisial') }}</p>
-        @endif
     </div>
 
-    @unless ($publik ?? false)
+    @unless (($publik ?? false) || ($tanpaAksi ?? false))
         <div class="surat-aksi d-print-none">
-            <button type="button" class="btn btn-primary" onclick="window.print()">
-                <i class="ti ti-printer me-1"></i>Cetak undangan
-            </button>
-            <a href="{{ url()->previous() }}" class="btn btn-link">Kembali</a>
+            @include('undangan.partials.aksi', ['namaBerkas' => 'undangan-'.($anggota?->nba ?? $peserta->id)])
         </div>
     @endunless
 </div>

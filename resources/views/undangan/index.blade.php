@@ -34,7 +34,7 @@
         <div class="table-responsive">
             <table class="table table-vcenter mb-0">
                 <thead>
-                <tr><th>Anggota</th><th>Aksi</th><th>Metode terakhir</th><th>Status terakhir</th><th>Petugas terakhir</th><th>Waktu terakhir</th><th></th></tr>
+                <tr><th>Anggota</th><th>Aksi</th><th>Metode terakhir</th><th>Status terakhir</th><th>Petugas terakhir</th><th>Waktu terakhir</th><th>Undangan</th><th></th></tr>
                 </thead>
                 <tbody>
                 @forelse ($grup as $baris)
@@ -61,10 +61,19 @@
                         </td>
                         <td>{{ $terakhir->petugas?->name ?? 'Sistem' }}</td>
                         <td class="text-nowrap text-secondary">{{ $terakhir->waktu_aksi->format('d/m/Y H:i') }}</td>
+                        <td class="text-end">
+                            @if ($terakhir->peserta?->status_verifikasi === \App\Models\Peserta::VERIFIED)
+                                <a href="{{ route('undangan.cetak', $terakhir->peserta) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                                    <i class="ti ti-file-type-pdf me-1"></i>Simpan PDF
+                                </a>
+                            @else
+                                <span class="text-secondary small">Belum Verified</span>
+                            @endif
+                        </td>
                         <td class="text-end text-secondary"><i class="ti ti-chevron-down"></i></td>
                     </tr>
                     <tr class="collapse" id="rincian-{{ $loop->index }}">
-                        <td colspan="7" class="bg-secondary-lt">
+                        <td colspan="8" class="bg-secondary-lt">
                             <table class="table table-sm table-vcenter mb-0">
                                 <thead>
                                 <tr><th>Waktu</th><th>Metode</th><th>Petugas</th><th>Status</th><th>Catatan</th></tr>
@@ -84,7 +93,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center text-secondary py-4">Belum ada undangan dikirim atau dicetak.</td></tr>
+                    <tr><td colspan="8" class="text-center text-secondary py-4">Belum ada undangan dikirim atau dicetak.</td></tr>
                 @endforelse
                 </tbody>
             </table>

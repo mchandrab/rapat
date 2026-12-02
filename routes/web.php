@@ -114,6 +114,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/anggota/{anggota}', [AnggotaController::class, 'update'])->name('anggota.update');
         Route::get('/verifikasi', fn () => view('admin.anggota'))->name('verifikasi.index');
         Route::get('/undangan', fn () => view('undangan.index'))->name('undangan.index');
+        Route::get('/undangan/massal', [UndanganController::class, 'massal'])->name('undangan.massal');
         Route::get('/undangan/{peserta}', [UndanganController::class, 'show'])->name('undangan.cetak');
     });
 

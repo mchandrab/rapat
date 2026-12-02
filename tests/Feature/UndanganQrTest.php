@@ -62,7 +62,7 @@ class UndanganQrTest extends TestCase
                 ->assertSee('Jl. Rukun No. 10, Kota Contoh')
                 ->assertSee('href="https://maps.app.goo.gl/11FgFNfe5FVhPPmq6"', false)
                 ->assertSee('size: 165mm 105mm', false)
-                ->assertSee('Cetak undangan');
+                ->assertSee('Cetak Undangan');
         }
     }
 
@@ -86,9 +86,9 @@ class UndanganQrTest extends TestCase
             ->assertSee('Pembahasan dan Pengesahan Program Kerja')
             ->assertSee('<svg', false)
             ->assertSee('Tunjukkan QR ini di meja presensi.')
-            ->assertDontSee('Kode cadangan:')
+            ->assertSee('Simpan PDF')
             ->assertSee('size: 215mm 330mm', false)
-            ->assertSee('width: 30mm', false)
+            ->assertSee('width: 45mm', false)
             ->assertSee('text-align: justify', false)
             ->assertSee('font-size: 12pt', false)
             ->assertSee('font-size: 18pt', false)
@@ -98,6 +98,8 @@ class UndanganQrTest extends TestCase
         $this->get(route('undangan.publik', $this->token))
             ->assertOk()
             ->assertSee('size: 165mm 105mm', false)
+            ->assertSee('Tunjukkan QR ini di pintu masuk presensi.')
+            ->assertDontSee('Simpan PDF')
             ->assertDontSee('size: 215mm 330mm', false);
     }
 
@@ -155,5 +157,46 @@ class UndanganQrTest extends TestCase
         $dua = $this->actingAs($admin)->get(route('undangan.cetak', $lain))->getContent();
 
         $this->assertNotSame($satu, $dua);
+    }
+
+    public function test_cetak_massal_memuat_satu_iframe_per_peserta_verified(): void
+    {
+        $lain = Peserta::query()
+            ->where('rapat_id', $this->peserta->rapat_id)
+            ->where('id', '!=', $this->peserta->id)
+            ->firstOrFail();
+
+        (new VerifikasiPeserta)->verifikasi($lain, User::factory()->create(['role' => 'helpdesk']));
+
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('undangan.massal'))
+            ->assertOk()
+            ->assertSee('Cetak 2 undangan')
+            ->assertSee(route('undangan.cetak', ['peserta' => $this->peserta]).'?saja=1', false)
+            ->assertSee(route('undangan.cetak', ['peserta' => $lain]).'?saja=1', false);
+
+        // Surat di dalam cetak massal tidak boleh menampilkan tombol aksinya sendiri.
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('undangan.cetak', ['peserta' => $this->peserta]).'?saja=1')
+            ->assertOk()
+            ->assertDontSee('Cetak Undangan');
+    }
+
+    public function test_cetak_massal_ditolak_tanpa_peserta_verified(): void
+    {
+        Peserta::query()->update(['status_verifikasi' => Peserta::PENDING]);
+
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('undangan.massal'))
+            ->assertNotFound();
+    }
+
+    public function test_scanner_dan_keuangan_ditolak_di_cetak_massal(): void
+    {
+        foreach (['scanner', 'keuangan'] as $role) {
+            $this->actingAs($this->sebagai($role))
+                ->get(route('undangan.massal'))
+                ->assertForbidden();
+        }
     }
 }

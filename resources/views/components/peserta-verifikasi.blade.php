@@ -154,6 +154,52 @@ new class extends Component
     }
 
     /**
+     * Cetak massal: hanya peserta Verified pada rapat aktif, satu baris Riwayat
+     * Undangan per peserta (BR-005). Batas 500 peserta menjaga memori dan kasus
+     * cetak ulang; shortcut: angkat ke job antrean bila rapat melebihi itu.
+     */
+    public function cetakMassal(): void
+    {
+        abort_unless(in_array(auth()->user()->role, ['admin', 'helpdesk'], true), 403);
+
+        $rapat = $this->rapat();
+
+        if ($rapat === null) {
+            $this->pesan = 'Belum ada rapat yang disiapkan Admin.';
+
+            return;
+        }
+
+        $daftar = Peserta::query()
+            ->with('anggota')
+            ->where('rapat_id', $rapat->id)
+            ->where('status_verifikasi', Peserta::VERIFIED)
+            ->orderBy('anggota_id')
+            ->limit(500)
+            ->get();
+
+        if ($daftar->isEmpty()) {
+            $this->pesan = 'Belum ada peserta Verified pada rapat ini.';
+
+            return;
+        }
+
+        $undangan = new UndanganPeserta;
+        $jumlah = 0;
+
+        foreach ($daftar as $peserta) {
+            if ($peserta->anggota === null) {
+                continue;
+            }
+
+            $undangan->kirim($peserta, auth()->user(), LogUndangan::METODE_CETAK);
+            $jumlah++;
+        }
+
+        $this->pesan = "{$jumlah} undangan dibuka dan dicatat pada Riwayat Undangan.";
+    }
+
+    /**
      * Hanya Admin/Helpdesk, hanya sebelum rapat dikunci, dan hanya bila peserta sudah disiapkan.
      */
     private function bolehDiputuskan(?Peserta $peserta): bool
@@ -265,6 +311,14 @@ new class extends Component
     @endif
 
     <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Daftar anggota</h3>
+            <div class="card-actions">
+                <a href="{{ route('undangan.massal') }}" target="_blank" rel="noopener" class="btn btn-outline-secondary">
+                    <i class="ti ti-printer me-1"></i>Cetak Undangan Massal (Verified)
+                </a>
+            </div>
+        </div>
         <div class="card-body">
             <div class="row g-2">
                 <div class="col-lg-4">

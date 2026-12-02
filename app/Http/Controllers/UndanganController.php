@@ -22,6 +22,35 @@ class UndanganController extends Controller
     }
 
     /**
+     * Cetak massal: satu surat per peserta Verified pada rapat terbaru. Halaman
+     * ini hanya kerangka; tiap surat dimuat lewat undangan.cetak agar hasilnya
+     * identik dengan cetak satuan.
+     */
+    public function massal(): View
+    {
+        $rapat = Rapat::query()->latest('id')->first();
+
+        $peserta = $rapat === null
+            ? Peserta::query()->whereRaw('1 = 0')->get()
+            : Peserta::query()
+                ->with('anggota')
+                ->where('rapat_id', $rapat->id)
+                ->where('status_verifikasi', Peserta::VERIFIED)
+                ->orderBy('anggota_id')
+                ->limit(500)
+                ->get();
+
+        abort_if($rapat === null || $peserta->isEmpty(), 404, 'Belum ada peserta Verified pada rapat terbaru.');
+
+        return view('undangan.massal', [
+            'rapat' => $rapat,
+            'peserta' => $peserta,
+            'namaBerkas' => 'undangan-'.($rapat->tgl_rapat?->format('Y-m-d') ?? $rapat->id),
+            'cetakOtomatis' => request()->boolean('print'),
+        ]);
+    }
+
+    /**
      * Undangan digital dari tautan WhatsApp. Token acak menjadi satu-satunya kunci,
      * jadi halaman ini tidak memerlukan login dan hanya membuka satu peserta.
      */
@@ -58,6 +87,9 @@ class UndanganController extends Controller
             'qr' => (new SvgWriter)->write($qr)->getString(),
             'publik' => $publik,
             'cetakOtomatis' => $cetakOtomatis,
+            // Dimatikan saat surat dirender di dalam halaman cetak massal agar
+            // tombol aksinya tidak ikut tercetak berulang.
+            'tanpaAksi' => request()->boolean('saja'),
         ]);
     }
 }

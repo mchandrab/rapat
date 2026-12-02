@@ -289,12 +289,9 @@
         @endif
     </div>
 
-    @unless ($publik ?? false)
+    @unless (($publik ?? false) || ($tanpaAksi ?? false))
         <div class="undangan-aksi d-print-none">
-            <button type="button" class="btn btn-primary" onclick="window.print()">
-                <i class="ti ti-printer me-1"></i>Cetak undangan
-            </button>
-            <a href="{{ url()->previous() }}" class="btn btn-link">Kembali</a>
+            @include('undangan.partials.aksi', ['namaBerkas' => 'undangan-'.($peserta->anggota?->nba ?? $peserta->id)])
         </div>
     @endunless
 </div>
