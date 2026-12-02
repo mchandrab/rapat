@@ -42,6 +42,11 @@
             text-align: justify;
         }
 
+        /* Kop harus rata tengah; selektor .surat-lembar p di atas lebih kuat. */
+        .surat-kop p {
+            text-align: center;
+        }
+
         /* Satu baris kosong pada contoh = 15,84 pt. */
         .surat-gap {
             margin-top: 5.6mm !important;
@@ -128,10 +133,6 @@
             width: 37.5mm;
         }
 
-        .surat-isi {
-            margin-left: 7.5mm !important;
-        }
-
         .surat-tujuan p {
             text-align: left;
         }
@@ -160,7 +161,6 @@
 
         .surat-ttd {
             flex: 0 0 90mm;
-            margin-left: 7.5mm;
             line-height: 1.15;
         }
 
@@ -335,7 +335,7 @@
 
         <p class="surat-gap">Dengan hormat,</p>
 
-        <p class="surat-isi">
+        <p>
             Sehubungan dengan akan berakhirnya tahun buku berjalan dan pentingnya perencanaan strategis
             organisasi ke depan, pengurus mengundang seluruh anggota untuk hadir dalam
             <strong>{{ $rapat?->judul ?? 'Rapat Anggota' }}</strong> yang akan dilaksanakan pada:
@@ -377,12 +377,12 @@
             @endforeach
         </ol>
 
-        <p class="surat-gap surat-isi">
+        <p class="surat-gap">
             Mengingat pentingnya agenda yang akan dibahas dan diputuskan bersama demi kemajuan koperasi,
             kami sangat mengharapkan kehadiran Bapak/Ibu/Saudara/i tepat pada waktunya.
         </p>
 
-        <p class="surat-gap surat-isi">
+        <p class="surat-gap">
             Demikian surat undangan ini kami sampaikan. Atas perhatian dan kehadirannya, kami ucapkan
             terima kasih.
         </p>
@@ -398,8 +398,7 @@
             </div>
             <div class="surat-qr">
                 <div>{!! $qr !!}</div>
-                <p>Tunjukkan QR ini di pintu masuk presensi.</p>
-                <p class="surat-kode">Kode cadangan: {{ $token }}</p>
+                <p>Tunjukkan QR ini di meja presensi.</p>
             </div>
         </div>
 
