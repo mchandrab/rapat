@@ -17,7 +17,7 @@ return [
     ],
 
     // Kosongkan agar baris Nomor tidak dicetak.
-    'nomor_surat' => '',
+    'nomor_surat' => '757/KKR-RAK.10/XI/2026',
     'lampiran' => '1 (Satu) Berkas (Draf Proker & RAB)',
 
     'agenda' => [
@@ -27,7 +27,7 @@ return [
     ],
 
     // Inisial penyusun surat di kiri bawah (contoh PDF: CH/SO/LI). Kosongkan bila tidak dipakai.
-    'inisial' => '',
+    'inisial' => 'CH/SO/LI',
 
     'kota' => 'Palembang',
     'penandatangan' => [

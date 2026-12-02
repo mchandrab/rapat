@@ -75,6 +75,8 @@ class UndanganQrTest extends TestCase
             ->assertOk()
             ->assertSee('KOPERASI KREDIT RUKUN')
             ->assertSee('Perihal')
+            ->assertSee('757/KKR-RAK.10/XI/2026')
+            ->assertSee('CH/SO/LI')
             ->assertSee('Undangan Rapat Anggota Tahunan')
             ->assertSee('Hormat kami')
             ->assertSee('Lusianus Intarso')

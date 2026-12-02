@@ -99,7 +99,6 @@
         .surat-meta,
         .surat-jadwal {
             border-collapse: collapse;
-            margin-left: 7.5mm;
         }
 
         .surat-meta th,
@@ -126,7 +125,7 @@
         }
 
         .surat-jadwal {
-            margin-left: 15mm;
+            margin-left: 10mm;
         }
 
         .surat-jadwal th {
@@ -329,7 +328,7 @@
 
         <div class="surat-tujuan surat-gap-2">
             <p>Kepada Yth. Anggota Koperasi Kredit Rukun</p>
-            <p class="surat-nama">{{ $anggota?->nama ?? '—' }} <span class="fw-normal">NBA {{ $anggota?->nbaTampil() ?? '—' }}</span></p>
+            <p class="surat-nama">{{ $anggota?->nama ?? '—' }} <span class="surat-nama">NBA {{ $anggota?->nbaTampil() ?? '—' }}</span></p>
             <p>Di tempat</p>
         </div>
 
