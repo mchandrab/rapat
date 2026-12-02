@@ -7,7 +7,7 @@
 - Aplikasi berjalan **online saja**. Tidak ada penyimpanan lokal, antrean draf, atau sinkronisasi tunda.
 - Saat koneksi perangkat putus, **pemindaian dihentikan total**:
   - halaman pindai menampilkan peringatan merah **Koneksi terputus** dan tombol **Catat Presensi** nonaktif;
-  - halaman **Status Koneksi** menjelaskan aturan yang sama untuk petugas.
+  - kartu **Kebijakan koneksi** di halaman **Akun** Scanner menjelaskan aturan yang sama untuk petugas.
 - Tidak ada uang yang boleh diserahkan selama offline dan tidak ada presensi yang dicatat manual sebagai pengganti.
 - Peserta diarahkan ke Scanner lain yang online. Setelah koneksi kembali, Scanner memeriksa **Kas Saya** lalu melanjutkan pemindaian.
 - Server tidak menyediakan endpoint presensi offline, sehingga tidak ada konflik, duplikat, atau data usang yang perlu ditangani saat sinkron.

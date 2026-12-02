@@ -42,16 +42,16 @@ Informasi jadwal, status, dan kriteria kelayakan tersedia baca-saja di Dashboard
 
 ## Scanner
 
-Pada HP, semua menu Scanner berada di **Bottom Navigation Bar**: **Dashboard**, **Kas Saya**, **Scan QR**, **Status Koneksi**, dan **Akun**. Setiap menu membuka halamannya sendiri; **Kas Saya** hanya menampilkan kas dan riwayat pembayaran, sedangkan pemindaian dilakukan di **Scan QR**.
+Pada HP, semua menu Scanner berada di **Bottom Navigation Bar**: **Dashboard**, **Kas Saya**, **Scan QR**, dan **Akun**. Setiap menu membuka halamannya sendiri; **Kas Saya** menampilkan kas dan riwayat pembayaran, sedangkan pemindaian dilakukan di **Scan QR**.
 
-1. Buka **Scan QR** di HP. Berikan izin kamera satu kali; kamera yang sama tetap aktif untuk scan berikutnya dan foto peserta. Bila QR tidak terbaca, ketik **Nomor Buku Anggota** (15 digit) pada kolom di bawah kamera.
+1. Buka **Scan QR** di HP. Berikan izin kamera satu kali; kamera yang sama tetap aktif untuk scan berikutnya dan foto peserta. Bila QR tidak terbaca, ketik beberapa **digit terakhir Nomor Buku Anggota** (mis. `004` untuk `020006.000.000.004`); daftar **peserta Verified** yang cocok muncul di bawah kolom dan cukup diketuk. Nomor 15 digit penuh juga tetap diterima.
 2. Arahkan kamera ke QR undangan. Cocokkan popup data anggota—nama, Nomor Buku Anggota, jenis, status anggota, dan status Verified—dengan orang yang hadir.
 3. Bila data sesuai, lanjutkan ke foto dan tanda tangan. Tekan **Ambil foto dari kamera aktif**, lalu minta peserta menggambar tanda tangan di layar.
 4. Simpan presensi. Setelah berhasil, resi tampil langsung pada tahap akhir; serahkan uang hanya setelah respons sukses.
 5. Jika muncul peringatan **Kas menipis**, lanjutkan sampai kas habis; jangan meminjam kas Scanner lain. Jika saldo tidak cukup, scan ditolak dan peserta diarahkan ke Scanner lain.
-6. **Status Koneksi** hanya informasi; aplikasi berjalan online saja dan pemindaian berhenti total saat koneksi putus (D-032).
-7. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk data anggota + foto/TTE (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang.
-8. Lihat **Ringkasan Kuorum** di Dashboard Scanner. Angka hadir, target, populasi, persentase, dan kekurangan diperbarui otomatis setiap 10 detik.
+6. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk data anggota + foto/TTE (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang.
+7. Lihat **Ringkasan Kuorum** di Dashboard Scanner. Angka hadir, target, populasi, persentase, dan kekurangan diperbarui otomatis setiap 10 detik.
+8. **Kebijakan koneksi** ada di halaman **Akun**: aplikasi berjalan online saja dan pemindaian berhenti total saat koneksi putus (D-032).
 
 Papan untuk layar umum tersedia di `/papan-kuorum`. Halaman ini dapat dibuka tanpa login dan hanya menampilkan angka agregat, bukan nama/NBA peserta.
 
@@ -72,7 +72,7 @@ Keuangan tidak dapat mengubah SHU, doorprize, atau parameter rapat.
 |---|---|
 | Scan ditolak "kas belum diterima" | Scanner menekan **Saya sudah menerima kas** di **Kas Saya** |
 | Scan ditolak "kas tidak cukup" | Catat di kertas, arahkan ke Keuangan; jangan memindai peserta lain sebagai pengganti |
-| QR tidak terbaca | Ketik Nomor Buku Anggota peserta (15 digit); hanya berlaku untuk rapat ini |
+| QR tidak terbaca | Ketik beberapa digit terakhir Nomor Buku Anggota (mis. `004`) lalu ketuk nama pada daftar; hanya peserta Verified pada rapat ini yang ditawarkan |
 | Anggota Nonaktif | Undangan tidak dapat dipakai; arahkan ke Helpdesk untuk verifikasi status |
 | Halaman lambat | Laporkan ke Admin; jalankan `php artisan erat:benchmark` untuk mengukur |
 | Data perlu dipulihkan | Hentikan input, hubungi Admin teknis; jangan menjalankan restore sendiri |

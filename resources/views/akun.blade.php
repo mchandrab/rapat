@@ -22,6 +22,23 @@
             </div>
         </div>
 
+        @if ($pengguna->role === 'scanner')
+            <div class="card mb-3">
+                <div class="card-header"><h3 class="card-title">Kebijakan koneksi</h3></div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <b>Aplikasi berjalan online saja (D-032).</b> Saat koneksi putus, pemindaian dihentikan total:
+                        tidak ada antrean offline, tidak ada pembayaran tunai, dan tidak ada pencatatan manual sebagai pengganti.
+                    </p>
+                    <ul class="ps-3 mb-0 text-secondary small">
+                        <li class="mb-1">Tombol <b>Catat Presensi</b> nonaktif dan muncul peringatan merah di halaman Scan QR.</li>
+                        <li class="mb-1">Tidak ada uang yang boleh diserahkan; arahkan peserta ke Scanner lain yang online.</li>
+                        <li>Setelah koneksi kembali, periksa <b>Kas Saya</b> lalu lanjutkan pemindaian.</li>
+                    </ul>
+                </div>
+            </div>
+        @endif
+
         <div class="card mb-3">
             <div class="card-header"><h3 class="card-title">Tampilan</h3></div>
             <div class="card-body d-flex align-items-center justify-content-between gap-3">

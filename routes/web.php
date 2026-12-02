@@ -146,6 +146,5 @@ Route::middleware('auth')->group(function () {
         Route::get('/scan', fn () => view('scanner.scan'))->name('scan');
         Route::get('/kas-saya', fn () => view('scanner.kas-saya'))->name('kas-saya');
         Route::post('/kas-saya/terima', [KasController::class, 'terima'])->name('kas.terima');
-        Route::get('/sinkron', fn () => view('scanner.sinkron'))->name('sinkron');
     });
 });

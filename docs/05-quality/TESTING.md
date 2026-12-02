@@ -44,6 +44,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-SCAN-08 | Scan tanpa foto atau tanda tangan | Ditolak; tidak ada presensi dan tidak ada berkas tersimpan |
 | T-SCAN-09 | Tanda tangan bukan PNG asli | Ditolak; berkas foto yang terlanjur ditulis dihapus kembali |
 | T-SCAN-10 | Scan lengkap dengan foto + tanda tangan | Kedua berkas ada di disk privat; path tidak ikut serialisasi model |
+| T-SCAN-12 | Pencarian digit terakhir NBA | Mengetik `339` memunculkan daftar nama peserta rapat beserta NBA; mengetuk nama membuka verifikasi; akhiran yang tidak ada tidak menampilkan baris pilihan; peserta Pending tidak pernah muncul |
 | T-PULANG-01 | Mode 2x: scan datang | Presensi tercatat, nominal terkunci, `pulang_at` dan `kode_resi` kosong, tidak ada baris `transport_pembayaran`, kas tidak dipakai |
 | T-PULANG-02 | Mode 2x: scan datang dua kali | Ditolak dengan pesan mengarahkan ke tab Pulang; presensi tetap satu |
 | T-PULANG-03 | Mode 2x: pulang oleh Scanner berbeda | Pembayaran memotong kas Scanner pencatat pulang, resi terbit, audit `pulang` |
@@ -90,8 +91,8 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-OPS-03 | `erat:benchmark` | Mengukur kuorum dan laporan; gagal bila belum ada rapat atau kuorum melewati 10 detik |
 | T-OPS-04 | Jadwal cadangan | `schedule:list` memuat `erat:backup` harian bersama `cek-shu:purge` |
 | T-OFF-01 | Halaman pindai saat offline | Peringatan merah **Koneksi terputus** ada, tombol Catat Presensi dinonaktifkan lewat `navigator.onLine`, teks merujuk D-032 |
-| T-OFF-02 | Halaman Status Koneksi | Menjelaskan aplikasi online saja, antrean offline **Tidak dipakai**, tidak lagi menyebut O-002 |
-| T-OFF-03 | Role lain membuka Status Koneksi | Admin, Helpdesk, dan Keuangan mendapat 403 |
+| T-OFF-02 | Kebijakan koneksi di halaman Akun | Kartu **Kebijakan koneksi** hanya tampil untuk Scanner, menjelaskan aplikasi online saja dan antrean offline tidak dipakai, tidak menyebut O-002 |
+| T-OFF-03 | Role lain membuka Akun | Admin, Helpdesk, dan Keuangan tidak melihat kartu **Kebijakan koneksi** |
 | T-INT-01 | Halaman Integrasi | Admin 200; Helpdesk/Scanner/Keuangan 403; tamu diarahkan ke login |
 | T-INT-02 | Simpan secret CAPTCHA | Tersimpan sebagai ciphertext, tidak tampil lagi di halaman, versi naik |
 | T-INT-03 | Simpan dengan secret kosong | Secret lama dipertahankan, site key berubah, versi tetap |

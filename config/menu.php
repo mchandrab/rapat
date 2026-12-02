@@ -47,8 +47,7 @@ return [
         ['label' => 'Utama', 'items' => [
             ['label' => 'Dashboard', 'route' => 'dashboard', 'icon' => 'layout-dashboard'],
             ['label' => 'Kas Saya', 'route' => 'kas-saya', 'icon' => 'wallet'],
-            ['label' => 'Scan QR', 'route' => 'scan', 'icon' => 'scan', 'fab' => true],
-            ['label' => 'Status Koneksi', 'route' => 'sinkron', 'icon' => 'wifi'],
+            ['label' => 'Scan QR', 'route' => 'scan', 'icon' => 'scan'],
             ['label' => 'Akun', 'route' => 'akun', 'icon' => 'user-circle'],
         ]],
     ],

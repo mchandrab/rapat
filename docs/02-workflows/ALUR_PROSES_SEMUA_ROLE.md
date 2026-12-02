@@ -20,7 +20,7 @@ Setelah reset total, hanya akun Admin bawaan yang tersedia dengan sandi awal `pa
 |---|---|---|
 | Admin | `admin` | Semua menu |
 | Helpdesk | Dibuat Admin | Anggota & Undangan, Riwayat Undangan; tidak dapat melakukan presensi |
-| Scanner | Dibuat Admin | Kas Saya, Status Koneksi, presensi datang/pulang |
+| Scanner | Dibuat Admin | Kas Saya, Scan QR, presensi datang/pulang |
 | Keuangan | Dibuat Admin | Kas Scanner, Rekonsiliasi, Transport |
 
 Login dibatasi 5 percobaan per menit. Anggota koperasi **tidak punya akun login**.
@@ -158,8 +158,7 @@ Scanner memegang kas dan melakukan presensi. Kas terikat pada **akun Scanner**, 
 
 **Bila rapat memakai Mode Presensi 2x (Datang-Pulang):** tab **1. Datang** mencatat kehadiran, foto, tanda tangan, dan mengunci nominal tanpa menyerahkan uang. Tab **2. Pulang & Bayar** hanya memerlukan QR atau Nomor Buku Anggota; uang diambil dari kas Scanner yang mencatat pulang (boleh Scanner berbeda) dan resi terbit saat itu. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
 
-**Kebijakan koneksi:** aplikasi berjalan online. Halaman **Status Koneksi** menjelaskan bahwa pemindaian berhenti total saat koneksi putus; tidak ada antrean offline (D-032).
-
+**Kebijakan koneksi:** aplikasi berjalan online. Kartu **Kebijakan koneksi** di halaman **Akun** Scanner menjelaskan bahwa pemindaian berhenti total saat koneksi putus; tidak ada antrean offline (D-032). Halaman ini menggantikan menu **Status Koneksi**.
 ## 7. Alur Keuangan
 
 Keuangan mengalokasikan dan mengawasi kas, lalu merekonsiliasi.

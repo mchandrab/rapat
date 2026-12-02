@@ -240,7 +240,7 @@
     @endif
 
     @if ($role === 'scanner')
-        <div class="erat-m3 mx-auto">
+        <div class="erat-m3 erat-m3-dash mx-auto">
             {{-- Sapaan: pola header aplikasi mobile Material 3. --}}
             <div class="erat-m3-sapa">
                 <div>

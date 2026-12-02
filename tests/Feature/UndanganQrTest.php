@@ -61,6 +61,7 @@ class UndanganQrTest extends TestCase
                 ->assertSee($this->token, false)
                 ->assertSee('Jl. Rukun No. 10, Kota Contoh')
                 ->assertSee('href="https://maps.app.goo.gl/11FgFNfe5FVhPPmq6"', false)
+                ->assertSee('size: 165mm 105mm', false)
                 ->assertSee('Cetak undangan');
         }
     }

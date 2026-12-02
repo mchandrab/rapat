@@ -118,6 +118,13 @@ new class extends Component
         $this->dispatch('peserta-ditemukan');
     }
 
+    /** Petugas memilih satu nama dari daftar hasil pencarian digit terakhir NBA. */
+    public function pilihNba(string $nba): void
+    {
+        $this->token = $nba;
+        $this->periksaToken();
+    }
+
     public function lanjutKeBukti(): void
     {
         if ($this->pesertaDitemukan === null || $this->token === '') {
@@ -251,6 +258,9 @@ new class extends Component
         return [
             'rapat' => $rapat,
             'kas' => $kas,
+            'cari' => $rapat === null || $this->tahap !== 'scan'
+                ? ['peserta' => collect(), 'total' => 0]
+                : (new PresensiScan)->cariNba($rapat, $this->token),
             'pembayaran' => $kas === null
                 ? collect()
                 : $kas->pembayaran()->with('peserta.anggota')->latest('id')->get(),
@@ -326,11 +336,32 @@ new class extends Component
                 <div class="mt-3">
                     <label class="form-label" for="nbaPresensi">Nomor Buku Anggota</label>
                     <div class="input-group">
-                        <input id="nbaPresensi" wire:model="token" inputmode="numeric" class="form-control @error('token') is-invalid @enderror" autocomplete="off" placeholder="15 digit, mis. 020006000010339">
+                        <input id="nbaPresensi" wire:model.live.debounce.350ms="token" inputmode="numeric" class="form-control @error('token') is-invalid @enderror" autocomplete="off" placeholder="Ketik digit terakhir, mis. 004">
                         <button type="button" class="btn btn-primary" wire:click="periksaToken" wire:loading.attr="disabled" wire:target="periksaToken">Periksa</button>
                     </div>
-                    <div class="form-hint">Dipakai bila QR undangan tidak dapat dipindai.</div>
+                    <div class="form-hint">Cukup beberapa digit terakhir NBA; daftar peserta Verified muncul di bawah lalu pilih satu.</div>
                     @error('token')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+
+                    @if ($cari['peserta']->isNotEmpty())
+                        <div class="erat-nba-daftar mt-2" role="list" aria-label="Hasil pencarian Nomor Buku Anggota">
+                            @foreach ($cari['peserta'] as $calon)
+                                <button type="button" class="erat-nba-item" role="listitem" wire:key="nba-{{ $calon->id }}" wire:click="pilihNba('{{ $calon->anggota?->no_anggota }}')">
+                                    <span class="erat-nba-teks">
+                                        <span class="erat-nba-nama">{{ $calon->anggota?->nama ?? '—' }}</span>
+                                        <span class="erat-nba-sub">{{ $calon->anggota?->nbaTampil() }} · {{ $calon->anggota?->labelJenis() }}</span>
+                                    </span>
+                                    @if ($calon->presensi)
+                                        <span class="erat-nba-status">{{ $calon->presensi->pulang_at === null ? 'Sudah datang' : 'Sudah pulang' }}</span>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                        @if ($cari['total'] > $cari['peserta']->count())
+                            <div class="form-hint">
+                                Menampilkan {{ $cari['peserta']->count() }} dari {{ $cari['total'] }} anggota. Ketik digit yang lebih spesifik.
+                            </div>
+                        @endif
+                    @endif
                 </div>
             </div>
         </div>
@@ -651,6 +682,13 @@ new class extends Component
             }
             memproses = true;
             tulis('QR valid. Cocokkan data anggota.');
+
+            // Setelah nama diketuk, kolom menampilkan NBA penuh agar ketikan
+            // setengah jadi tidak menimpa pilihan saat debounce menyusul.
+            const isiNba = document.getElementById('nbaPresensi');
+            if (isiNba && $wire.get('token')) {
+                isiNba.value = $wire.get('token');
+            }
         });
         $wire.on('bukti-dimulai', () => {
             siapkanTte();

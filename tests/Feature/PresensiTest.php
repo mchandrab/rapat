@@ -428,6 +428,44 @@ class PresensiTest extends TestCase
             ->assertSeeHtml('id="nbaPresensi"');
     }
 
+    public function test_pencarian_cukup_digit_terakhir_nba_lalu_mengetuk_nama(): void
+    {
+        $scanner = $this->scanner();
+        $this->kas($scanner);
+        $peserta = $this->peserta();
+        $this->token($peserta); // Verifikasi peserta lewat jalur resmi.
+        $this->rapat->bukaPresensi($this->admin());
+
+        $this->actingAs($scanner);
+
+        // Cukup digit terakhir (mis. 339); nama tampil sebagai pilihan, bukan harus 15 digit.
+        $komponen = Livewire::test('presensi-scan')
+            ->set('token', substr($peserta->anggota->no_anggota, -3))
+            ->assertSeeHtml('class="erat-nba-item"')
+            ->assertSee($peserta->anggota->nama)
+            ->assertSee($peserta->anggota->nbaTampil());
+
+        // Mengetuk nama langsung membuka verifikasi petugas.
+        $komponen->call('pilihNba', $peserta->anggota->no_anggota)
+            ->assertSee('Verifikasi data anggota');
+
+        $this->assertSame('verifikasi', $komponen->instance()->tahap);
+
+        // Akhiran yang tidak ada tidak memunculkan baris pilihan.
+        Livewire::test('presensi-scan')
+            ->set('token', '99999')
+            ->assertDontSeeHtml('class="erat-nba-item"');
+
+        // Peserta Pending tidak ikut ditawarkan walau NBA-nya cocok (BR-006).
+        $pending = $this->peserta(1);
+        $this->assertSame(Peserta::PENDING, $pending->status_verifikasi);
+
+        Livewire::test('presensi-scan')
+            ->set('token', substr($pending->anggota->no_anggota, -3))
+            ->assertDontSeeHtml('class="erat-nba-item"')
+            ->assertDontSee($pending->anggota->nama);
+    }
+
     public function test_nomor_buku_anggota_dipakai_saat_qr_tidak_terpindai(): void
     {
         $scanner = $this->scanner();

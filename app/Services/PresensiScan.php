@@ -185,6 +185,45 @@ final class PresensiScan
     }
 
     /**
+     * Pencarian cepat di meja presensi: petugas cukup mengetik beberapa digit
+     * terakhir Nomor Buku Anggota (mis. 004) lalu memilih nama dari daftar.
+     *
+     * @return array{peserta: \Illuminate\Support\Collection<int, Peserta>, total: int}
+     */
+    public function cariNba(Rapat $rapat, string $kode, int $batas = 8): array
+    {
+        $kode = trim($kode);
+
+        // QR undangan berupa token acak, jadi hanya input angka/titik yang diperlakukan sebagai NBA.
+        if ($kode === '' || preg_match('/^[0-9.\s]+$/', $kode) !== 1) {
+            return ['peserta' => collect(), 'total' => 0];
+        }
+
+        $digit = (string) preg_replace('/[.\s]/', '', $kode);
+
+        if ($digit === '' || strlen($digit) > 15) {
+            return ['peserta' => collect(), 'total' => 0];
+        }
+
+        // Hanya peserta Verified yang boleh dipindai (BR-006); yang Pending/Rejected disembunyikan.
+        $cari = Peserta::query()
+            ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
+            ->where('peserta.rapat_id', $rapat->id)
+            ->where('peserta.status_verifikasi', Peserta::VERIFIED)
+            ->where('anggota.no_anggota', 'like', '%'.$digit)
+            ->select('peserta.*');
+
+        return [
+            'peserta' => (clone $cari)
+                ->with(['anggota', 'presensi'])
+                ->orderBy('anggota.no_anggota')
+                ->limit($batas)
+                ->get(),
+            'total' => (clone $cari)->count(),
+        ];
+    }
+
+    /**
      * Satu pintu pencarian peserta: QR undangan (token acak) atau Nomor Buku Anggota
      * yang diketik petugas ketika QR tidak dapat dipindai.
      */

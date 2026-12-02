@@ -249,10 +249,15 @@ class KuorumTest extends TestCase
 
         $this->get(route('kuorum.public'))
             ->assertOk()
-            ->assertSee('Papan Kuorum Publik')
+            ->assertSee('Progres Kuorum eRAT')
             ->assertSee('RAT Publik 2026')
-            ->assertSee('Kuorum tercapai — rapat sah')
-            ->assertSeeInOrder(['Hadir', '1', 'Target', '1', 'Populasi', '1', 'Persentase', '100%'])
+            ->assertSee('Kuorum terpenuhi')
+            ->assertSee('100,0%')
+            ->assertSee('1 / 1')
+            ->assertSee('Hadir')
+            ->assertSee('Target kuorum')
+            ->assertSee('Belum hadir')
+            ->assertSee('Basis: semua anggota biasa')
             ->assertDontSee('Nama Sangat Rahasia')
             ->assertDontSee($anggota->no_anggota)
             ->assertDontSee('nominal_transport_final');

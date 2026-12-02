@@ -131,7 +131,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 
 ## D-032 - Koneksi hilang: pemindaian berhenti total [FINAL, 3 November 2026]
 - Saat koneksi perangkat putus, **pemindaian dihentikan total**. Tidak ada antrean offline, tidak ada draf presensi, dan tidak ada pencatatan manual sebagai pengganti.
-- Scanner melihat peringatan merah di halaman pindai dan tombol **Catat Presensi** menjadi nonaktif; halaman **Status Koneksi** menjelaskan aturan yang sama.
+- Scanner melihat peringatan merah di halaman pindai dan tombol **Catat Presensi** menjadi nonaktif; aturan yang sama juga tertulis pada kartu **Kebijakan koneksi** di halaman **Akun** Scanner (sebelumnya halaman Status Koneksi, dihapus karena isinya tidak menyimpan data apa pun dan hanya mengulang peringatan yang sudah tampil di halaman pindai).
 - Tidak ada uang yang boleh diserahkan selama offline. Peserta diarahkan ke Scanner lain yang online.
 - Alasan: pembayaran tanpa jaminan kas dan status keanggotaan terkini melanggar BR-009/D-015; antrean offline menambah risiko konflik dan duplikat tanpa manfaat yang sepadan untuk kegiatan rapat.
 - Keputusan ini menutup **O-002** dan menggugurkan Fase 9 (offline/sinkron) menjadi **tidak dikerjakan**. Berkas yang wajib diperbarui: `BUSINESS_RULES.md` (BR-006), `OFFLINE_SYNC_POLICY.md`, `IMPLEMENTATION_PLAN.md` (Fase 9), `TESTING.md` (T-OFF), `TRACEABILITY_MATRIX.md` (FR-012), `ALUR_PROSES_SEMUA_ROLE.md`, `PANDUAN_PETUGAS.md`.

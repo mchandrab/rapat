@@ -19,7 +19,7 @@ class RoleAccessTest extends TestCase
         return [
             'admin' => ['admin', ['dashboard', 'anggota.index', 'rapat.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'doorprize.index', 'doorprize.undian', 'audit.index', 'integrasi.index'], []],
             'helpdesk' => ['helpdesk', ['dashboard', 'anggota.index', 'verifikasi.index', 'undangan.index'], ['shu.index', 'integrasi.index', 'kas.index', 'audit.index', 'kas-saya', 'rekonsiliasi']],
-            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'sinkron', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
+            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
             'keuangan' => ['keuangan', ['dashboard', 'kas.index', 'rekonsiliasi', 'transport'], ['anggota.index', 'shu.index', 'integrasi.index', 'verifikasi.index', 'kas-saya']],
         ];
     }
@@ -43,7 +43,7 @@ class RoleAccessTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
-    public function test_menu_bawah_scanner_berisi_lima_menu_utama_berurutan(): void
+    public function test_menu_bawah_scanner_berisi_empat_menu_utama_berurutan(): void
     {
         $scanner = User::factory()->create(['role' => 'scanner']);
 
@@ -51,7 +51,7 @@ class RoleAccessTest extends TestCase
         $nav = substr($html, (int) strpos($html, 'class="erat-bottom-nav '));
 
         $posisi = [];
-        foreach (['Dashboard', 'Kas Saya', 'Scan QR', 'Status Koneksi', 'Akun'] as $label) {
+        foreach (['Dashboard', 'Kas Saya', 'Scan QR', 'Akun'] as $label) {
             $posisi[$label] = strpos($nav, '<span class="erat-bottom-nav-label">'.$label.'</span>');
             $this->assertNotFalse($posisi[$label], "Menu {$label} tidak ada di bottom nav.");
         }
@@ -273,7 +273,7 @@ class RoleAccessTest extends TestCase
         $scanner = User::factory()->create(['role' => 'scanner']);
         $this->actingAs($scanner)->get(route('dashboard'))
             ->assertOk()
-            ->assertSeeInOrder(['Utama', 'Dashboard', 'Kas Saya', 'Scan QR', 'Status Koneksi', 'Akun'])
+            ->assertSeeInOrder(['Utama', 'Dashboard', 'Kas Saya', 'Scan QR', 'Akun'])
             ->assertDontSee('Pengaturan');
 
         $keuangan = User::factory()->create(['role' => 'keuangan']);

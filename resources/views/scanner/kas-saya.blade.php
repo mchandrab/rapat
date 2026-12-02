@@ -14,7 +14,7 @@
 @section('body-class', 'erat-halaman-m3')
 
 @section('content')
-    <div class="erat-m3 mx-auto">
+    <div class="erat-m3 erat-m3-kas mx-auto">
         {{-- Saldo kas: pola kartu mobile banking seperti referensi. --}}
         <div class="erat-m3-saldo">
             <span class="erat-m3-saldo-air" aria-hidden="true"><i class="ti ti-building-bank"></i></span>

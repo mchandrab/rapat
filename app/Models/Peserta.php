@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * BR-004: status calon peserta per rapat, termasuk snapshot penilaian.
@@ -72,6 +73,11 @@ class Peserta extends Model
     public function verifikator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function presensi(): HasOne
+    {
+        return $this->hasOne(Presensi::class);
     }
 
     public function logUndangan(): HasMany

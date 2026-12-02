@@ -112,7 +112,7 @@
     <div class="erat-bottom-nav-scroll">
         @foreach ($menuBawah as $item)
             @php($bawahActive = request()->routeIs(...($item['active'] ?? [$item['route']])))
-            <a href="{{ route($item['route']) }}" class="erat-bottom-nav-item {{ ($item['fab'] ?? false) ? 'erat-bottom-nav-item-fab' : '' }} {{ $bawahActive ? 'active' : '' }}"
+            <a href="{{ route($item['route']) }}" class="erat-bottom-nav-item {{ $bawahActive ? 'active' : '' }}"
                title="{{ $item['label'] }}" @if ($bawahActive) aria-current="page" @endif>
                 <span class="erat-bottom-nav-icon"><i class="ti ti-{{ $item['icon'] }}" aria-hidden="true"></i></span>
                 <span class="erat-bottom-nav-label">{{ $item['label'] }}</span>
