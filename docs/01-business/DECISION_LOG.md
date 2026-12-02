@@ -273,6 +273,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 ## D-054 - Jenis undangan cetak per rapat [FINAL, 2 Desember 2026]
 - Setiap rapat memiliki `jenis_undangan` **biasa** (kartu 16,5 x 10,5 cm, bawaan) atau **formal** (surat resmi satu lembar F4 215 x 330 mm). Pilihan disimpan pada rapat dan berlaku untuk semua undangan rapat itu.
 - Undangan formal memuat kop dua logo, nomor/lampiran/perihal, alamat tujuan, isi surat, jadwal, daftar acara, penutup, blok tanda tangan, dan QR presensi 30 mm. QR tetap berasal dari token rapat yang sama sehingga tidak ada token kedua.
+- Tata letak mengikuti contoh `desain_undangan_formal.pdf`: kertas F4 215 x 330 mm, margin 20 mm, badan surat Times New Roman 12 pt rata kanan-kiri, nama koperasi pada kop 18 pt, data pendukung kop 11 pt, tanda tangan di kiri, QR di kanan, dan catatan rapat di bagian bawah setelah blok tanda tangan.
 - Halaman digital `/u/{token}` tetap memakai kartu biasa agar nyaman dibaca di ponsel; format formal hanya untuk cetak.
 - Nomor surat, lampiran, daftar acara, dan penandatangan untuk sementara **statis** di `config/undangan.php`. Nomor surat bawaan kosong sehingga barisnya tidak dicetak sampai diisi. Akan dibuat dinamis pada fase berikutnya.
 - Kedua format tetap mencetak QR 42 mm (biasa) atau 30 mm (formal) dan tetap dicatat pada `log_undangan` sebagai aksi cetak (BR-005).

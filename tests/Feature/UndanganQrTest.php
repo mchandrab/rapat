@@ -86,6 +86,10 @@ class UndanganQrTest extends TestCase
             ->assertSee($this->token, false)
             ->assertSee('size: 215mm 330mm', false)
             ->assertSee('width: 30mm', false)
+            ->assertSee('text-align: justify', false)
+            ->assertSee('font-size: 12pt', false)
+            ->assertSee('font-size: 18pt', false)
+            ->assertSee('font-size: 11pt', false)
             ->assertDontSee('size: 165mm 105mm', false);
 
         $this->get(route('undangan.publik', $this->token))

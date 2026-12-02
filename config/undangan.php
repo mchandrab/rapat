@@ -26,6 +26,9 @@ return [
         'Pembahasan dan Penetapan Logo Organisasi/Koperasi',
     ],
 
+    // Inisial penyusun surat di kiri bawah (contoh PDF: CH/SO/LI). Kosongkan bila tidak dipakai.
+    'inisial' => '',
+
     'kota' => 'Palembang',
     'penandatangan' => [
         'jabatan' => 'Pengurus Koperasi Kredit Rukun',
