@@ -223,6 +223,8 @@ Implementasi ini tetap menjadi riwayat, tetapi aturan jumlah pemenang dan tanpa 
 
 **Bukti selesai:** migration legacy diuji; CRUD dan audit hadiah lulus; status Draf/Selesai/Dibatalkan serta Verifikasi yang belum membuka presensi ditolak; transaksi mengunci baris hadiah dan memeriksa ulang stok; hadiah habis tidak dapat dipilih tetapi tetap tampil; laporan halaman/XLSX memakai snapshot hadiah; master dan layar undian dipisahkan sesuai D-046. Verifikasi terkini: 301 test (1.268 assertion) lulus. UAT petugas tetap menunggu review manusia.
 
+**Kategori peserta (D-053, 2 Desember 2026):** migration `2026_12_02_090000_add_kategori_anggota_to_anggota_table` menambah `anggota.kategori_anggota` (bawaan `anggota`) dan indeksnya. Form anggota, daftar anggota (badge + filter), impor XLSX, dan template XLSX ikut memuat kolom ini. `Doorprize::kandidat()` dan `putuskan()` menolak kategori selain `anggota`, sehingga manajemen, pengurus, dan pengawas tidak pernah diundi meski hadir. Kuorum, SHU, dan transport tidak berubah.
+
 ## Fase 8 - Tutup kas & rekonsiliasi (selesai 3 November 2026)
 
 **Hasil:** `App\Services\TutupKas` menutup kas per Scanner (`status=ditutup`, `sisa_fisik`, `catatan_selisih`, `ditutup_oleh`, `ditutup_pada`) dan menulis `log_audit` `tutup_kas` berisi `selisih`. Selisih = `sisa_fisik` − `sisa()` (kas awal − pembayaran tercatat); selisih bukan nol mewajibkan catatan (D-031). `AlokasiKas::terima()` mengubah `menunggu` → `aktif` + `diterima_pada` + audit `terima_kas`, hanya oleh Scanner pemilik dan hanya sekali (D-026). `PresensiScan::catat()` menolak scan selama kas masih `menunggu`.

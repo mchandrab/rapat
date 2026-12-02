@@ -32,6 +32,7 @@ class ImportAnggotaTest extends TestCase
             'email' => null,
             'alamat' => null,
             'jenis_anggota' => 'biasa',
+            'kategori_anggota' => 'anggota',
             'status_anggota' => 'aktif',
             'tgl_ja' => '15/11/2026',
             'tgl_keluar' => null,
@@ -177,6 +178,27 @@ class ImportAnggotaTest extends TestCase
         ]);
     }
 
+    public function test_impor_menyimpan_kategori_dan_mempertahankannya_saat_sel_kosong(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post(route('anggota.impor'), ['berkas' => $this->berkas([
+                $this->baris(['kategori_anggota' => 'pengurus']),
+            ])])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('anggota', ['no_anggota' => '020006000010399', 'kategori_anggota' => 'pengurus']);
+
+        $this->actingAs($admin)
+            ->post(route('anggota.impor'), ['berkas' => $this->berkas([
+                $this->baris(['kategori_anggota' => null, 'nama' => 'Anggota Diperbarui']),
+            ])])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('anggota', ['no_anggota' => '020006000010399', 'kategori_anggota' => 'pengurus']);
+    }
+
     public function test_helpdesk_tidak_boleh_mengimpor(): void
     {
         $helpdesk = User::factory()->create(['role' => 'helpdesk']);
@@ -215,8 +237,10 @@ class ImportAnggotaTest extends TestCase
 
         $this->assertSame(['Anggota', 'Petunjuk'], $spreadsheet->getSheetNames());
         $this->assertSame('email', $spreadsheet->getSheetByName('Petunjuk')->getCell('A5')->getValue());
-        $this->assertStringContainsString('tidak memiliki pinjaman', $spreadsheet->getSheetByName('Petunjuk')->getCell('E13')->getValue());
-        $this->assertSame('list', $spreadsheet->getSheetByName('Anggota')->getCell('K2')->getDataValidation()->getType());
+        $this->assertStringContainsString('tidak memiliki pinjaman', $spreadsheet->getSheetByName('Petunjuk')->getCell('E14')->getValue());
+        $this->assertSame('list', $spreadsheet->getSheetByName('Anggota')->getCell('G2')->getDataValidation()->getType());
+        $this->assertSame('"anggota,manajemen,pengurus,pengawas"', $spreadsheet->getSheetByName('Anggota')->getCell('G2')->getDataValidation()->getFormula1());
+        $this->assertSame('kategori_anggota', $spreadsheet->getSheetByName('Petunjuk')->getCell('A8')->getValue());
 
         unlink($path);
     }

@@ -27,6 +27,7 @@ class AnggotaTest extends TestCase
             'nama' => 'Anggota Baru',
             'no_hp' => '081200000000',
             'jenis_anggota' => 'biasa',
+            'kategori_anggota' => 'anggota',
             'status_anggota' => 'aktif',
             'tgl_ja' => '2024-01-15',
             'tgl_keluar' => '',
@@ -69,7 +70,7 @@ class AnggotaTest extends TestCase
         $this->assertDatabaseCount('anggota', 1);
     }
 
-    public function test_helpdesk_hanya_dapat_mengubah_lima_kolom_dan_perubahannya_diaudit(): void
+    public function test_helpdesk_hanya_dapat_mengubah_kolom_pelayanan_dan_perubahannya_diaudit(): void
     {
         $helpdesk = User::factory()->create(['role' => 'helpdesk', 'name' => 'Ani Helpdesk']);
         $anggota = Anggota::factory()->create([
@@ -85,6 +86,7 @@ class AnggotaTest extends TestCase
                 'no_hp' => '0812-3456-7890',
                 'email' => 'anggota@example.com',
                 'jenis_anggota' => 'luar_biasa',
+                'kategori_anggota' => 'pengurus',
                 'status_anggota' => 'nonaktif',
                 'alamat' => 'Jl. Baru No. 1',
                 'no_anggota' => '999999999999999',
@@ -98,6 +100,7 @@ class AnggotaTest extends TestCase
         $this->assertSame('081234567890', $anggota->no_hp);
         $this->assertSame('anggota@example.com', $anggota->email);
         $this->assertSame('luar_biasa', $anggota->jenis_anggota);
+        $this->assertSame('pengurus', $anggota->kategori_anggota);
         $this->assertSame('nonaktif', $anggota->status_anggota);
         $this->assertSame('Jl. Baru No. 1', $anggota->alamat);
         $this->assertSame('020006000010398', $anggota->no_anggota);
@@ -108,9 +111,23 @@ class AnggotaTest extends TestCase
 
         $this->assertSame($helpdesk->id, $log->aktor_user_id);
         $this->assertEqualsCanonicalizing(
-            ['no_hp', 'email', 'jenis_anggota', 'status_anggota', 'alamat'],
+            ['no_hp', 'email', 'jenis_anggota', 'kategori_anggota', 'status_anggota', 'alamat'],
             array_keys($log->sesudah),
         );
+    }
+
+    public function test_kategori_anggota_tersimpan_dan_nilai_asing_ditolak(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('anggota.store'), $this->isian(['kategori_anggota' => 'pengawas']))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('anggota', ['no_anggota' => '020006000010399', 'kategori_anggota' => 'pengawas']);
+
+        $this->actingAs($this->admin())
+            ->from(route('anggota.index'))
+            ->post(route('anggota.store'), $this->isian(['no_anggota' => '020006000010400', 'kategori_anggota' => 'ketua']))
+            ->assertSessionHasErrors('kategori_anggota');
     }
 
     public function test_pencarian_menerima_nba_dengan_dan_tanpa_titik(): void

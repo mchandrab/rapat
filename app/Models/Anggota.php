@@ -11,6 +11,9 @@ class Anggota extends Model
 {
     use HasFactory;
 
+    /** D-053: kategori struktur organisasi; hanya `anggota` yang diundi doorprize. */
+    public const KATEGORI = ['anggota', 'manajemen', 'pengurus', 'pengawas'];
+
     protected $table = 'anggota';
 
     protected $fillable = [
@@ -20,6 +23,7 @@ class Anggota extends Model
         'email',
         'alamat',
         'jenis_anggota',
+        'kategori_anggota',
         'status_anggota',
         'tgl_ja',
         'tgl_keluar',
@@ -69,5 +73,10 @@ class Anggota extends Model
     public function labelJenis(): string
     {
         return $this->jenis_anggota === 'luar_biasa' ? 'Anggota Luar Biasa' : 'Anggota Biasa';
+    }
+
+    public function labelKategori(): string
+    {
+        return ucfirst((string) $this->kategori_anggota);
     }
 }

@@ -52,6 +52,7 @@ SHU dikelola hanya Admin, dapat dicek publik dengan kontrol keamanan. Doorprize 
 - Admin menyiapkan daftar hadiah per rapat: nama, jumlah unit, dan keterangan opsional; tidak ada urutan hadiah atau parameter jumlah pemenang terpisah.
 - Master hadiah dikelola pada `/doorprize`, sedangkan layar acara undian berada terpisah pada `/doorprize/undian` (D-046).
 - Admin memilih hadiah yang masih tersedia pada halaman undian. Kandidat hanya peserta yang **sudah tercatat hadir** dan belum memiliki hasil doorprize pada rapat itu.
+- Kandidat dibatasi pada anggota berkategori `anggota` (D-053). Manajemen, pengurus, dan pengawas tidak diundi meski hadir.
 - Undian hanya aktif pada status **Verifikasi setelah presensi dibuka** atau **Berlangsung**; Draf, Selesai, dan Dibatalkan ditolak server.
 - Satu peserta hanya boleh memperoleh satu hadiah. **Masih ada** = menang dan mengisi satu unit; **sudah pulang** = gugur tanpa mengurangi sisa hadiah. Keduanya tidak muncul lagi pada undian berikutnya.
 - Sisa hadiah dihitung dari jumlah awal dikurangi pemenang sah, bukan dengan mengubah stok awal. Hadiah habis tidak dapat dipilih tetapi tetap terlihat pada hasil/laporan.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Anggota;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,6 +12,7 @@ class AnggotaRequest extends FormRequest
         'no_hp',
         'email',
         'jenis_anggota',
+        'kategori_anggota',
         'status_anggota',
         'alamat',
     ];
@@ -39,6 +41,7 @@ class AnggotaRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'alamat' => ['nullable', 'string', 'max:255'],
             'jenis_anggota' => ['required', Rule::in(['biasa', 'luar_biasa'])],
+            'kategori_anggota' => ['required', Rule::in(Anggota::KATEGORI)],
             'status_anggota' => ['required', Rule::in(['aktif', 'nonaktif'])],
             'tgl_ja' => ['required', 'date'],
             'tgl_keluar' => ['nullable', 'date', 'after_or_equal:tgl_ja'],
@@ -74,6 +77,8 @@ class AnggotaRequest extends FormRequest
             'no_hp.regex' => 'Kolom no_hp harus menghasilkan 9 sampai 15 digit setelah karakter selain angka dibersihkan.',
             'email.email' => 'Kolom email harus berupa alamat email yang valid; kosongkan jika tidak ada dan jangan isi dengan tanda minus.',
             'jenis_anggota.in' => 'Kolom jenis_anggota hanya boleh berisi biasa atau luar_biasa.',
+            'kategori_anggota.required' => 'Kolom kategori_anggota wajib diisi.',
+            'kategori_anggota.in' => 'Kolom kategori_anggota hanya boleh berisi anggota, manajemen, pengurus, atau pengawas.',
             'status_anggota.in' => 'Kolom status_anggota hanya boleh berisi aktif atau nonaktif.',
             'tgl_ja.required' => 'Kolom tgl_ja wajib diisi.',
             'tgl_ja.date' => 'Kolom tgl_ja harus berupa tanggal yang valid.',
@@ -96,6 +101,7 @@ class AnggotaRequest extends FormRequest
             'no_anggota' => preg_replace('/[.\s]/', '', (string) $this->input('no_anggota')),
             'no_hp' => self::normalisasiNomorHp($this->input('no_hp')),
             'jenis_anggota' => str_replace(' ', '_', strtolower(trim((string) $this->input('jenis_anggota')))),
+            'kategori_anggota' => str_replace(' ', '_', strtolower(trim((string) $this->input('kategori_anggota')))),
             'status_anggota' => strtolower(trim((string) $this->input('status_anggota'))),
             'pinjaman_lancar' => filter_var($this->input('pinjaman_lancar'), FILTER_VALIDATE_BOOLEAN),
             'tgl_keluar' => $this->input('tgl_keluar') ?: null,

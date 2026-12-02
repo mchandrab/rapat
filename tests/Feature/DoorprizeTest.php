@@ -40,12 +40,13 @@ class DoorprizeTest extends TestCase
         ], $ubah));
     }
 
-    private function peserta(Rapat $rapat, int $urut, bool $hadir = true): Peserta
+    private function peserta(Rapat $rapat, int $urut, bool $hadir = true, string $kategori = 'anggota'): Peserta
     {
         $anggota = Anggota::create([
             'no_anggota' => str_pad((string) $urut, 15, '0', STR_PAD_LEFT),
             'nama' => 'Peserta '.$urut,
             'jenis_anggota' => 'biasa',
+            'kategori_anggota' => $kategori,
             'status_anggota' => 'aktif',
             'tgl_ja' => '2020-01-01',
         ]);
@@ -75,6 +76,21 @@ class DoorprizeTest extends TestCase
 
         (new Doorprize)->putuskan($rapat, $hadir, $hadiah, false);
         $this->assertNull((new Doorprize)->undi($rapat, $hadiah));
+    }
+
+    public function test_peserta_kategori_non_anggota_tidak_diundi_dan_ditolak_saat_diputuskan(): void
+    {
+        $rapat = $this->rapat();
+        $hadiah = $this->hadiah($rapat);
+        $pengurus = $this->peserta($rapat, 1, true, 'pengurus');
+        $this->peserta($rapat, 2, true, 'pengawas');
+        $this->peserta($rapat, 3, true, 'manajemen');
+        $anggota = $this->peserta($rapat, 4);
+
+        $this->assertTrue((new Doorprize)->undi($rapat, $hadiah)->is($anggota));
+
+        $this->expectException(ValidationException::class);
+        (new Doorprize)->putuskan($rapat, $pengurus, $hadiah, true);
     }
 
     public function test_menang_menyimpan_hadiah_snapshot_admin_audit_dan_mengurangi_sisa(): void

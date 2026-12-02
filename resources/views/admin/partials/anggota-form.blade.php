@@ -65,6 +65,16 @@
     </div>
 
     <div class="col-md-6">
+        <label class="form-label" for="{{ $awalan }}kategori_anggota">Kategori</label>
+        <select id="{{ $awalan }}kategori_anggota" name="kategori_anggota" class="form-select">
+            @foreach (['anggota' => 'Anggota', 'manajemen' => 'Manajemen', 'pengurus' => 'Pengurus', 'pengawas' => 'Pengawas'] as $nilai => $label)
+                <option value="{{ $nilai }}" @selected(old('kategori_anggota', $anggota?->kategori_anggota ?? 'anggota') === $nilai)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <div class="form-hint">Manajemen, pengurus, dan pengawas tidak diikutkan undian doorprize.</div>
+    </div>
+
+    <div class="col-md-6">
         <label class="form-label" for="{{ $awalan }}status_anggota">Status keanggotaan</label>
         <select id="{{ $awalan }}status_anggota" name="status_anggota" class="form-select">
             @foreach (['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif'] as $nilai => $label)

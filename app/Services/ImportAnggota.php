@@ -17,7 +17,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 final class ImportAnggota
 {
     public const KOLOM = [
-        'no_anggota', 'nama', 'no_hp', 'email', 'alamat', 'jenis_anggota',
+        'no_anggota', 'nama', 'no_hp', 'email', 'alamat', 'jenis_anggota', 'kategori_anggota',
         'status_anggota', 'tgl_ja', 'tgl_keluar', 'simpanan_wajib', 'kolektibilitas', 'pinjaman_lancar',
     ];
 
@@ -95,6 +95,10 @@ final class ImportAnggota
             $data['tgl_keluar'] = $this->tanggal($data['tgl_keluar'] ?? null);
             $data['no_hp'] = AnggotaRequest::normalisasiNomorHp($data['no_hp'] ?? null);
             $data['jenis_anggota'] = $this->pilihan($data['jenis_anggota'] ?? '') ?: 'biasa';
+            // Kolom opsional: sel kosong mempertahankan kategori lama agar impor template lama tidak menurunkan pengurus.
+            $data['kategori_anggota'] = $this->pilihan($data['kategori_anggota'] ?? '')
+                ?: Anggota::query()->where('no_anggota', $nba)->value('kategori_anggota')
+                ?: 'anggota';
             $data['status_anggota'] = $this->pilihan($data['status_anggota'] ?? '') ?: 'aktif';
             $data['pinjaman_lancar'] = $this->boolean($data['pinjaman_lancar'] ?? null);
             $data['kolektibilitas'] = is_numeric($data['kolektibilitas'] ?? null) ? (int) $data['kolektibilitas'] : $data['kolektibilitas'];

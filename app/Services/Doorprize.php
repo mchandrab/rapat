@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Anggota;
 use App\Models\DoorprizeHadiah;
 use App\Models\DoorprizePemenang;
 use App\Models\LogAudit;
@@ -68,6 +69,9 @@ final class Doorprize
     {
         return Peserta::query()
             ->where('peserta.rapat_id', $rapat->id)
+            ->whereIn('peserta.anggota_id', Anggota::query()
+                ->where('kategori_anggota', 'anggota')
+                ->select('id'))
             ->whereIn('peserta.id', Presensi::query()->select('peserta_id'))
             ->whereNotIn('peserta.id', DoorprizePemenang::query()
                 ->where('rapat_id', $rapat->id)
@@ -99,6 +103,9 @@ final class Doorprize
             $peserta = Peserta::query()->lockForUpdate()->findOrFail($peserta->id);
             if ($peserta->rapat_id !== $rapat->id || ! Presensi::query()->where('peserta_id', $peserta->id)->exists()) {
                 throw ValidationException::withMessages(['doorprize' => 'Peserta bukan kandidat hadir pada rapat ini.']);
+            }
+            if (! Anggota::query()->whereKey($peserta->anggota_id)->where('kategori_anggota', 'anggota')->exists()) {
+                throw ValidationException::withMessages(['doorprize' => 'Peserta kategori manajemen, pengurus, atau pengawas tidak diikutkan undian doorprize.']);
             }
             if (DoorprizePemenang::query()->where('rapat_id', $rapat->id)->where('peserta_id', $peserta->id)->exists()) {
                 throw ValidationException::withMessages(['doorprize' => 'Peserta sudah memiliki hasil doorprize.']);

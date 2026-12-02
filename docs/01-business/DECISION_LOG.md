@@ -262,3 +262,10 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - **Menggantikan D-043.** Kolom dan input `tahun_acuan` pada rapat dihapus karena tahun sudah terkandung dalam `tanggal_acuan_saldo`.
 - Seluruh perhitungan, tampilan, snapshot baru, dan dokumentasi rapat hanya memakai Tanggal Acuan Saldo. Data tanggal yang sudah ada tidak berubah saat migration menghapus kolom tahun.
 - Tahun Buku pada modul SHU tetap dipertahankan karena merupakan identitas periode SHU yang terpisah dari rapat.
+
+## D-053 - Kategori anggota dan pengecualian doorprize [FINAL, 2 Desember 2026]
+- Kolom `anggota.kategori_anggota` memisahkan **anggota**, **manajemen**, **pengurus**, dan **pengawas**. Satu nilai per orang dan terpisah dari `jenis_anggota` (biasa/luar_biasa). Bawaan `anggota`; seluruh data lama otomatis menjadi `anggota`.
+- Admin dan Helpdesk boleh mengubah kategori; perubahannya masuk `log_audit` seperti kolom pelayanan lain.
+- Kuorum, SHU, dan transport tidak berubah. Kuorum tetap hanya menghitung anggota `jenis_anggota = biasa` yang aktif.
+- Undian doorprize hanya mengikutkan peserta berkategori `anggota`. Manajemen, pengurus, dan pengawas tetap boleh hadir dan diverifikasi, tetapi tidak pernah menjadi kandidat undian dan ditolak server bila dipaksa lewat request langsung.
+- Impor XLSX memuat kolom opsional `kategori_anggota`; sel kosong mempertahankan kategori lama agar impor dengan template lama tidak menurunkan pengurus menjadi anggota.

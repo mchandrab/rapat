@@ -214,6 +214,7 @@ class RoleAccessTest extends TestCase
             'no_hp' => '081234567890',
             'email' => null,
             'jenis_anggota' => 'biasa',
+            'kategori_anggota' => 'manajemen',
             'status_anggota' => 'aktif',
             'alamat' => 'Alamat pelayanan',
             'nama' => 'Perubahan tanpa izin',

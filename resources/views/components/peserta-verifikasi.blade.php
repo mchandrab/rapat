@@ -24,6 +24,8 @@ new class extends Component
 
     public string $filterKelayakan = 'semua';
 
+    public string $filterKategori = 'semua';
+
     public string $filterVerifikasi = 'semua';
 
     public ?int $anggotaTerpilih = null;
@@ -39,7 +41,7 @@ new class extends Component
 
     public function updated(string $properti): void
     {
-        if (in_array($properti, ['cari', 'filterStatus', 'filterKelayakan', 'filterVerifikasi'], true)) {
+        if (in_array($properti, ['cari', 'filterStatus', 'filterKelayakan', 'filterKategori', 'filterVerifikasi'], true)) {
             $this->resetPage();
         }
     }
@@ -209,6 +211,7 @@ new class extends Component
             })->addSelect('peserta.hasil_kelayakan', 'peserta.status_verifikasi'))
             ->cari($this->cari)
             ->when($this->filterStatus !== 'semua', fn ($q) => $q->where('anggota.status_anggota', $this->filterStatus))
+            ->when($this->filterKategori !== 'semua', fn ($q) => $q->where('anggota.kategori_anggota', $this->filterKategori))
             ->when($rapat !== null && $this->filterKelayakan !== 'semua', fn ($q) => $q->where('peserta.hasil_kelayakan', $this->filterKelayakan))
             ->when($rapat !== null && $this->filterVerifikasi !== 'semua', fn ($q) => $q->where('peserta.status_verifikasi', $this->filterVerifikasi))
             ->orderBy('anggota.no_anggota')
@@ -267,14 +270,22 @@ new class extends Component
                 <div class="col-lg-4">
                     <input wire:model.live.debounce.300ms="cari" class="form-control" placeholder="Cari NBA atau nama anggota, mis. 020006.000.010.339">
                 </div>
-                <div class="col-lg-3">
+                <div class="col-lg-2">
                     <select wire:model.live="filterStatus" class="form-select" aria-label="Filter status keanggotaan">
                         <option value="semua">Semua Status Keanggotaan</option>
                         <option value="aktif">Aktif</option>
                         <option value="nonaktif">Nonaktif</option>
                     </select>
                 </div>
-                <div class="col-lg-3">
+                <div class="col-lg-2">
+                    <select wire:model.live="filterKategori" class="form-select" aria-label="Filter kategori anggota">
+                        <option value="semua">Semua Kategori</option>
+                        @foreach (Anggota::KATEGORI as $kategori)
+                            <option value="{{ $kategori }}">{{ ucfirst($kategori) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-lg-2">
                     <select wire:model.live="filterKelayakan" class="form-select" aria-label="Filter kelayakan">
                         <option value="semua">Semua Kelayakan</option>
                         <option value="layak">Layak</option>
@@ -283,7 +294,7 @@ new class extends Component
                 </div>
                 <div class="col-lg-2">
                     <select wire:model.live="filterVerifikasi" class="form-select" aria-label="Filter status verifikasi">
-                        <option value="semua">Semua Status</option>
+                        <option value="semua">Semua Verifikasi</option>
                         <option value="pending">Pending</option>
                         <option value="verified">Verified</option>
                         <option value="rejected">Rejected</option>
@@ -299,6 +310,7 @@ new class extends Component
                     <th>NBA</th>
                     <th>Nama</th>
                     <th>Jenis Anggota</th>
+                    <th>Kategori</th>
                     <th>No. WhatsApp</th>
                     <th class="text-end">Simpanan Wajib</th>
                     <th>Kolektibilitas</th>
@@ -321,6 +333,14 @@ new class extends Component
                             <span class="badge {{ $row->jenis_anggota === 'biasa' ? 'bg-blue-lt text-blue' : 'bg-purple-lt text-purple' }}">
                                 {{ $row->jenis_anggota === 'biasa' ? 'Biasa' : 'Luar Biasa' }}
                             </span>
+                        </td>
+                        <td>
+                            <span class="badge {{ match ($row->kategori_anggota) {
+                                'manajemen' => 'bg-cyan-lt text-cyan',
+                                'pengurus' => 'bg-orange-lt text-orange',
+                                'pengawas' => 'bg-purple-lt text-purple',
+                                default => 'bg-secondary-lt text-secondary',
+                            } }}">{{ $row->labelKategori() }}</span>
                         </td>
                         <td class="text-nowrap">{{ $row->no_hp ?? '—' }}</td>
                         <td class="text-end text-nowrap">{{ Demo::rupiah((float) $row->simpanan_wajib) }}</td>
@@ -347,7 +367,7 @@ new class extends Component
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="text-center text-secondary py-4">Tidak ada anggota yang cocok.</td></tr>
+                    <tr><td colspan="10" class="text-center text-secondary py-4">Tidak ada anggota yang cocok.</td></tr>
                 @endforelse
                 </tbody>
             </table>

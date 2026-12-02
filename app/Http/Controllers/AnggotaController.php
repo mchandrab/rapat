@@ -67,7 +67,7 @@ class AnggotaController extends Controller
         $sheet->fromArray(ImportAnggota::KOLOM, null, 'A1');
 
         $contoh = ['020006000010339', 'Budi Santoso', '081234567890', 'budi@example.com', 'Jl. Contoh 1',
-            'biasa', 'aktif', '15/11/2026', null, 50000, 1, 'ya'];
+            'biasa', 'anggota', 'aktif', '15/11/2026', null, 50000, 1, 'ya'];
         $sheet->fromArray($contoh, null, 'A2');
 
         // O-007: kolom NBA harus Teks agar nol awal tidak hilang saat dibuka di Excel.
@@ -76,14 +76,15 @@ class AnggotaController extends Controller
         $sheet->getCell('A2')->setValueExplicit('020006000010339', DataType::TYPE_STRING);
         $sheet->getCell('C2')->setValueExplicit('081234567890', DataType::TYPE_STRING);
         $sheet->freezePane('A2');
-        $sheet->setAutoFilter('A1:L1');
-        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+        $sheet->setAutoFilter('A1:M1');
+        $sheet->getStyle('A1:M1')->getFont()->setBold(true);
 
         foreach ([
             'F2:F20000' => '"biasa,luar_biasa"',
-            'G2:G20000' => '"aktif,nonaktif"',
-            'K2:K20000' => '"0,1,2,3,4,5"',
-            'L2:L20000' => '"ya,tidak"',
+            'G2:G20000' => '"anggota,manajemen,pengurus,pengawas"',
+            'H2:H20000' => '"aktif,nonaktif"',
+            'L2:L20000' => '"0,1,2,3,4,5"',
+            'M2:M20000' => '"ya,tidak"',
         ] as $rentang => $pilihan) {
             $kolom = substr($rentang, 0, 1);
             $sheet->getCell($kolom.'2')->getDataValidation()
@@ -107,6 +108,7 @@ class AnggotaController extends Controller
             ['email', 'Tidak', 'Alamat email valid', 'budi@example.com', 'Kosongkan jika tidak ada; jangan isi tanda minus atau spasi.'],
             ['alamat', 'Tidak', 'Teks, maksimal 255 karakter', 'Jl. Contoh No. 1', 'Kosongkan jika tidak ada.'],
             ['jenis_anggota', 'Tidak', 'biasa atau luar_biasa', 'biasa', 'Jika kosong, sistem memakai biasa.'],
+            ['kategori_anggota', 'Tidak', 'anggota, manajemen, pengurus, atau pengawas', 'anggota', 'Jika kosong, kategori lama dipertahankan; anggota baru memakai anggota. Manajemen, pengurus, dan pengawas tidak diikutkan undian doorprize.'],
             ['status_anggota', 'Tidak', 'aktif atau nonaktif', 'aktif', 'Jika kosong, sistem memakai aktif.'],
             ['tgl_ja', 'Ya', 'dd/mm/yyyy, yyyy-mm-dd, atau tanggal Excel', '15/11/2026', 'Tanggal mulai menjadi anggota.'],
             ['tgl_keluar', 'Tidak', 'Format tanggal; harus ≥ tgl_ja', '30/11/2026', 'Kosongkan jika anggota belum keluar.'],
@@ -118,7 +120,7 @@ class AnggotaController extends Controller
         $petunjuk->getStyle('A1:E1')->getFont()->setBold(true);
         $petunjuk->getStyle('A:A')->getNumberFormat()->setFormatCode('@');
 
-        foreach (range('A', 'L') as $kolom) {
+        foreach (range('A', 'M') as $kolom) {
             $sheet->getColumnDimension($kolom)->setAutoSize(true);
         }
 
