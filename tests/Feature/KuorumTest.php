@@ -252,7 +252,7 @@ class KuorumTest extends TestCase
             ->assertSee('Progres Kuorum eRAT')
             ->assertSee('RAT Publik 2026')
             ->assertSee('Kuorum terpenuhi')
-            ->assertSee('100,0%')
+            ->assertSee('100,0')
             ->assertSee('1 / 1')
             ->assertSee('Hadir')
             ->assertSee('Target kuorum')

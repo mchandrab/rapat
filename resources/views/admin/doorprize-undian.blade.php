@@ -1,81 +1,68 @@
 <!doctype html>
-<html lang="id" data-bs-theme="light">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Undian Doorprize — eRAT</title>
-    <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler.min.css') }}">
+    <title>Undian Doorprize eRAT — Koperasi Kredit Rukun</title>
     <link rel="stylesheet" href="{{ asset('vendor/tabler/tabler-icons.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/erat.css') }}?v={{ filemtime(public_path('css/erat.css')) }}">
-</head>
-<body class="dp-halaman">
-    <header class="dp-header">
-        <div class="dp-shell px-3 px-md-4">
-            <div class="dp-header-inner">
-                <div class="dp-brand">
-                    <span class="dp-logo" aria-hidden="true"><i class="ti ti-gift"></i></span>
-                    <div class="min-w-0">
-                        <h1 class="dp-kicker">Undian Doorprize eRAT</h1>
-                        <p class="dp-org text-truncate">
-                            {{ $rapat === null ? 'Koperasi Kredit Rukun' : 'Koperasi Kredit Rukun · '.$rapat->judul }}
-                        </p>
-                    </div>
-                </div>
-                <div class="dp-header-actions">
-                    <a href="{{ route('doorprize.index') }}" class="dp-ghost">
-                        <i class="ti ti-gift" aria-hidden="true"></i><span class="d-none d-sm-inline">Master Hadiah</span>
-                    </a>
-                    <button type="button" class="dp-ghost dp-ghost-icon" data-erat-suara-toggle aria-pressed="true" title="Suara aktif">
-                        <i class="ti ti-volume" aria-hidden="true"></i><span class="visually-hidden">Suara</span>
-                    </button>
-                    <button type="button" class="dp-ghost dp-ghost-icon" onclick="toggleDoorprizeFullscreen()" title="Layar penuh">
-                        <i class="ti ti-maximize" aria-hidden="true"></i><span class="visually-hidden">Layar penuh</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <main class="dp-shell px-3 px-md-4 py-4 py-md-5">
-        <livewire:doorprize-undian />
-    </main>
-
-    <script src="{{ asset('vendor/tabler/tabler.min.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="{{ asset('css/doorprize-undian.css') }}?v={{ filemtime(public_path('css/doorprize-undian.css')) }}">
     <script>
-        function toggleDoorprizeFullscreen() {
-            if (document.fullscreenElement) {
-                document.exitFullscreen();
-            } else {
-                document.documentElement.requestFullscreen();
-            }
+        // Tema halaman undian: default biru terang, pilihan disimpan lokal.
+        (() => {
+            try {
+                const tersimpan = localStorage.getItem('erat_doorprize_theme');
+                document.documentElement.classList.toggle('gelap', tersimpan === 'gelap');
+            } catch (e) { /* tema opsional */ }
+        })();
+
+        function eratGantiTema() {
+            const gelap = !document.documentElement.classList.contains('gelap');
+            document.documentElement.classList.toggle('gelap', gelap);
+            try { localStorage.setItem('erat_doorprize_theme', gelap ? 'gelap' : 'terang'); } catch (e) { /* opsional */ }
         }
 
-        // Drum berputar: nomor dari server diputar cepat lalu melambat dan berhenti
-        // di kandidat yang sudah dipilih server. Angka yang tampil selalu NBA nyata.
+        function eratLayarPenuh() {
+            if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen(); }
+        }
+    </script>
+</head>
+<body class="dp-halaman">
+    <livewire:doorprize-undian />
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script>
+        // Drum berputar: NBA dari server diputar cepat lalu melambat dan berhenti di
+        // kandidat yang sudah dipilih server. Yang tampil selalu NBA nyata dari database.
         (() => {
             const kurangiGerak = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const suara = () => {
-                if (document.querySelector('[data-erat-suara-toggle]')?.getAttribute('aria-pressed') === 'false') return;
+            const suaraMati = () => document.querySelector('[data-erat-suara-toggle]')?.getAttribute('aria-pressed') === 'false';
+
+            let audio = null;
+            const nada = (frekuensi, mulai, durasi, jenis = 'triangle', volume = 0.08) => {
+                if (suaraMati()) return;
                 try {
-                    const ctx = window.__eratAudio ??= new (window.AudioContext || window.webkitAudioContext)();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.frequency.value = 660;
-                    gain.gain.setValueAtTime(0.05, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
-                    osc.connect(gain).connect(ctx.destination);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.1);
+                    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = audio.createOscillator();
+                    const gain = audio.createGain();
+                    osc.type = jenis;
+                    osc.frequency.setValueAtTime(frekuensi, audio.currentTime + mulai);
+                    gain.gain.setValueAtTime(volume, audio.currentTime + mulai);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + mulai + durasi);
+                    osc.connect(gain).connect(audio.destination);
+                    osc.start(audio.currentTime + mulai);
+                    osc.stop(audio.currentTime + mulai + durasi + 0.02);
                 } catch (e) { /* audio opsional */ }
             };
-            const fanfare = () => {
-                if (document.querySelector('[data-erat-suara-toggle]')?.getAttribute('aria-pressed') === 'false') return;
+
+            const tick = (pitch = 520) => nada(pitch, 0, 0.05, 'triangle', 0.06);
+            const fanfare = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => nada(f, i * 0.09, 0.5, 'sine', 0.12));
+
+            const hujanConfetti = () => {
                 if (typeof window.confetti !== 'function' || kurangiGerak()) return;
                 window.confetti({
-                    particleCount: 90, spread: 80, origin: { y: 0.6 },
-                    colors: ['#2563EB', '#38BDF8', '#F59E0B', '#FFFFFF'],
+                    particleCount: 60, spread: 68, origin: { y: 0.58 }, scalar: 0.92,
+                    colors: ['#38BDF8', '#2563EB', '#FFFFFF', '#93C5FD'],
                     disableForReducedMotion: true,
                 });
             };
@@ -83,17 +70,13 @@
             document.querySelector('[data-erat-suara-toggle]')?.addEventListener('click', (e) => {
                 const aktif = e.currentTarget.getAttribute('aria-pressed') !== 'false';
                 e.currentTarget.setAttribute('aria-pressed', aktif ? 'false' : 'true');
-                e.currentTarget.classList.toggle('is-mati', aktif);
+                if (aktif === false) tick(620);
             });
 
-            document.addEventListener('click', (e) => {
-                if (e.target.closest('[data-erat-mulai]')) mulai();
-            });
-            document.addEventListener('keydown', (e) => {
-                if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
-                const tombol = document.querySelector('[data-erat-mulai]:not([disabled])');
-                if (tombol) { e.preventDefault(); mulai(); }
-            });
+            const komponen = () => {
+                const akar = document.querySelector('[wire\\:id]');
+                return akar ? window.Livewire.find(akar.getAttribute('wire:id')) : null;
+            };
 
             let berputar = false;
             async function mulai() {
@@ -101,44 +84,57 @@
                 if (!drum || berputar || drum.dataset.boleh !== '1') return;
                 berputar = true;
 
-                const nama = drum.querySelector('[data-erat-drum-nama]');
-                const meta = drum.querySelector('[data-erat-drum-meta]');
-                const label = drum.querySelector('[data-erat-mulai-label]');
-                const tombol = drum.querySelector('[data-erat-mulai]');
-                if (label) label.textContent = 'MENGUNDI…';
-                tombol?.setAttribute('disabled', 'disabled');
+                const ba = drum.querySelector('[data-erat-drum-ba]');
+                const nama = drum.querySelector('[data-erat-drum-namalabel]');
+                const status = drum.querySelector('[data-erat-status]');
+                const label = document.querySelector('[data-erat-mulai-label]');
+                const tombol = document.querySelector('[data-erat-mulai]');
+                if (label) label.textContent = 'Berhenti';
+                if (status) { status.textContent = 'Mengundi…'; status.className = 'dp-status is-mengundi'; }
                 drum.classList.add('is-berputar');
+                if (nama) nama.textContent = '';
 
                 let bahan = [];
                 try {
-                    bahan = await window.Livewire.find(drum.closest('[wire\\:id]')?.getAttribute('wire:id')).call('bahanPutaran');
+                    bahan = await komponen()?.call('bahanPutaran') ?? [];
                 } catch (err) { bahan = []; }
-                if (!Array.isArray(bahan) || bahan.length === 0) bahan = [nama?.dataset.nba || '0000'];
-                if (meta) meta.textContent = 'Mengundi…';
+                if (!Array.isArray(bahan) || bahan.length === 0) bahan = [drum.dataset.eratDrumNba || 'NBA-••••'];
 
-                // Putaran visual; kandidat sebenarnya ditentukan server setelah ini.
-                const total = kurangiGerak() ? 6 : 26;
+                const total = kurangiGerak() ? 8 : 30;
                 for (let i = 0; i < total; i++) {
-                    if (nama) nama.textContent = bahan[i % bahan.length];
-                    suara();
-                    await new Promise((r) => setTimeout(r, 60 + i * 14));
+                    if (ba) ba.textContent = bahan[i % bahan.length];
+                    tick(520);
+                    await new Promise((r) => setTimeout(r, 55));
+                }
+
+                // Perlambatan dramatis lalu kunci kandidat dari server.
+                for (const jeda of [95, 130, 180, 250, 340, 460]) {
+                    if (ba) ba.textContent = bahan[Math.floor(Math.random() * bahan.length)];
+                    tick(440);
+                    await new Promise((r) => setTimeout(r, jeda));
                 }
 
                 drum.classList.remove('is-berputar');
-                const komponen = drum.closest('[wire\\:id]');
                 try {
-                    await window.Livewire.find(komponen.getAttribute('wire:id')).call('undi');
+                    await komponen()?.call('undi');
                 } catch (err) { /* pesan ditangani komponen */ }
+                if (tombol) { tombol.removeAttribute('disabled'); tombol.disabled = false; }
+                if (label) label.textContent = 'Mulai Undian';
                 berputar = false;
             }
 
-            // Confetti & fanfare saat pemenang sah dicatat.
+            document.addEventListener('click', (e) => { if (e.target.closest('[data-erat-mulai]')) mulai(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
+                if (document.querySelector('[data-erat-mulai]:not([disabled])')) { e.preventDefault(); mulai(); }
+            });
+
             document.addEventListener('livewire:init', () => {
-                window.Livewire.on('doorprize-menang', fanfare);
+                window.Livewire.on('doorprize-menang', () => { fanfare(); hujanConfetti(); });
             });
         })();
 
-        // Modal Data Pemenang: buka/tutup, ekspor CSV, dan salin teks.
+        // Modal Data Pemenang: buka/tutup, unduh CSV, dan salin teks.
         (() => {
             const modal = document.querySelector('[data-erat-modal]');
             if (!modal) return;
@@ -153,16 +149,16 @@
 
             document.querySelector('[data-erat-csv]')?.addEventListener('click', () => {
                 const csv = baris().map((r) => r.map((c) => '"'+c.replace(/"/g, '""')+'"').join(',')).join('\n');
-                const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                const url = URL.createObjectURL(new Blob(['NBA,Nama,Hadiah\n' + csv], { type: 'text/csv;charset=utf-8' }));
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'pemenang-doorprize.csv';
+                a.download = 'Pemenang_Doorprize_eRAT.csv';
                 a.click();
                 URL.revokeObjectURL(url);
             });
 
             document.querySelector('[data-erat-salin]')?.addEventListener('click', async (e) => {
-                const teks = baris().map((r) => r.join(' | ')).join('\n');
+                const teks = baris().map((r, i) => `${i + 1}. ${r[1] ?? ''} - ${r[2] ?? ''} (${r[3] ?? ''})`).join('\n');
                 try { await navigator.clipboard.writeText(teks); e.currentTarget.focus(); } catch (err) { /* abaikan */ }
             });
         })();

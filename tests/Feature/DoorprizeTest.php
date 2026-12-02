@@ -195,7 +195,6 @@ class DoorprizeTest extends TestCase
         (new Doorprize)->putuskan($rapat, $this->peserta($rapat, 1), $hadiah, true);
 
         Livewire::test('doorprize-undian')
-            ->assertSee('Hadiah Habis')
             ->assertSee('Kulkas')
             ->assertSee('Tidak ada hadiah yang masih tersedia.');
 
@@ -279,8 +278,8 @@ class DoorprizeTest extends TestCase
         $this->actingAs($admin)
             ->get(route('doorprize.undian'))
             ->assertOk()
-            ->assertSee('UNDI SEKARANG')
-            ->assertSee('Master Hadiah');
+            ->assertSee('Mulai Undian')
+            ->assertSee('Siap Mengundi');
 
         $this->actingAs($admin)
             ->get(route('rapat.index'))
