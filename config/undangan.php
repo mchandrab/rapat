@@ -34,5 +34,7 @@ return [
         'jabatan' => 'Pengurus Koperasi Kredit Rukun',
         'nama' => 'Lusianus Intarso, S.E',
         'peran' => 'Ketua',
+        // Berkas tanda tangan tanpa cap; kosongkan agar ruang tanda tangan dibiarkan kosong.
+        'tanda_tangan' => 'img/undangan/ttd-ketua.jpeg',
     ],
 ];

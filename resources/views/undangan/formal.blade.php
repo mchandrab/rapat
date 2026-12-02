@@ -183,6 +183,19 @@
 
         .surat-ruang-ttd {
             height: 21.7mm;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        /* Tanda tangan ditempel di dalam ruang kosong sehingga nama di bawahnya
+           tetap pada posisi yang sama, baik ada gambar maupun tidak. */
+        .surat-ttd-gambar {
+            display: block;
+            height: 20mm;
+            width: auto;
+            max-width: 70mm;
+            object-fit: contain;
+            object-position: left bottom;
         }
 
         .surat-ttd-nama {
@@ -418,7 +431,11 @@
                 <p>{{ config('undangan.kota') }}, {{ $tanggal?->translatedFormat('d F Y') ?? '—' }}</p>
                 <p>Hormat kami</p>
                 <p>{{ $penandatangan['jabatan'] }}</p>
-                <div class="surat-ruang-ttd"></div>
+                <div class="surat-ruang-ttd">
+                    @if (filled($penandatangan['tanda_tangan'] ?? null))
+                        <img src="{{ asset($penandatangan['tanda_tangan']) }}" alt="Tanda tangan {{ $penandatangan['nama'] }}" class="surat-ttd-gambar">
+                    @endif
+                </div>
                 <p class="surat-ttd-nama">{{ $penandatangan['nama'] }}</p>
                 <p>{{ $penandatangan['peran'] }}</p>
             </div>
