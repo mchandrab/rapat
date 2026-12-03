@@ -78,14 +78,22 @@ final class Laporan
                 ->orderBy('anggota.no_anggota'),
             'undangan' => Peserta::query()
                 ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
-                ->leftJoin('log_undangan', 'log_undangan.peserta_id', '=', 'peserta.id')
+                ->join('log_undangan', function ($join): void {
+                    // Satu baris per anggota: aksi terakhir (id terbesar), bukan tiap kirim/cetak.
+                    $join->on('log_undangan.peserta_id', '=', 'peserta.id')
+                        ->whereRaw('log_undangan.id = (SELECT MAX(l2.id) FROM log_undangan l2 WHERE l2.peserta_id = peserta.id AND l2.rapat_id = peserta.rapat_id)');
+                })
                 ->leftJoin('users', 'users.id', '=', 'log_undangan.petugas_user_id')
                 ->where('peserta.rapat_id', $rapat->id)
+                ->where(function ($q): void {
+                    // Hanya yang benar-benar diundang (punya riwayat) atau sudah Verified.
+                    $q->where('peserta.status_verifikasi', Peserta::VERIFIED)
+                        ->orWhereNotNull('log_undangan.id');
+                })
                 ->select('peserta.status_verifikasi', 'anggota.no_anggota', 'anggota.nama',
                     'log_undangan.metode', 'log_undangan.status as status_kirim',
                     'log_undangan.waktu_aksi', 'users.name as petugas')
-                ->orderBy('anggota.no_anggota')
-                ->orderBy('log_undangan.waktu_aksi'),
+                ->orderBy('anggota.no_anggota'),
             'kas' => TransportPembayaran::query()
                 ->join('peserta', 'peserta.id', '=', 'transport_pembayaran.peserta_id')
                 ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
@@ -111,7 +119,7 @@ final class Laporan
     {
         return match ($bagian) {
             'presensi' => ['NBA', 'Nama', 'Kategori', 'Jam Datang', 'Jam Pulang', 'Potongan Tier', 'Transport', 'Resi', 'Dicatat Oleh'],
-            'undangan' => ['NBA', 'Nama', 'Status Verifikasi', 'Metode', 'Status Kirim', 'Waktu Aksi', 'Petugas'],
+            'undangan' => ['NBA', 'Nama', 'Status Verifikasi', 'Metode Terakhir', 'Status Terakhir', 'Aksi Terakhir', 'Petugas'],
             'kas' => ['Waktu', 'NBA', 'Nama', 'Nominal', 'Scanner', 'Resi'],
             'doorprize' => ['NBA', 'Nama', 'Hadiah', 'Hasil', 'Waktu'],
             default => [],

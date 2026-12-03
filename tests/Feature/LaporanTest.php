@@ -13,6 +13,7 @@ use App\Models\Rapat;
 use App\Models\Shu;
 use App\Models\TransportPembayaran;
 use App\Models\User;
+use App\Services\Laporan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use Tests\TestCase;
@@ -410,5 +411,43 @@ class LaporanTest extends TestCase
         $this->actingAs($this->pengguna('helpdesk'))
             ->get(route('laporan.rinci.ekspor', ['bagian' => 'kas']))
             ->assertForbidden();
+    }
+
+    public function test_laporan_undangan_satu_baris_per_anggota_diundang(): void
+    {
+        $rapat = $this->rapat();
+        $this->skenario($rapat);
+
+        $admin = $this->pengguna('admin');
+
+        // Anggota 3: belum pernah diundang dan masih Pending -> tidak boleh muncul.
+        $this->peserta($rapat, 3, Peserta::PENDING);
+
+        // Anggota 1: kirim ulang -> tetap satu baris (aksi terakhir yang tampil).
+        LogUndangan::create([
+            'rapat_id' => $rapat->id,
+            'peserta_id' => $this->pesertaIdRapat($rapat, 1),
+            'petugas_user_id' => $admin->id,
+            'metode' => LogUndangan::METODE_CETAK,
+            'status' => LogUndangan::DICETAK,
+            'waktu_aksi' => '2026-11-11 10:00:00',
+        ]);
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'undangan']))
+            ->assertOk()
+            ->assertSee('Anggota 1')
+            ->assertSee('Anggota 2')
+            ->assertDontSee('Anggota 3');
+
+        $this->assertSame(1, (new Laporan)->rinci($rapat, 'undangan')
+            ->where('anggota.nama', 'Anggota 1')->count());
+    }
+
+    private function pesertaIdRapat(Rapat $rapat, int $urut): int
+    {
+        return (int) Peserta::query()
+            ->where('rapat_id', $rapat->id)
+            ->whereHas('anggota', fn ($q) => $q->where('no_anggota', str_pad((string) $urut, 15, '0', STR_PAD_LEFT)))
+            ->value('id');
     }
 }

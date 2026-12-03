@@ -19,7 +19,7 @@ Admin/Helpdesk; pelayanan biasanya H-30 s.d. H-7. Anggota datang meminta undanga
 NBA tidak cocok/duplikat → eskalasi Admin; data sensitif salah → Admin membetulkan dengan audit; penolakan → alasan dicatat; hasil WA gagal → catat percobaan gagal dan berikan opsi cetak.
 
 ## Bukti
-Laporan undangan bisa difilter per petugas, tanggal, status, kanal, rapat, dan anggota. Halaman **Riwayat Undangan** menampilkan satu baris per anggota berisi jumlah aksi dan status terakhir; klik baris untuk melihat seluruh aksi anggota tersebut. Jangan mengklaim WA diterima tanpa bukti status delivery.
+Laporan undangan bisa difilter per petugas, tanggal, status, kanal, rapat, dan anggota. Halaman **Riwayat Undangan** menampilkan satu baris per anggota berisi jumlah aksi dan status terakhir; klik baris untuk melihat seluruh aksi anggota tersebut. Laporan **Anggota Diundang** (`/laporan/undangan`) menampilkan satu baris per anggota yang benar-benar diundang (punya riwayat kirim/cetak) atau berstatus Verified, dengan aksi terakhirnya; anggota tanpa undangan tidak muncul dan kirim/cetak ulang tidak menggandakan baris. Jangan mengklaim WA diterima tanpa bukti status delivery.
 
 
 **Batas tanggung jawab:** log kirim/cetak undangan bukan log pencarian SHU publik dan tidak otomatis dihapus 14 hari.

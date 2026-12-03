@@ -29,9 +29,9 @@
                         <th>NBA</th>
                         <th>Nama</th>
                         <th>Status Verifikasi</th>
-                        <th>Metode</th>
-                        <th>Status Kirim</th>
-                        <th class="text-nowrap">Waktu Aksi</th>
+                        <th>Metode Terakhir</th>
+                        <th>Status Terakhir</th>
+                        <th class="text-nowrap">Aksi Terakhir</th>
                         <th>Petugas</th>
                     </tr>
                     </thead>
@@ -70,7 +70,7 @@
                 <div class="card-footer">{{ $baris->links() }}</div>
             @endif
             <div class="card-footer text-secondary small">
-                Anggota dengan beberapa aksi muncul sebagai beberapa baris; setiap kirim/cetak tetap satu baris di `log_undangan`.
+                Satu baris per anggota dengan aksi undangan terakhirnya; anggota yang belum pernah diundang dan belum Verified tidak ditampilkan. Riwayat lengkap tiap kirim/cetak ada di menu <strong>Riwayat Undangan</strong>.
             </div>
         </div>
     @endif

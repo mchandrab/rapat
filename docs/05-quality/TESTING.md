@@ -7,7 +7,7 @@
 ## Standar
 PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan pada MySQL `erat_rukun` (30 Oktober 2026), validasi beban penuh tetap pada UAT. Uji normal, batas, dan serangan/pelanggaran izin. Test service sebelum implementasi; regression test untuk setiap bug.
 
-**Verifikasi 3 Desember 2026:** 327 tes hijau (1.504 asersi). Cakupan terbaru meliputi submenu laporan rinci per tabel (presensi, undangan, kas, doorprize) dengan cari/filter/ekspor per bagian, kategori anggota dan pengecualian undian doorprize (D-053), jenis undangan cetak biasa/formal per rapat (D-054), tanggal acuan saldo per rapat, penghapusan `rapat.tahun_acuan`, proporsional sampai tanggal acuan, penolakan anggota yang bergabung setelah tanggal acuan, hitung ulang peserta Pending, whitelist lima kolom Helpdesk beserta audit, tampilan jenis anggota, urutan NBA, isi pesan WhatsApp, undangan digital publik `/u/{token}`, dan Riwayat Undangan per anggota. Migration sampai D-054 telah diterapkan pada MySQL lokal; Tahun Buku SHU tetap utuh.
+**Verifikasi 3 Desember 2026:** 329 tes hijau (1.515 asersi). Cakupan terbaru meliputi submenu laporan rinci per tabel (presensi, undangan, kas, doorprize) dengan cari/filter/ekspor per bagian, laporan Anggota Diundang satu baris per anggota (hanya yang diundang/Verified), kategori anggota dan pengecualian undian doorprize (D-053), jenis undangan cetak biasa/formal per rapat (D-054), tanggal acuan saldo per rapat, penghapusan `rapat.tahun_acuan`, proporsional sampai tanggal acuan, penolakan anggota yang bergabung setelah tanggal acuan, hitung ulang peserta Pending, whitelist lima kolom Helpdesk beserta audit, tampilan jenis anggota, urutan NBA, isi pesan WhatsApp, undangan digital publik `/u/{token}`, dan Riwayat Undangan per anggota. Migration sampai D-054 telah diterapkan pada MySQL lokal; Tahun Buku SHU tetap utuh.
 
 ## Matriks kasus prioritas
 | ID | Skenario | Hasil diharapkan |
@@ -95,6 +95,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-LAP-12 | Filter halaman rinci | Presensi sudah/belum pulang, undangan WhatsApp/Cetak, doorprize menang/gugur menyaring baris yang sesuai |
 | T-LAP-13 | Ekspor rinci satu bagian | Nama berkas `<bagian>-<rapat>-<tanggal>.xlsx`; hanya kolom bagian itu, angka sama dengan halaman |
 | T-LAP-14 | Submenu laporan di sidebar | Admin keempat bagian, Keuangan presensi & kas, Helpdesk undangan; Scanner tanpa submenu |
+| T-LAP-15 | Laporan Anggota Diundang | Hanya peserta yang punya riwayat undangan atau berstatus Verified; satu baris per anggota dengan aksi terakhir, kirim/cetak ulang tidak menggandakan baris |
 | T-OPS-01 | `erat:backup` pada koneksi non-MySQL | Ditolak dengan pesan jelas, tidak menulis berkas |
 | T-OPS-02 | Retensi cadangan | Hanya berkas `erat-`/`media-` lebih tua dari batas yang dihapus; berkas lain tetap |
 | T-OPS-03 | `erat:benchmark` | Mengukur kuorum dan laporan; gagal bila belum ada rapat atau kuorum melewati 10 detik |
