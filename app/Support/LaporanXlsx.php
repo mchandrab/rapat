@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Rapat;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -114,6 +115,34 @@ final class LaporanXlsx
         foreach (['A' => 24, 'B' => 20, 'C' => 18, 'D' => 18, 'E' => 18, 'F' => 14, 'G' => 12] as $kolom => $lebar) {
             $sheet->getColumnDimension($kolom)->setWidth($lebar);
         }
+
+        return $spreadsheet;
+    }
+
+    /**
+     * Satu lembar XLSX berisi tabel rinci satu bagian (FR-011). Baris diambil
+     * dari `Laporan::barisRinci()`, sehingga angka layar dan ekspor sama.
+     *
+     * @param  array<int, string>  $kepala
+     * @param  array<int, array<int, mixed>>  $data
+     */
+    public function susunRinci(Rapat $rapat, string $judul, array $kepala, array $data): Spreadsheet
+    {
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle(Str::limit($judul, 28, ''));
+
+        $baris = 1;
+        $this->judul($sheet, $baris, $judul.' - '.$rapat->judul);
+        $sheet->setCellValue("A{$baris}", 'Tanggal rapat '.$rapat->tgl_rapat->format('d/m/Y').' - status '.$rapat->labelStatus());
+        $baris += 2;
+
+        $this->tabel($sheet, $baris, $kepala, $data);
+
+        foreach (range('A', chr(64 + max(count($kepala), 1))) as $kolom) {
+            $sheet->getColumnDimension($kolom)->setWidth(18);
+        }
+        $sheet->getColumnDimension('B')->setWidth(28);
 
         return $spreadsheet;
     }

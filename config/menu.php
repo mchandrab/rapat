@@ -18,6 +18,10 @@ return [
         ]],
         ['label' => 'Pelaporan', 'items' => [
             ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
+            ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'icon' => 'id-badge-2'],
+            ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'icon' => 'mail-forward'],
+            ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'icon' => 'cash'],
+            ['label' => 'Doorprize', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'doorprize'], 'icon' => 'gift'],
             ['label' => 'Audit', 'route' => 'audit.index', 'icon' => 'shield-check'],
         ]],
         ['label' => 'Sistem', 'items' => [
@@ -40,6 +44,7 @@ return [
         ]],
         ['label' => 'Pelaporan', 'items' => [
             ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
+            ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'icon' => 'mail-forward'],
         ]],
     ],
 
@@ -64,6 +69,8 @@ return [
         ]],
         ['label' => 'Pelaporan', 'items' => [
             ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
+            ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'icon' => 'id-badge-2'],
+            ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'icon' => 'cash'],
         ]],
     ],
 ];

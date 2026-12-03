@@ -43,8 +43,12 @@
                         </li>
                         @foreach ($group['items'] as $item)
                             @php($itemActive = request()->routeIs(...($item['active'] ?? [$item['route']])))
+                            {{-- Submenu dengan parameter (mis. /laporan/{bagian}) hanya aktif bila segmennya cocok. --}}
+                            @if (! empty($item['params']) && $itemActive)
+                                @php($itemActive = collect($item['params'])->every(fn ($nilai, $nama) => request()->route($nama) === (string) $nilai))
+                            @endif
                             <li class="nav-item {{ $itemActive ? 'active' : '' }}">
-                                <a class="nav-link" href="{{ route($item['route']) }}">
+                                <a class="nav-link" href="{{ route($item['route'], $item['params'] ?? []) }}">
                                     <span class="nav-link-icon"><i class="ti ti-{{ $item['icon'] }}"></i></span>
                                     <span class="nav-link-title">{{ $item['label'] }}</span>
                                 </a>
@@ -107,7 +111,7 @@
     </div>
 </div>
 
-@php($menuBawah = collect(config('menu.'.auth()->user()->role, []))->flatMap(fn ($grup) => $grup['items']))
+@php($menuBawah = collect(config('menu.'.auth()->user()->role, []))->flatMap(fn ($grup) => $grup['items'])->reject(fn ($item) => isset($item['params'])))
 <nav class="erat-bottom-nav d-lg-none d-print-none" aria-label="Menu utama">
     <div class="erat-bottom-nav-scroll">
         @foreach ($menuBawah as $item)

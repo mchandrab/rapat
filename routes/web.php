@@ -122,6 +122,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,helpdesk,keuangan')->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
+
+        // Submenu rinci per baris; hak akses per bagian dicek di controller.
+        Route::get('/laporan/{bagian}', [LaporanController::class, 'rinci'])
+            ->whereIn('bagian', ['presensi', 'undangan', 'kas', 'doorprize'])
+            ->name('laporan.rinci');
+        Route::get('/laporan/{bagian}/ekspor', [LaporanController::class, 'eksporRinci'])
+            ->whereIn('bagian', ['presensi', 'undangan', 'kas', 'doorprize'])
+            ->name('laporan.rinci.ekspor');
     });
 
     Route::middleware('role:admin,keuangan')->group(function () {

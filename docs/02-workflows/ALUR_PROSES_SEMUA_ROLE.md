@@ -1,6 +1,6 @@
 # ALUR PROSES SEMUA ROLE — eRAT Koperasi Kredit Rukun
 
-> **Status dokumen:** 7 November 2026. Database MySQL `erat_rukun` dapat direset dari aplikasi; setelah reset hanya akun Admin yang tersedia dan akun petugas lain dibuat melalui menu **Pengguna**.
+> **Status dokumen:** 3 Desember 2026. Database MySQL `erat_rukun` dapat direset dari aplikasi; setelah reset hanya akun Admin yang tersedia dan akun petugas lain dibuat melalui menu **Pengguna**.
 > **Fitur peserta aktif:** peserta rapat, penilaian kelayakan, keputusan Verified/Rejected, dan token QR tersimpan di database.
 > **Fitur presensi aktif:** presensi dibuka Admin, Scanner memindai QR (kamera atau Nomor Buku Anggota), mencatat kehadiran beserta foto dan tanda tangan, transport dipotong dari kas Scanner. Mode Presensi 2x (Datang-Pulang) tersedia per rapat dan membayar transport saat pulang (D-034); offline tidak dikerjakan (D-032).
 > **Tujuan:** panduan langkah demi langkah untuk mencoba aplikasi dan menguji tiap role tanpa menebak tombol mana yang harus diklik.
@@ -21,7 +21,7 @@ Setelah reset total, hanya akun Admin bawaan yang tersedia dengan sandi awal `pa
 | Admin | `admin` | Semua menu |
 | Helpdesk | Dibuat Admin | Anggota & Undangan, Riwayat Undangan; tidak dapat melakukan presensi |
 | Scanner | Dibuat Admin | Kas Saya, Scan QR, presensi datang/pulang |
-| Keuangan | Dibuat Admin | Kas Scanner, Rekonsiliasi, Transport |
+| Keuangan | Dibuat Admin | Kas Scanner, Rekonsiliasi, Laporan (Presensi & Kas & Transport) |
 
 Login dibatasi 5 percobaan per menit. Anggota koperasi **tidak punya akun login**.
 
@@ -234,7 +234,7 @@ Urutan ini memakai fitur yang benar-benar tersimpan.
 | SHU Admin | ✅ input manual, koreksi beralasan, impor XLSX per tahun buku, total setahun, audit sebelum/sesudah | — |
 | Cek SHU publik | OK halaman `/cek-shu`: NBA + Turnstile, rate limit 10/menit, log 14 hari, purge harian | - |
 | Doorprize | D-044/D-046 selesai: master `/doorprize`, layar `/doorprize/undian`, stok terhitung, satu peserta satu hadiah | Implementasi/test selesai; UAT menunggu |
-| Laporan per rapat | OK `/laporan` + ekspor XLSX; bagian dibatasi role (Admin semua, Keuangan kas & transport, Helpdesk terbatas) | - |
+| Laporan per rapat | OK `/laporan` + ekspor XLSX; bagian dibatasi role (Admin semua, Keuangan kas & transport, Helpdesk terbatas). Halaman rinci per baris `/laporan/{presensi,undangan,kas,doorprize}` + ekspor per tabel; Admin keempat bagian, Keuangan presensi & kas, Helpdesk undangan, Scanner 403 | - |
 | Audit lengkap | OK daftar `log_audit` nyata + riwayat cek SHU 14 hari; filter belum ada | belum diputuskan |
 | Mode Presensi 2x | OK tab Datang/Pulang di halaman pindai; datang mengunci nominal, pulang membayar dari kas Scanner pencatat pulang (D-034) | - |
 | Offline / sinkron | tidak dikerjakan: pemindaian berhenti total saat koneksi putus (D-032) | - |

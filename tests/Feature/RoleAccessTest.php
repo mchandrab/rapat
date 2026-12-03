@@ -17,9 +17,9 @@ class RoleAccessTest extends TestCase
     public static function halamanPerRole(): array
     {
         return [
-            'admin' => ['admin', ['dashboard', 'anggota.index', 'rapat.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'doorprize.index', 'doorprize.undian', 'audit.index', 'integrasi.index'], []],
-            'helpdesk' => ['helpdesk', ['dashboard', 'anggota.index', 'verifikasi.index', 'undangan.index'], ['shu.index', 'integrasi.index', 'kas.index', 'audit.index', 'kas-saya', 'rekonsiliasi']],
-            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
+            'admin' => ['admin', ['dashboard', 'anggota.index', 'rapat.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'doorprize.index', 'doorprize.undian', 'audit.index', 'integrasi.index', 'laporan.index'], []],
+            'helpdesk' => ['helpdesk', ['dashboard', 'anggota.index', 'verifikasi.index', 'undangan.index', 'laporan.index'], ['shu.index', 'integrasi.index', 'kas.index', 'audit.index', 'kas-saya', 'rekonsiliasi', 'doorprize.index']],
+            'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'laporan.index']],
             'keuangan' => ['keuangan', ['dashboard', 'kas.index', 'rekonsiliasi', 'laporan.index'], ['anggota.index', 'shu.index', 'integrasi.index', 'verifikasi.index', 'kas-saya', 'doorprize.index']],
         ];
     }
@@ -74,6 +74,10 @@ class RoleAccessTest extends TestCase
 
         foreach (config('menu.'.$role) as $grup) {
             foreach ($grup['items'] as $item) {
+                // Submenu rinci tidak masuk bottom nav (hanya di sidebar).
+                if (isset($item['params'])) {
+                    continue;
+                }
                 $this->assertStringContainsString(route($item['route']), $nav);
                 $this->assertStringContainsString(e($item['label']), $nav);
             }
@@ -282,5 +286,58 @@ class RoleAccessTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Utama', 'Kas &amp; Transport', 'Pelaporan'], false)
             ->assertDontSee('Pengaturan');
+    }
+
+    public function test_sidebar_laporan_menampilkan_submenu_sesuai_hak(): void
+    {
+        // Admin: keempat halaman rinci.
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee(route('laporan.rinci', ['bagian' => 'presensi']), false)
+            ->assertSee(route('laporan.rinci', ['bagian' => 'undangan']), false)
+            ->assertSee(route('laporan.rinci', ['bagian' => 'kas']), false)
+            ->assertSee(route('laporan.rinci', ['bagian' => 'doorprize']), false);
+
+        // Keuangan: presensi & kas, tanpa undangan & doorprize.
+        $keuangan = User::factory()->create(['role' => 'keuangan']);
+        $nav = $this->actingAs($keuangan)->get(route('dashboard'))->assertOk()->getContent();
+        $this->assertStringContainsString(route('laporan.rinci', ['bagian' => 'presensi']), $nav);
+        $this->assertStringContainsString(route('laporan.rinci', ['bagian' => 'kas']), $nav);
+        $this->assertStringNotContainsString(route('laporan.rinci', ['bagian' => 'undangan']), $nav);
+        $this->assertStringNotContainsString(route('laporan.rinci', ['bagian' => 'doorprize']), $nav);
+
+        // Helpdesk: hanya undangan.
+        $helpdesk = User::factory()->create(['role' => 'helpdesk']);
+        $nav = $this->actingAs($helpdesk)->get(route('dashboard'))->assertOk()->getContent();
+        $this->assertStringContainsString(route('laporan.rinci', ['bagian' => 'undangan']), $nav);
+        $this->assertStringNotContainsString(route('laporan.rinci', ['bagian' => 'kas']), $nav);
+    }
+
+    public function test_sidebar_menandai_hanya_submenu_laporan_yang_dibuka(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        // Buka halaman rinci kas: hanya item Kas & Transport yang berkelas active.
+        $nav = $this->actingAs($admin)
+            ->get(route('laporan.rinci', ['bagian' => 'kas']))
+            ->assertOk()
+            ->getContent();
+
+        $activeKas = preg_replace('/\s+/', '', '<li class="nav-item active"><a class="nav-link" href="'.route('laporan.rinci', ['bagian' => 'kas']).'">');
+        $this->assertStringContainsString(
+            $activeKas,
+            preg_replace('/\s+/', '', $nav),
+            'Item Kas & Transport harus ditandai active.'
+        );
+
+        // Item submenu lain tidak boleh active bersamaan.
+        foreach (['presensi', 'undangan', 'doorprize'] as $lain) {
+            $this->assertStringNotContainsString(
+                preg_replace('/\s+/', '', '<li class="nav-item active"><a class="nav-link" href="'.route('laporan.rinci', ['bagian' => $lain]).'">'),
+                preg_replace('/\s+/', '', $nav),
+                "Item {$lain} tidak boleh active saat membuka halaman kas."
+            );
+        }
     }
 }

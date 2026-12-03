@@ -14,6 +14,22 @@
 @endsection
 
 @section('content')
+    @if (! empty($bagianRinci))
+        @php($labelRinci = ['presensi' => 'Presensi', 'undangan' => 'Anggota Diundang', 'kas' => 'Kas & Transport', 'doorprize' => 'Doorprize'])
+        <div class="mb-3">
+            <ul class="nav nav-pills erat-form-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ route('laporan.index', ['rapat' => $rapat?->id]) }}">Rekapitulasi</a>
+                </li>
+                @foreach ($bagianRinci as $rinci)
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('laporan.rinci', ['bagian' => $rinci, 'rapat' => $rapat?->id]) }}">{{ $labelRinci[$rinci] }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="card mb-3">
         <div class="card-body">
             <form method="GET" action="{{ route('laporan.index') }}" class="row g-2 align-items-end">

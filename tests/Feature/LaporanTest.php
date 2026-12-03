@@ -290,4 +290,125 @@ class LaporanTest extends TestCase
         $this->assertStringNotContainsString('Peserta & verifikasi', $isi);
         $this->assertStringNotContainsString('Doorprize', $isi);
     }
+
+    public function test_admin_membuka_keempat_halaman_rinci(): void
+    {
+        $rapat = $this->rapat();
+        $this->skenario($rapat);
+
+        $admin = $this->pengguna('admin');
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'presensi']))
+            ->assertOk()
+            ->assertSee('Laporan Presensi')
+            ->assertSee('Anggota 1')
+            ->assertSee('Scanner Uji')
+            ->assertSee('Rp150.000');
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'undangan']))
+            ->assertOk()
+            ->assertSee('Laporan Anggota Diundang')
+            ->assertSee('WhatsApp')
+            ->assertSee('Cetak');
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'kas']))
+            ->assertOk()
+            ->assertSee('Ringkasan kas per Scanner')
+            ->assertSee('Scanner Uji')
+            ->assertSee('RESI-UJI-1');
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'doorprize']))
+            ->assertOk()
+            ->assertSee('Sepeda Lipat')
+            ->assertSee('Menang');
+    }
+
+    public function test_halaman_rinci_dibatasi_role(): void
+    {
+        $this->rapat();
+
+        // Keuangan: presensi & kas boleh, undangan & doorprize tidak.
+        $this->actingAs($this->pengguna('keuangan'))->get(route('laporan.rinci', ['bagian' => 'presensi']))->assertOk();
+        $this->actingAs($this->pengguna('keuangan'))->get(route('laporan.rinci', ['bagian' => 'kas']))->assertOk();
+        $this->actingAs($this->pengguna('keuangan'))->get(route('laporan.rinci', ['bagian' => 'undangan']))->assertForbidden();
+        $this->actingAs($this->pengguna('keuangan'))->get(route('laporan.rinci', ['bagian' => 'doorprize']))->assertForbidden();
+
+        // Helpdesk: hanya undangan.
+        $this->actingAs($this->pengguna('helpdesk'))->get(route('laporan.rinci', ['bagian' => 'undangan']))->assertOk();
+        $this->actingAs($this->pengguna('helpdesk'))->get(route('laporan.rinci', ['bagian' => 'presensi']))->assertForbidden();
+        $this->actingAs($this->pengguna('helpdesk'))->get(route('laporan.rinci', ['bagian' => 'kas']))->assertForbidden();
+
+        // Scanner: tidak boleh apa pun, termasuk ekspor rinci.
+        $this->actingAs($this->pengguna('scanner'))->get(route('laporan.rinci', ['bagian' => 'presensi']))->assertForbidden();
+        $this->actingAs($this->pengguna('scanner'))->get(route('laporan.rinci.ekspor', ['bagian' => 'kas']))->assertForbidden();
+    }
+
+    public function test_bagian_rinci_tidak_dikenal_menghasilkan_404(): void
+    {
+        $this->rapat();
+
+        $this->actingAs($this->pengguna('admin'))
+            ->get('/laporan/shu')
+            ->assertNotFound();
+    }
+
+    public function test_pencarian_dan_filter_halaman_rinci(): void
+    {
+        $rapat = $this->rapat();
+        $this->skenario($rapat);
+
+        $admin = $this->pengguna('admin');
+
+        // Cari nama sempit menyisakan satu baris.
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'presensi', 'cari' => 'Anggota 1']))
+            ->assertOk()
+            ->assertSee('Anggota 1')
+            ->assertDontSee('Anggota 2');
+
+        // Cari lewat potongan NBA (kedua peserta punya baris di halaman undangan).
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'undangan', 'cari' => '000000000000002']))
+            ->assertOk()
+            ->assertSee('Anggota 2')
+            ->assertDontSee('Anggota 1');
+
+        // Filter metode undangan: "cetak" menyisakan Anggota 2, membuang Anggota 1.
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'undangan', 'filter' => 'cetak']))
+            ->assertOk()
+            ->assertSee('Anggota 2')
+            ->assertDontSee('Anggota 1');
+
+        // Filter hasil undian: "gugur" menyisakan Anggota 2, membuang Anggota 1.
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'doorprize', 'filter' => 'gugur']))
+            ->assertOk()
+            ->assertSee('Anggota 2')
+            ->assertDontSee('Anggota 1');
+    }
+
+    public function test_ekspor_rinci_hanya_memuat_bagian_diminta(): void
+    {
+        $rapat = $this->rapat(['judul' => 'Rapat Uji']);
+        $this->skenario($rapat);
+
+        $respons = $this->actingAs($this->pengguna('keuangan'))
+            ->get(route('laporan.rinci.ekspor', ['bagian' => 'kas']));
+
+        $respons->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('kas-rapat-uji-2026-11-15.xlsx', (string) $respons->headers->get('content-disposition'));
+
+        $isi = implode(' | ', $this->isiXlsx($respons->streamedContent()));
+
+        $this->assertStringContainsString('Laporan Kas & Transport', $isi);
+        $this->assertStringContainsString('RESI-UJI-1', $isi);
+        $this->assertStringContainsString('Scanner Uji', $isi);
+        $this->assertStringNotContainsString('Sepeda Lipat', $isi);
+    }
+
+    public function test_ekspor_rinci_ditolak_untuk_bagian_luar_hak(): void
+    {
+        $this->rapat();
+
+        $this->actingAs($this->pengguna('helpdesk'))
+            ->get(route('laporan.rinci.ekspor', ['bagian' => 'kas']))
+            ->assertForbidden();
+    }
 }

@@ -21,9 +21,10 @@
 | Doorprize | Ya | — | — | — |
 | Foto/TTE lama | Ya | — | Hanya buat dalam sesi aktif | Untuk audit kas |
 | Laporan semua (`/laporan`) | Ya | Terbatas (peserta & undangan) | Ringkasan diri | Kas & transport, presensi, kuorum |
+| Halaman rinci laporan (`/laporan/{bagian}`) | Presensi, undangan, kas, doorprize | Anggota Diundang | — | Presensi, Kas & Transport |
 | Pengaturan user & audit | Ya | — | — | — |
 
-Halaman laporan selalu dari satu sumber `App\Services\Laporan`; bagian yang tampil dibatasi role sesuai baris di atas. Halaman `/transport` lama milik Keuangan dihapus 3 Desember 2026 karena tumpang-tindih dengan `/laporan/kas`.
+Halaman laporan selalu dari satu sumber `App\Services\Laporan`; bagian yang tampil dibatasi role sesuai baris di atas. Halaman rinci per baris (presensi, undangan, kas, doorprize) memakai `Laporan::rinci()` dan `Laporan::barisRinci()` sehingga layar dan ekspor tidak berbeda; hak per bagian dicek di server (`Laporan::bolehRinci`), bagian di luar hak menghasilkan 403 dan bagian tak dikenal 404. Halaman `/transport` lama milik Keuangan dihapus 3 Desember 2026 karena tumpang-tindih dengan `/laporan/kas`.
 
 Semua hak dicek di server melalui policy/action, bukan hanya menyembunyikan tombol. **Helpdesk tidak dapat melakukan presensi dalam keadaan apa pun**; QR/kamera bermasalah ditangani Scanner dengan Nomor Buku Anggota yang tetap melalui validasi server. Tidak boleh ada Scanner membayar dari kas akun Scanner lain. Semua pembatasan mengikuti BUSINESS_RULES.md.
 

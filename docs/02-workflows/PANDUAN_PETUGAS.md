@@ -23,6 +23,7 @@
 | Menyiapkan hadiah | **Doorprize** (`/doorprize`) |
 | Memilih hadiah dan mengundi | **Doorprize** → **Buka Halaman Undian** (`/doorprize/undian`) |
 | Mengunduh rekap | **Laporan** → pilih rapat → **Ekspor XLSX** |
+| Menelusuri baris rinci dan mengekspornya | **Laporan** → **Presensi** / **Anggota Diundang** / **Kas & Transport** / **Doorprize** (cari nama/NBA, filter, **Ekspor XLSX** per tabel) |
 | Melihat jejak aktivitas | **Audit** |
 | Mengatur CAPTCHA dan WhatsApp | **Pengaturan** → **Integrasi** |
 | Menghapus semua data (mulai dari nol) | **Pengaturan** → **Aplikasi** - ketik `HAPUS SEMUA DATA` |
@@ -35,7 +36,7 @@ Catatan: parameter rapat terkunci saat status **Berlangsung**. Perubahan hanya l
 1. **Anggota & Undangan** → cari NBA (boleh dengan atau tanpa titik).
 2. Periksa hasil kelayakan. **Tidak Layak** tetap boleh diberi undangan, tetapi wajib alasan.
 3. Tetapkan **Verified**, lalu **Cetak** atau **Kirim WhatsApp**.
-4. Setiap kirim/cetak tercatat di **Riwayat Undangan**; laporan per petugas ada di **Laporan**.
+4. Setiap kirim/cetak tercatat di **Riwayat Undangan**; laporan per petugas ada di **Laporan**, dan daftar anggota diundang per baris ada di **Laporan** → **Anggota Diundang**.
 
 Helpdesk tidak dapat melakukan presensi dan tidak dapat membuka kas, foto/TTE, SHU, atau doorprize. Setelah menyelesaikan masalah verifikasi/undangan, arahkan peserta kembali ke Scanner.
 Informasi jadwal, status, dan kriteria kelayakan tersedia baca-saja di Dashboard. Pada Data Anggota, Helpdesk dapat mengoreksi nomor WhatsApp, email, jenis anggota, status keanggotaan, dan alamat; kolom lain tetap baca-saja dan semua perubahan diaudit. Helpdesk tidak dapat mengubah parameter rapat (D-050).
@@ -61,7 +62,7 @@ Papan untuk layar umum tersedia di `/papan-kuorum`. Halaman ini dapat dibuka tan
 2. Pantau sisa kas. Bila Scanner diganti, tutup kas lama lebih dulu; saldo tidak dipindahkan.
 3. **Presensi & Bukti** untuk memeriksa foto dan tanda tangan (hanya Admin dan Keuangan).
 4. **Rekonsiliasi** setelah acara: hitung uang fisik bersama Scanner, isi **sisa fisik**, lalu **Tutup kas**. Selisih bukan nol wajib diberi alasan.
-5. **Laporan** → rekap presensi, kas, dan kuorum; **Ekspor XLSX** untuk arsip.
+5. **Laporan** → rekap presensi, kas, dan kuorum; **Ekspor XLSX** untuk arsip. Rinci per baris ada di **Laporan** → **Presensi** dan **Kas & Transport**.
 6. Dashboard menampilkan jadwal, mode, dan konfigurasi transport secara baca-saja. Data master anggota tetap tidak dapat dibuka.
 
 Keuangan tidak dapat mengubah SHU, doorprize, atau parameter rapat.

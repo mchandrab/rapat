@@ -10,6 +10,9 @@ use App\Models\Peserta;
 use App\Models\Presensi;
 use App\Models\Rapat;
 use App\Models\Shu;
+use App\Models\TransportPembayaran;
+use Illuminate\Database\Eloquent\Builder;
+use InvalidArgumentException;
 
 /**
  * FR-011: satu tempat menghitung angka laporan supaya halaman dan ekspor XLSX
@@ -26,12 +29,140 @@ final class Laporan
         'helpdesk' => ['peserta', 'undangan'],
     ];
 
+    /** Halaman rinci per baris yang boleh dibuka role (FR-011). */
+    private const AKSES_RINCI = [
+        'admin' => ['presensi', 'undangan', 'kas', 'doorprize'],
+        'keuangan' => ['presensi', 'kas'],
+        'helpdesk' => ['undangan'],
+    ];
+
     /**
      * @return array<int, string>
      */
     public function bagian(string $role): array
     {
         return self::AKSES[$role] ?? [];
+    }
+
+    /**
+     * Halaman rinci yang boleh dibuka role; Scanner dan role tak dikenal → kosong (403 di controller).
+     *
+     * @return array<int, string>
+     */
+    public function bagianRinci(string $role): array
+    {
+        return self::AKSES_RINCI[$role] ?? [];
+    }
+
+    public function bolehRinci(string $role, string $bagian): bool
+    {
+        return in_array($bagian, $this->bagianRinci($role), true);
+    }
+
+    /**
+     * Query rinci per baris untuk halaman laporan. Dikembalikan sebagai Builder
+     * supaya controller dapat menambah pencarian/filter dan paginasi tanpa
+     * menghitung ulang angka di tempat lain.
+     */
+    public function rinci(Rapat $rapat, string $bagian): Builder
+    {
+        return match ($bagian) {
+            'presensi' => Presensi::query()
+                ->join('peserta', 'peserta.id', '=', 'presensi.peserta_id')
+                ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
+                ->leftJoin('rapat_transport_tier', 'rapat_transport_tier.id', '=', 'presensi.tier_id')
+                ->leftJoin('users', 'users.id', '=', 'presensi.dicatat_oleh')
+                ->where('peserta.rapat_id', $rapat->id)
+                ->select('presensi.*', 'anggota.no_anggota', 'anggota.nama', 'anggota.kategori_anggota',
+                    'rapat_transport_tier.potongan as tier_potongan', 'users.name as petugas')
+                ->orderBy('anggota.no_anggota'),
+            'undangan' => Peserta::query()
+                ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
+                ->leftJoin('log_undangan', 'log_undangan.peserta_id', '=', 'peserta.id')
+                ->leftJoin('users', 'users.id', '=', 'log_undangan.petugas_user_id')
+                ->where('peserta.rapat_id', $rapat->id)
+                ->select('peserta.status_verifikasi', 'anggota.no_anggota', 'anggota.nama',
+                    'log_undangan.metode', 'log_undangan.status as status_kirim',
+                    'log_undangan.waktu_aksi', 'users.name as petugas')
+                ->orderBy('anggota.no_anggota')
+                ->orderBy('log_undangan.waktu_aksi'),
+            'kas' => TransportPembayaran::query()
+                ->join('peserta', 'peserta.id', '=', 'transport_pembayaran.peserta_id')
+                ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
+                ->leftJoin('kas_scanner', 'kas_scanner.id', '=', 'transport_pembayaran.kas_scanner_id')
+                ->leftJoin('users', 'users.id', '=', 'transport_pembayaran.dibayar_oleh')
+                ->where('peserta.rapat_id', $rapat->id)
+                ->select('transport_pembayaran.*', 'anggota.no_anggota', 'anggota.nama', 'users.name as scanner')
+                ->orderByDesc('transport_pembayaran.dibayar_pada'),
+            'doorprize' => DoorprizePemenang::query()
+                ->join('peserta', 'peserta.id', '=', 'doorprize_pemenang.peserta_id')
+                ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
+                ->where('doorprize_pemenang.rapat_id', $rapat->id)
+                ->select('doorprize_pemenang.*', 'anggota.no_anggota', 'anggota.nama')
+                ->orderByDesc('doorprize_pemenang.id'),
+            default => throw new InvalidArgumentException("Bagian rinci tidak dikenal: {$bagian}"),
+        };
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function kolomRinci(string $bagian): array
+    {
+        return match ($bagian) {
+            'presensi' => ['NBA', 'Nama', 'Kategori', 'Jam Datang', 'Jam Pulang', 'Potongan Tier', 'Transport', 'Resi', 'Dicatat Oleh'],
+            'undangan' => ['NBA', 'Nama', 'Status Verifikasi', 'Metode', 'Status Kirim', 'Waktu Aksi', 'Petugas'],
+            'kas' => ['Waktu', 'NBA', 'Nama', 'Nominal', 'Scanner', 'Resi'],
+            'doorprize' => ['NBA', 'Nama', 'Hadiah', 'Hasil', 'Waktu'],
+            default => [],
+        };
+    }
+
+    /**
+     * Satu baris per bagian rinci untuk ekspor XLSX. Angka diambil dari Builder
+     * yang sama dengan halaman, sehingga keduanya tidak dapat berbeda.
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    public function barisRinci(Rapat $rapat, string $bagian): array
+    {
+        return $this->rinci($rapat, $bagian)->get()->map(fn ($b) => match ($bagian) {
+            'presensi' => [
+                $b->no_anggota, $b->nama, $this->labelKategori($b->kategori_anggota),
+                $b->datang_at?->format('H:i:s'), $b->pulang_at?->format('H:i:s') ?? '-',
+                (float) ($b->tier_potongan ?? 0), (float) $b->nominal_transport_final,
+                $b->kode_resi ?? '-', $b->petugas ?? '-',
+            ],
+            'undangan' => [
+                $b->no_anggota, $b->nama, ucfirst($b->status_verifikasi),
+                $b->metode === null ? '-' : ($b->metode === 'wa' ? 'WhatsApp' : 'Cetak'),
+                $b->status_kirim ?? '-', $b->waktu_aksi ?? '-', $b->petugas ?? '-',
+            ],
+            'kas' => [
+                $b->dibayar_pada?->format('d/m/Y H:i'), $b->no_anggota, $b->nama,
+                (float) $b->nominal, $b->scanner ?? '-', $b->kode_resi,
+            ],
+            'doorprize' => [
+                $b->no_anggota, $b->nama, $b->nama_hadiah_snapshot ?? '-',
+                $b->hasil === DoorprizePemenang::MENANG ? 'Menang' : 'Gugur',
+                $b->created_at?->format('d/m/Y H:i'),
+            ],
+        })->all();
+    }
+
+    /**
+     * Ringkasan per Scanner untuk halaman kas rinci (bagian atas tabel).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function ringkasKas(Rapat $rapat): array
+    {
+        return $this->kas($rapat);
+    }
+
+    private function labelKategori(string $kategori): string
+    {
+        return ucfirst($kategori);
     }
 
     /**
