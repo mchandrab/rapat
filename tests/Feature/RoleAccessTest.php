@@ -290,10 +290,11 @@ class RoleAccessTest extends TestCase
 
     public function test_sidebar_laporan_menampilkan_submenu_sesuai_hak(): void
     {
-        // Admin: keempat halaman rinci.
+        // Admin: Laporan sebagai dropdown dengan keempat halaman rinci.
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
+            ->assertSee('dropdown-toggle', false)
             ->assertSee(route('laporan.rinci', ['bagian' => 'presensi']), false)
             ->assertSee(route('laporan.rinci', ['bagian' => 'undangan']), false)
             ->assertSee(route('laporan.rinci', ['bagian' => 'kas']), false)
@@ -314,7 +315,7 @@ class RoleAccessTest extends TestCase
         $this->assertStringNotContainsString(route('laporan.rinci', ['bagian' => 'kas']), $nav);
     }
 
-    public function test_sidebar_menandai_hanya_submenu_laporan_yang_dibuka(): void
+    public function test_sidebar_menandai_hanya_anak_laporan_yang_dibuka(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
 
@@ -324,17 +325,16 @@ class RoleAccessTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $activeKas = preg_replace('/\s+/', '', '<li class="nav-item active"><a class="nav-link" href="'.route('laporan.rinci', ['bagian' => 'kas']).'">');
+        $activeKas = preg_replace('/\s+/', '', '<a class="dropdown-item active" href="'.route('laporan.rinci', ['bagian' => 'kas']).'">');
         $this->assertStringContainsString(
             $activeKas,
             preg_replace('/\s+/', '', $nav),
             'Item Kas & Transport harus ditandai active.'
         );
 
-        // Item submenu lain tidak boleh active bersamaan.
         foreach (['presensi', 'undangan', 'doorprize'] as $lain) {
             $this->assertStringNotContainsString(
-                preg_replace('/\s+/', '', '<li class="nav-item active"><a class="nav-link" href="'.route('laporan.rinci', ['bagian' => $lain]).'">'),
+                preg_replace('/\s+/', '', '<a class="dropdown-item active" href="'.route('laporan.rinci', ['bagian' => $lain]).'">'),
                 preg_replace('/\s+/', '', $nav),
                 "Item {$lain} tidak boleh active saat membuka halaman kas."
             );

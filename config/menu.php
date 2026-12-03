@@ -17,11 +17,19 @@ return [
             ['label' => 'Doorprize', 'route' => 'doorprize.index', 'icon' => 'gift', 'active' => ['doorprize.*']],
         ]],
         ['label' => 'Pelaporan', 'items' => [
-            ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
-            ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'icon' => 'id-badge-2'],
-            ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'icon' => 'mail-forward'],
-            ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'icon' => 'cash'],
-            ['label' => 'Doorprize', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'doorprize'], 'icon' => 'gift'],
+            [
+                'label' => 'Laporan',
+                'route' => 'laporan.index',
+                'icon' => 'file-analytics',
+                'active' => ['laporan.*'],
+                'children' => [
+                    ['label' => 'Rekapitulasi', 'route' => 'laporan.index', 'active' => ['laporan.index']],
+                    ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'active' => ['laporan.rinci']],
+                    ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'active' => ['laporan.rinci']],
+                    ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'active' => ['laporan.rinci']],
+                    ['label' => 'Doorprize', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'doorprize'], 'active' => ['laporan.rinci']],
+                ],
+            ],
             ['label' => 'Audit', 'route' => 'audit.index', 'icon' => 'shield-check'],
         ]],
         ['label' => 'Sistem', 'items' => [
@@ -43,8 +51,16 @@ return [
             ['label' => 'Riwayat Undangan', 'route' => 'undangan.index', 'icon' => 'mail-forward'],
         ]],
         ['label' => 'Pelaporan', 'items' => [
-            ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
-            ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'icon' => 'mail-forward'],
+            [
+                'label' => 'Laporan',
+                'route' => 'laporan.index',
+                'icon' => 'file-analytics',
+                'active' => ['laporan.*'],
+                'children' => [
+                    ['label' => 'Rekapitulasi', 'route' => 'laporan.index', 'active' => ['laporan.index']],
+                    ['label' => 'Anggota Diundang', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'undangan'], 'active' => ['laporan.rinci']],
+                ],
+            ],
         ]],
     ],
 
@@ -68,9 +84,17 @@ return [
             ['label' => 'Rekonsiliasi', 'route' => 'rekonsiliasi', 'icon' => 'scale'],
         ]],
         ['label' => 'Pelaporan', 'items' => [
-            ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
-            ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'icon' => 'id-badge-2'],
-            ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'icon' => 'cash'],
+            [
+                'label' => 'Laporan',
+                'route' => 'laporan.index',
+                'icon' => 'file-analytics',
+                'active' => ['laporan.*'],
+                'children' => [
+                    ['label' => 'Rekapitulasi', 'route' => 'laporan.index', 'active' => ['laporan.index']],
+                    ['label' => 'Presensi', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'presensi'], 'active' => ['laporan.rinci']],
+                    ['label' => 'Kas & Transport', 'route' => 'laporan.rinci', 'params' => ['bagian' => 'kas'], 'active' => ['laporan.rinci']],
+                ],
+            ],
         ]],
     ],
 ];

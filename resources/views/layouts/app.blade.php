@@ -47,12 +47,33 @@
                             @if (! empty($item['params']) && $itemActive)
                                 @php($itemActive = collect($item['params'])->every(fn ($nilai, $nama) => request()->route($nama) === (string) $nilai))
                             @endif
-                            <li class="nav-item {{ $itemActive ? 'active' : '' }}">
-                                <a class="nav-link" href="{{ route($item['route'], $item['params'] ?? []) }}">
-                                    <span class="nav-link-icon"><i class="ti ti-{{ $item['icon'] }}"></i></span>
-                                    <span class="nav-link-title">{{ $item['label'] }}</span>
-                                </a>
-                            </li>
+
+                            @if (! empty($item['children']))
+                                <li class="nav-item dropdown {{ $itemActive ? 'active' : '' }}">
+                                    <a class="nav-link dropdown-toggle" href="#navbar-laporan" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
+                                        <span class="nav-link-icon"><i class="ti ti-{{ $item['icon'] }}"></i></span>
+                                        <span class="nav-link-title">{{ $item['label'] }}</span>
+                                    </a>
+                                    <div class="dropdown-menu">
+                                        @foreach ($item['children'] as $anak)
+                                            @php($anakActive = request()->routeIs(...($anak['active'] ?? [$anak['route']])))
+                                            @if (! empty($anak['params']) && $anakActive)
+                                                @php($anakActive = collect($anak['params'])->every(fn ($nilai, $nama) => request()->route($nama) === (string) $nilai))
+                                            @endif
+                                            <a class="dropdown-item {{ $anakActive ? 'active' : '' }}" href="{{ route($anak['route'], $anak['params'] ?? []) }}">
+                                                {{ $anak['label'] }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </li>
+                            @else
+                                <li class="nav-item {{ $itemActive ? 'active' : '' }}">
+                                    <a class="nav-link" href="{{ route($item['route'], $item['params'] ?? []) }}">
+                                        <span class="nav-link-icon"><i class="ti ti-{{ $item['icon'] }}"></i></span>
+                                        <span class="nav-link-title">{{ $item['label'] }}</span>
+                                    </a>
+                                </li>
+                            @endif
                         @endforeach
                     @endforeach
                 </ul>
