@@ -1,13 +1,13 @@
 # TESTING — Strategi dan Kasus Uji
 
-> **Status:** Strategi aktif, diperbarui 7 November 2026. Kasus sampai D-052 telah diimplementasikan; UAT manusia tetap wajib.
+> **Status:** Strategi aktif, diperbarui 3 Desember 2026. Kasus sampai D-052 telah diimplementasikan; UAT manusia tetap wajib.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
 ## Standar
 PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan pada MySQL `erat_rukun` (30 Oktober 2026), validasi beban penuh tetap pada UAT. Uji normal, batas, dan serangan/pelanggaran izin. Test service sebelum implementasi; regression test untuk setiap bug.
 
-**Verifikasi 7 November 2026:** 301 tes hijau (1.268 asersi). Cakupan terbaru meliputi tanggal acuan saldo per rapat, penghapusan `rapat.tahun_acuan`, proporsional sampai tanggal acuan, penolakan anggota yang bergabung setelah tanggal acuan, hitung ulang peserta Pending, whitelist lima kolom Helpdesk beserta audit, tampilan jenis anggota, urutan NBA, isi pesan WhatsApp, undangan digital publik `/u/{token}`, dan Riwayat Undangan per anggota. Migration sampai D-052 telah diterapkan pada MySQL lokal tanpa mengubah Tanggal Acuan Saldo; Tahun Buku SHU tetap utuh.
+**Verifikasi 3 Desember 2026:** 320 tes hijau (1.440 asersi). Cakupan terbaru meliputi kategori anggota dan pengecualian undian doorprize (D-053), jenis undangan cetak biasa/formal per rapat (D-054), tanggal acuan saldo per rapat, penghapusan `rapat.tahun_acuan`, proporsional sampai tanggal acuan, penolakan anggota yang bergabung setelah tanggal acuan, hitung ulang peserta Pending, whitelist lima kolom Helpdesk beserta audit, tampilan jenis anggota, urutan NBA, isi pesan WhatsApp, undangan digital publik `/u/{token}`, dan Riwayat Undangan per anggota. Migration sampai D-054 telah diterapkan pada MySQL lokal; Tahun Buku SHU tetap utuh.
 
 ## Matriks kasus prioritas
 | ID | Skenario | Hasil diharapkan |
@@ -33,6 +33,8 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-UND-05 | Buka `/u/{token}` tanpa login | 200 untuk token valid; 404 untuk token salah; hanya peserta pemilik token, tanpa tombol cetak |
 | T-UND-06 | Riwayat Undangan anggota dengan beberapa aksi | Satu baris per anggota berisi jumlah aksi dan status terakhir; rincian memuat semua aksi |
 | T-UND-07 | Catatan ketentuan rapat diisi Admin | Tampil di undangan digital dan cetak; satu baris menjadi satu poin; kosong berarti bagian catatan tidak tampil |
+| T-UND-08 | Rapat berjenis undangan `formal` | Undangan cetak memakai surat resmi F4 satu halaman; halaman digital `/u/{token}` tetap kartu; cetak massal Admin menghasilkan satu halaman per peserta; nilai asing ditolak saat simpan (D-054) |
+| T-UND-09 | Rapat berjenis undangan `biasa` (bawaan) | Undangan cetak memakai kartu 16,5 × 10,5 cm seperti sebelumnya (D-054) |
 | T-SCAN-01 | QR valid Verified anggota Aktif | Terima sesuai mode & kas |
 | T-SCAN-02 | Anggota Nonaktif setelah undangan | Blokir scan |
 | T-SCAN-03 | Scan/pembayaran berulang | Tidak menggandakan presensi maupun kas keluar |
@@ -140,6 +142,9 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-DP-13 | Dua request pemenang terakhir bersamaan | Lock dan transaksi mencegah pemenang melebihi jumlah |
 | T-DP-14 | Migrasi hasil lama | Semua hasil tetap ada dan terhubung ke hadiah arsip tanpa kehilangan audit |
 | T-DP-15 | Pemisahan halaman D-046 | `/doorprize` memuat master hadiah tanpa tab di Manajemen Rapat; `/doorprize/undian` memuat layar undian khusus; keduanya hanya Admin |
+| T-KAT-01 | Kandidat undian berkategori bukan `anggota` | Manajemen, pengurus, dan pengawas yang hadir tidak pernah muncul sebagai kandidat; hanya kategori `anggota` (D-053) |
+| T-KAT-02 | Memutuskan pemenang kategori bukan `anggota` lewat request langsung | Ditolak server; tidak ada baris hasil tersimpan |
+| T-KAT-03 | `kategori_anggota` pada impor XLSX | Nilai valid tersimpan; sel kosong mempertahankan kategori lama; nilai asing ditolak |
 | T-KAS-01 | Satu Scanner satu rapat diberi kas dua kali | Pemberian kedua ditolak |
 | T-KAS-02 | Kas 1jt, 10× bayar 100rb | Saldo 0 dan transaksi berikutnya ditolak |
 | T-KAS-03 | Kas 75rb dan nominal 100rb | Presensi yang memerlukan bayar ditolak; tidak ada utang transport |

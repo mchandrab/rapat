@@ -1,6 +1,6 @@
 # DESIGN SYSTEM — Tabler
 
-> **Status:** Pedoman UI aktif, diperbarui 7 November 2026.
+> **Status:** Pedoman UI aktif, diperbarui 3 Desember 2026.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 

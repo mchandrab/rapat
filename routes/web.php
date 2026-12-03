@@ -140,7 +140,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/kas/{kas}/koreksi', [KasController::class, 'koreksi'])->name('kas.koreksi');
         Route::post('/rekonsiliasi/{kas}', [KasController::class, 'tutup'])->name('kas.tutup');
         Route::get('/rekonsiliasi', fn () => view('keuangan.rekonsiliasi'))->name('rekonsiliasi');
-        Route::get('/transport', fn () => view('keuangan.transport'))->name('transport');
     });
 
     Route::middleware('role:scanner')->group(function () {

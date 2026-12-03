@@ -24,4 +24,4 @@ docs/05-quality/TESTING.md
 docs/05-quality/UAT_SCENARIOS.md
 docs/06-operations/DEPLOYMENT_RUNBOOK.md
 docs/06-operations/INCIDENT_AND_EXCEPTION_PLAYBOOK.md
-VERSI AKTIF 5 November 2026: D-043 Tahun Acuan, D-044 doorprize berbasis daftar hadiah, D-045 jadwal/alamat rapat, dan D-046 pemisahan master/undian selesai. Dokumen arsip lama telah dihapus agar hanya ada satu sumber aturan.
+VERSI AKTIF 3 Desember 2026: D-043 Tahun Acuan (digantikan D-052), D-044 doorprize berbasis daftar hadiah, D-045 jadwal/alamat rapat, D-046 pemisahan master/undian, D-052 Tanggal Acuan Saldo sebagai periode tunggal, D-053 kategori anggota (pengecualian undian), dan D-054 jenis undangan cetak per rapat selesai. Halaman `/transport` dihapus 3 Desember 2026. Dokumen arsip lama telah dihapus agar hanya ada satu sumber aturan.

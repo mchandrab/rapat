@@ -1,6 +1,6 @@
 # IMPLEMENTATION PLAN — Tahapan Pembangunan
 
-> **Status:** Rencana aktif, diperbarui 7 November 2026. Keputusan sampai D-052 selesai; Fase 10/UAT masih berjalan.
+> **Status:** Rencana aktif, diperbarui 3 Desember 2026. Keputusan sampai D-054 selesai; Fase 10/UAT masih berjalan.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -225,6 +225,8 @@ Implementasi ini tetap menjadi riwayat, tetapi aturan jumlah pemenang dan tanpa 
 
 **Kategori peserta (D-053, 2 Desember 2026):** migration `2026_12_02_090000_add_kategori_anggota_to_anggota_table` menambah `anggota.kategori_anggota` (bawaan `anggota`) dan indeksnya. Form anggota, daftar anggota (badge + filter), impor XLSX, dan template XLSX ikut memuat kolom ini. `Doorprize::kandidat()` dan `putuskan()` menolak kategori selain `anggota`, sehingga manajemen, pengurus, dan pengawas tidak pernah diundi meski hadir. Kuorum, SHU, dan transport tidak berubah.
 
+**Jenis undangan per rapat (D-054, 2 Desember 2026):** migration `2026_12_02_100000_add_jenis_undangan_to_rapat_table` menambah `rapat.jenis_undangan` (`biasa`/`formal`, bawaan `biasa`). Form rapat memilih format melalui `RapatRequest`; Admin mencetak massal surat formal lewat `/undangan/massal` dengan satu halaman F4 per peserta (`resources/views/undangan/formal.blade.php`), sementara Helpdesk tetap mencetak satuan dan halaman digital `/u/{token}` tetap kartu. Isi surat formal statis di `config/undangan.php`; kedua format memakai token QR yang sama.
+
 ## Fase 8 - Tutup kas & rekonsiliasi (selesai 3 November 2026)
 
 **Hasil:** `App\Services\TutupKas` menutup kas per Scanner (`status=ditutup`, `sisa_fisik`, `catatan_selisih`, `ditutup_oleh`, `ditutup_pada`) dan menulis `log_audit` `tutup_kas` berisi `selisih`. Selisih = `sisa_fisik` − `sisa()` (kas awal − pembayaran tercatat); selisih bukan nol mewajibkan catatan (D-031). `AlokasiKas::terima()` mengubah `menunggu` → `aktif` + `diterima_pada` + audit `terima_kas`, hanya oleh Scanner pemilik dan hanya sekali (D-026). `PresensiScan::catat()` menolak scan selama kas masih `menunggu`.
@@ -240,6 +242,8 @@ Tidak ada persetujuan Admin atas selisih sesuai D-031. Laporan FR-011 diselesaik
 **Layar:** menu **Laporan** (`GET /laporan`, `role:admin,helpdesk,keuangan`) dengan pemilih rapat (`?rapat=`) sehingga rapat lama tetap dapat dibuka, kartu kuorum, dan tabel per bagian. Tombol **Ekspor XLSX** (`GET /laporan/ekspor`) memakai `App\Support\LaporanXlsx` untuk menulis satu lembar berisi bagian yang sama dengan halaman; nominal ditulis sebagai angka berformat ribuan.
 
 Ekspor PDF, filter tanggal, dan rekap lintas rapat tidak termasuk ruang lingkup FR-011 saat ini.
+
+**Halaman `/transport` dihapus (3 Desember 2026):** halaman "Laporan Transport" milik Keuangan dihapus karena hanya setengah jadi (tabel rekap kosong dan tombol ekspor mati) dan tumpang-tindih dengan `/laporan/kas`. Route `transport`, view `keuangan.transport`, dan item menu dihapus; Keuangan membaca kas dan pembayaran transport lewat menu **Laporan**.
 
 ## Fase 10 - Kesiapan operasional (sebagian selesai)
 

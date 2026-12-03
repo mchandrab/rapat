@@ -1,6 +1,6 @@
 # ACCEPTANCE CRITERIA — Checklist Penerimaan
 
-> **Status:** Checklist aktif, diperbarui 7 November 2026. Implementasi otomatis hijau; butir tetap kosong sampai diverifikasi dan ditandatangani pada UAT.
+> **Status:** Checklist aktif, diperbarui 3 Desember 2026. Implementasi otomatis hijau; butir tetap kosong sampai diverifikasi dan ditandatangani pada UAT.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -12,6 +12,7 @@
 - [ ] Hasil Layak/Tidak Layak otomatis; Verified oleh Admin/Helpdesk; Tidak Layak tetapi Verified wajib alasan.
 - [ ] Token QR unik untuk setiap peserta per rapat, terbit setelah Verified saja dan tetap sama pada kirim/cetak ulang.
 - [ ] Seluruh kirim WA/cetak tercatat petugas, waktu, metode dan status; laporannya tersedia.
+- [ ] Setiap anggota ber-`kategori_anggota` tepat satu: anggota, manajemen, pengurus, atau pengawas; impor tanpa kolom kategori mempertahankan nilai lama (D-053).
 
 ## Rapat, presensi, dan keamanan
 - [ ] Tanggal Acuan Saldo menjadi satu-satunya periode kelayakan rapat, berada di Kriteria Kelayakan, dan tidak boleh setelah tanggal rapat; Tahun Buku tetap hanya pada SHU.
@@ -19,6 +20,7 @@
 - [ ] Jam mulai presensi dapat dibedakan dari jam mulai acara; Admin membuka operasional secara hybrid.
 - [ ] Jam mulai presensi, jam mulai acara, dan jam selesai berada pada Informasi Umum; tab Presensi hanya mengatur mode dan alur presensi.
 - [ ] Nama lokasi dan alamat lengkap disimpan terpisah; alamat lengkap wajib saat menyimpan dan tampil pada ringkasan serta undangan.
+- [ ] Setiap rapat memiliki jenis undangan cetak **biasa** (kartu) atau **formal** (surat F4); Admin dapat mencetak massal surat formal satu halaman per peserta, halaman digital `/u/{token}` tetap kartu, dan kedua format memakai token QR yang sama (D-054).
 - [ ] Pengaturan rapat dikunci saat Berlangsung.
 - [ ] Anggota Nonaktif meskipun QR pernah diterbitkan tidak bisa scan.
 - [ ] Toleransi dihitung sebagai menit setelah batas toleransi; 09:01 pada acara 08:00 + toleransi 60 = 1 menit masuk tier potongan.
@@ -42,6 +44,7 @@
 - [ ] Admin dapat input SHU manual dan mengoreksi nominal dengan alasan; audit menyimpan nilai sebelum dan sesudah tanpa menghapus riwayat tahun lain.
 - [ ] Admin dapat mengelola hadiah per rapat tanpa urutan; jumlah awal tidak dikurangi dan sisa dihitung dari pemenang sah.
 - [ ] Master hadiah berada di `/doorprize`; layar acara undian berada terpisah di `/doorprize/undian` dan tetap memakai peserta serta pengacakan server-side.
+- [ ] Hanya anggota berkategori `anggota` yang diundi; manajemen, pengurus, dan pengawas tidak pernah muncul sebagai kandidat meski hadir (D-053).
 - [ ] Halaman undian mewajibkan pilihan hadiah tersedia; satu peserta hanya mendapat satu hadiah, gugur tidak mengurangi sisa.
 - [ ] Undian hanya dapat dijalankan saat Verifikasi setelah presensi dibuka atau saat Berlangsung; status lain ditolak server.
 - [ ] Hadiah habis tidak dapat dipilih tetapi tetap terlihat pada hasil/laporan; perubahan jumlah tidak boleh di bawah pemenang dan hadiah bersejarah tidak dapat dihapus.

@@ -20,7 +20,7 @@ class RoleAccessTest extends TestCase
             'admin' => ['admin', ['dashboard', 'anggota.index', 'rapat.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index', 'doorprize.index', 'doorprize.undian', 'audit.index', 'integrasi.index'], []],
             'helpdesk' => ['helpdesk', ['dashboard', 'anggota.index', 'verifikasi.index', 'undangan.index'], ['shu.index', 'integrasi.index', 'kas.index', 'audit.index', 'kas-saya', 'rekonsiliasi']],
             'scanner' => ['scanner', ['dashboard', 'kas-saya', 'scan', 'akun'], ['anggota.index', 'verifikasi.index', 'undangan.index', 'kas.index', 'shu.index']],
-            'keuangan' => ['keuangan', ['dashboard', 'kas.index', 'rekonsiliasi', 'transport'], ['anggota.index', 'shu.index', 'integrasi.index', 'verifikasi.index', 'kas-saya']],
+            'keuangan' => ['keuangan', ['dashboard', 'kas.index', 'rekonsiliasi', 'laporan.index'], ['anggota.index', 'shu.index', 'integrasi.index', 'verifikasi.index', 'kas-saya', 'doorprize.index']],
         ];
     }
 

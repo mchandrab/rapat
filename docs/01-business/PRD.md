@@ -1,6 +1,6 @@
 # PRD — Kebutuhan Produk eRAT
 
-> **Status:** Dokumen aktif, diperbarui 7 November 2026. Mengikuti `DECISION_LOG.md` dan `BUSINESS_RULES.md`.
+> **Status:** Dokumen aktif, diperbarui 3 Desember 2026. Mengikuti `DECISION_LOG.md` dan `BUSINESS_RULES.md`.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 

@@ -1,6 +1,6 @@
 # PANDUAN PETUGAS — Satu Halaman per Role
 
-> **Status:** Panduan aktif, diperbarui 7 November 2026. Ditulis untuk petugas lapangan; alur lengkap ada di `ALUR_PROSES_SEMUA_ROLE.md`.
+> **Status:** Panduan aktif, diperbarui 3 Desember 2026. Ditulis untuk petugas lapangan; alur lengkap ada di `ALUR_PROSES_SEMUA_ROLE.md`.
 
 ## Sebelum hari-H
 

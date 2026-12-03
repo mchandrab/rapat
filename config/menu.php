@@ -63,7 +63,6 @@ return [
             ['label' => 'Rekonsiliasi', 'route' => 'rekonsiliasi', 'icon' => 'scale'],
         ]],
         ['label' => 'Pelaporan', 'items' => [
-            ['label' => 'Laporan Transport', 'route' => 'transport', 'icon' => 'report-analytics'],
             ['label' => 'Laporan', 'route' => 'laporan.index', 'icon' => 'file-analytics'],
         ]],
     ],

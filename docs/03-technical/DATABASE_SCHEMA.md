@@ -1,6 +1,6 @@
 # DATABASE SCHEMA — Struktur Data eRAT
 
-> **Status:** Skema aktif, diperbarui 7 November 2026. Seluruh migration sampai D-052 telah diterapkan pada MySQL lokal.
+> **Status:** Skema aktif, diperbarui 3 Desember 2026. Seluruh migration sampai D-054 telah diterapkan pada MySQL lokal.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -17,6 +17,8 @@ MySQL `BIGINT UNSIGNED` primary key; uang `DECIMAL(15,2)`; waktu `DATETIME/TIMES
 `id`, `jenis`, `judul`, `tanggal_acuan_saldo`, `tgl_rapat`, `jam_mulai_presensi`, `jam_mulai_rat` (nama fisik lama; secara UI berarti jam mulai acara), `jam_selesai`, `lokasi VARCHAR(150)` (nama tempat), `alamat_lokasi VARCHAR(500) NULL`, `catatan_undangan TEXT NULL` (ketentuan rapat yang tampil di undangan, satu baris = satu poin), `tautan_google_maps VARCHAR(500) NULL`, `jenis_undangan ENUM(biasa,formal)` (bawaan `biasa`, D-054), `status ENUM(draf,verifikasi,berlangsung,selesai,dibatalkan)`, `presensi_dibuka_at NULL`, `dibuka_oleh NULL FK users`, `mode_presensi ENUM(1x,2x)`, `mode_kelayakan ENUM(A,B)`, `minimal_simpanan_tahunan`, `simpanan_per_bulan`, `gunakan_proporsional`, `batas_kolektibilitas`, `wajib_pinjaman_lancar`, `basis_kuorum`, `persen_kuorum`, `tambahan_kuorum`, `transport_dasar`, `toleransi_menit`, `batas_hangus_menit NULL`, `batas_peringatan_kas NULL` (bawaan 5 × `transport_dasar`, D-025), `locked_at NULL`, `created_at`, `updated_at`. `alamat_lokasi` nullable untuk kompatibilitas data lama, tetapi wajib pada penyimpanan form baru (D-045). `tautan_google_maps` opsional, wajib HTTPS dan berasal dari Google Maps bila diisi (D-048). Kolom lama `jumlah_pemenang_doorprize` dan `tahun_acuan` telah dihapus.
 
 **Implementasi D-052 (7 November 2026):** migration menghapus `rapat.tahun_acuan` setelah Tanggal Acuan Saldo menjadi sumber periode tunggal; data tanggal tetap dipertahankan. Kolom jam tetap `CHAR(5)` berformat `HH:MM`; `rapat_transport_tier` tetap memakai UNIQUE `(rapat_id, urutan)`.
+
+**Implementasi D-053/D-054 (2 Desember 2026):** migration `2026_12_02_090000_add_kategori_anggota_to_anggota_table` menambah `anggota.kategori_anggota` (`anggota`/`manajemen`/`pengurus`/`pengawas`, bawaan `anggota`) berindeks — hanya `anggota` yang diundi doorprize; migration `2026_12_02_100000_add_jenis_undangan_to_rapat_table` menambah `rapat.jenis_undangan` (`biasa`/`formal`, bawaan `biasa`). Data lama otomatis menjadi `anggota` dan `biasa`.
 
 **Kuorum (3 November 2026):** `basis_kuorum = semua_biasa` memakai seluruh peserta rapat yang anggotanya berjenis `biasa` dan `status_anggota = aktif`; `terverifikasi` menambah saringan `peserta.status_verifikasi = verified`. Target = `floor(persen_kuorum × populasi / 100) + tambahan_kuorum`. Tidak ada tabel atau kolom penghitung kuorum: `App\Services\Kuorum` menghitung ulang dari `peserta`, `anggota`, dan `presensi` setiap kali dibaca, dan jam tercapainya diambil dari `presensi.datang_at` ke-`target`.
 

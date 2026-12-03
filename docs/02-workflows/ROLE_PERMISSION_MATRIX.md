@@ -1,6 +1,6 @@
 # ROLE PERMISSION MATRIX
 
-> **Status:** Dokumen aktif, diperbarui 7 November 2026.
+> **Status:** Dokumen aktif, diperbarui 3 Desember 2026.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -20,8 +20,10 @@
 | Buka/tutup cek SHU publik | Ya | — | — | — |
 | Doorprize | Ya | — | — | — |
 | Foto/TTE lama | Ya | — | Hanya buat dalam sesi aktif | Untuk audit kas |
-| Laporan semua | Ya | Terbatas | Ringkasan diri | Kas & transport |
+| Laporan semua (`/laporan`) | Ya | Terbatas (peserta & undangan) | Ringkasan diri | Kas & transport, presensi, kuorum |
 | Pengaturan user & audit | Ya | — | — | — |
+
+Halaman laporan selalu dari satu sumber `App\Services\Laporan`; bagian yang tampil dibatasi role sesuai baris di atas. Halaman `/transport` lama milik Keuangan dihapus 3 Desember 2026 karena tumpang-tindih dengan `/laporan/kas`.
 
 Semua hak dicek di server melalui policy/action, bukan hanya menyembunyikan tombol. **Helpdesk tidak dapat melakukan presensi dalam keadaan apa pun**; QR/kamera bermasalah ditangani Scanner dengan Nomor Buku Anggota yang tetap melalui validasi server. Tidak boleh ada Scanner membayar dari kas akun Scanner lain. Semua pembatasan mengikuti BUSINESS_RULES.md.
 
