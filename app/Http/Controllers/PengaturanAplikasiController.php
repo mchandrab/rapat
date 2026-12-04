@@ -39,9 +39,9 @@ class PengaturanAplikasiController extends Controller
             ],
         ]);
     }
-
     public function reset(Request $request): RedirectResponse
     {
+        abort_if(app()->environment('production'), 403, 'Reset aplikasi dinonaktifkan di produksi.');
         $request->validate([
             'konfirmasi' => ['required', 'in:HAPUS SEMUA DATA'],
         ], [
