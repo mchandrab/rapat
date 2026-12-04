@@ -30,6 +30,7 @@ new class extends Component
 
     public function simpan(): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $data = $this->validate([
             'nama' => ['required', 'string', 'max:150'],
             'jumlah' => ['required', 'integer', 'between:1,10000'],
@@ -50,6 +51,7 @@ new class extends Component
 
     public function ubah(int $id): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $hadiah = $this->rapat->doorprizeHadiah()->findOrFail($id);
         $this->editId = $hadiah->id;
         $this->nama = $hadiah->nama;
@@ -60,6 +62,7 @@ new class extends Component
 
     public function hapus(int $id): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $hadiah = $this->rapat->doorprizeHadiah()->findOrFail($id);
         (new Doorprize)->hapusHadiah($hadiah);
 

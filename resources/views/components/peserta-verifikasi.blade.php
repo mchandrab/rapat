@@ -125,6 +125,7 @@ new class extends Component
 
     private function undangan(int $anggotaId, string $metode): void
     {
+        abort_unless(in_array(auth()->user()->role, ['admin', 'helpdesk'], true), 403);
         $peserta = $this->peserta($anggotaId);
 
         if ($peserta === null || $peserta->status_verifikasi !== Peserta::VERIFIED) {

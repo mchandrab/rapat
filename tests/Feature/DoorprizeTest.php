@@ -237,6 +237,7 @@ class DoorprizeTest extends TestCase
     public function test_komponen_master_hadiah_menyimpan_tanpa_field_urutan(): void
     {
         $rapat = $this->rapat();
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         Livewire::test('doorprize-hadiah', ['rapat' => $rapat])
             ->set('nama', 'Rice Cooker')

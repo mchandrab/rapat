@@ -74,6 +74,7 @@ new class extends Component
 
     public function undi(): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $rapat = Rapat::query()->latest('id')->first();
         $hadiah = $rapat?->doorprizeHadiah()->find($this->hadiahId);
         if ($rapat === null) {
@@ -104,6 +105,7 @@ new class extends Component
     /** Membuka dialog wajib sebelum pemenang dicatat. */
     public function sah(): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         if ($this->kandidatId !== null) {
             $this->konfirmasi = true;
         }
@@ -111,6 +113,7 @@ new class extends Component
 
     public function putuskan(bool $masihAda): void
     {
+        abort_unless(auth()->user()->role === 'admin', 403);
         $rapat = Rapat::query()->latest('id')->first();
         $kandidat = $this->kandidatId === null ? null : Peserta::query()->with('anggota')->find($this->kandidatId);
         $hadiah = $rapat?->doorprizeHadiah()->find($this->kandidatHadiahId);
