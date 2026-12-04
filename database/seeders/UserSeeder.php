@@ -18,7 +18,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($petugas as $row) {
-            User::updateOrCreate(['username' => $row['username']], $row + ['password' => 'password']);
+            User::firstOrCreate(['username' => $row['username']], $row + ['password' => 'password']);
         }
     }
 }
