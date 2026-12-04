@@ -54,6 +54,7 @@
         <i class="ti ti-file-type-pdf me-1"></i>Cetak {{ $peserta->count() }} undangan
     </button>
     <span class="text-secondary small">Pada dialog cetak pilih tujuan <b>Simpan sebagai PDF</b>.</span>
+    @if ($totalVerified > $peserta->count())<span class="text-danger small fw-bold">Peringatan: hanya {{ $peserta->count() }} dari {{ $totalVerified }} peserta Verified yang dimuat (batas 500). Sisanya belum tercetak.</span>@endif
 </div>
 
 <div class="massal-berkas">

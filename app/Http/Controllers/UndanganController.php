@@ -43,10 +43,12 @@ class UndanganController extends Controller
                 ->get();
 
         abort_if($rapat === null || $peserta->isEmpty(), 404, 'Belum ada peserta Verified pada rapat terbaru.');
+        $totalVerified = Peserta::query()->where('rapat_id', $rapat->id)->where('status_verifikasi', Peserta::VERIFIED)->count();
 
         return view('undangan.massal', [
             'rapat' => $rapat,
             'peserta' => $peserta,
+            'totalVerified' => $totalVerified,
             'namaBerkas' => 'undangan-'.($rapat->tgl_rapat?->format('Y-m-d') ?? $rapat->id),
             'cetakOtomatis' => request()->boolean('print'),
         ]);
