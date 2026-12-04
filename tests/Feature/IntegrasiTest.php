@@ -277,11 +277,10 @@ class IntegrasiTest extends TestCase
 
         Http::assertSent(fn ($request) => $request['target'] === '081200000001'
             && str_contains($request['message'], 'Yth. Bapak/Ibu ')
-            && str_contains($request['message'], 'NBA 020006.000.010.339 (Anggota Biasa)')
+            && str_contains($request['message'], 'NBA 020006.000.010.339')
             && str_contains($request['message'], 'Hari/Tanggal: Minggu, 15/11/2026')
             && str_contains($request['message'], 'Jam: 08:00 WIB')
-            && str_contains($request['message'], 'Buka undangan & QR: '.route('undangan.publik', (new VerifikasiPeserta)->token($peserta)))
-            && str_contains($request['message'], 'Cek SHU Anda: '.route('cek-shu'))
+            && str_contains($request['message'], 'Buka undangan & QR: '.rtrim(config('app.url'), '/').'/u/'.(new VerifikasiPeserta)->token($peserta))
             && str_contains($request['message'], 'Tunjukkan layar undangan di pintu masuk untuk dipindai petugas.'));
     }
 

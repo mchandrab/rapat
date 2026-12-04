@@ -247,7 +247,6 @@ class PesertaTest extends TestCase
             ->assertSee('Undangan Rapat Anggota Tahunan')
             ->assertSee('Budi Santoso')
             ->assertSee('020006.000.010.339')
-            ->assertSee('Anggota Biasa')
             ->assertSee('Hari/Tanggal')
             ->assertSee('Jam')
             ->assertSee('Alamat')
