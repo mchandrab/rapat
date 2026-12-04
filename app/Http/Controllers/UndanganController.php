@@ -60,6 +60,8 @@ class UndanganController extends Controller
     {
         $peserta = Peserta::query()
             ->where('qr_token_hash', hash('sha256', $token))
+            ->where('status_verifikasi', Peserta::VERIFIED)
+            ->whereHas('rapat', fn ($q) => $q->whereNotIn('status', [Rapat::SELESAI, Rapat::DIBATALKAN]))
             ->firstOrFail();
 
         return $this->tampilkan($peserta, true, false);
