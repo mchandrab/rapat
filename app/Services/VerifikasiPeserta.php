@@ -21,8 +21,6 @@ final class VerifikasiPeserta
         'alasan_penolakan',
         'verified_by',
         'verified_at',
-        'qr_token_hash',
-        'qr_token_ciphertext',
         'qr_dibuat_at',
     ];
 
