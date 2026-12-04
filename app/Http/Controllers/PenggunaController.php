@@ -49,11 +49,11 @@ class PenggunaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
             'role' => ['required', Rule::in(self::ROLE)],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:12'],
         ], [
             'username.unique' => 'Username ini sudah dipakai akun lain.',
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda minus.',
-            'password.min' => 'Sandi minimal 8 karakter.',
+            'password.min' => 'Sandi minimal 12 karakter.',
         ]);
 
         $user = User::create($data);
@@ -78,11 +78,11 @@ class PenggunaController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user->id)],
             'role' => ['required', Rule::in(self::ROLE)],
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => ['nullable', 'string', 'min:12'],
         ], [
             'username.unique' => 'Username ini sudah dipakai akun lain.',
             'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda minus.',
-            'password.min' => 'Sandi minimal 8 karakter.',
+            'password.min' => 'Sandi minimal 12 karakter.',
         ]);
 
         if ($user->is(auth()->user()) && $data['role'] !== 'admin') {

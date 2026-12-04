@@ -36,7 +36,7 @@ class PenggunaTest extends TestCase
                     'name' => 'Penyusup',
                     'username' => 'penyusup',
                     'role' => 'admin',
-                    'password' => 'rahasia123',
+                    'password' => 'rahasia123456',
                 ])
                 ->assertForbidden();
             $this->actingAs($user)
@@ -70,13 +70,13 @@ class PenggunaTest extends TestCase
                 'name' => 'Andi Scanner',
                 'username' => 'scanner2',
                 'role' => 'scanner',
-                'password' => 'rahasia123',
+                'password' => 'rahasia123456',
             ])
             ->assertSessionHasNoErrors();
 
         $baru = User::query()->where('username', 'scanner2')->firstOrFail();
         $this->assertSame('scanner', $baru->role);
-        $this->assertTrue(Hash::check('rahasia123', $baru->password));
+        $this->assertTrue(Hash::check('rahasia123456', $baru->password));
 
         $audit = LogAudit::query()->where('entitas', 'user')->where('aksi', 'buat')->firstOrFail();
         $this->assertSame($baru->id, $audit->entitas_id);
@@ -91,7 +91,7 @@ class PenggunaTest extends TestCase
             'name' => 'Kembar',
             'username' => strtoupper($admin->username),
             'role' => 'helpdesk',
-            'password' => 'rahasia123',
+            'password' => 'rahasia123456',
         ])->assertSessionHasErrors('username');
     }
 
@@ -101,7 +101,7 @@ class PenggunaTest extends TestCase
             'name' => 'Username Salah',
             'username' => 'nama petugas!',
             'role' => 'helpdesk',
-            'password' => 'rahasia123',
+            'password' => 'rahasia123456',
         ])->assertSessionHasErrors('username');
 
         $this->assertDatabaseMissing('users', ['name' => 'Username Salah']);
