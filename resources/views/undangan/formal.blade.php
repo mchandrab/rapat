@@ -152,7 +152,7 @@
         /* Label agenda pada daftar acara menjorok 2,5 mm seperti contoh surat. */
         .surat-agenda {
             margin: 0;
-            padding-left: 10mm;
+            padding-left: 4mm;
             line-height: 1.15;
         }
 
@@ -183,16 +183,14 @@
 
         .surat-ruang-ttd {
             height: 21.7mm;
-            display: flex;
             align-items: flex-end;
-            margin-left: 8mm;
         }
 
         /* Tanda tangan ditempel di dalam ruang kosong sehingga nama di bawahnya
            tetap pada posisi yang sama, baik ada gambar maupun tidak. */
         .surat-ttd-gambar {
             display: block;
-            height: 20mm;
+            height: 30mm;
             width: auto;
             max-width: 70mm;
             object-fit: contain;
@@ -241,6 +239,7 @@
         .surat-catatan {
             margin-top: 5.6mm;
             line-height: 1.15;
+            font-size: 9pt;
         }
 
         .surat-aksi {
@@ -365,7 +364,7 @@
 
         <p>
             Sehubungan dengan akan berakhirnya tahun buku berjalan dan pentingnya perencanaan strategis
-            organisasi ke depan, pengurus mengundang seluruh anggota untuk hadir dalam
+            organisasi ke depan, pengurus mengundang Bapak/Ibu anggota untuk hadir dalam
             <strong>{{ $rapat?->judul ?? 'Rapat Anggota' }}</strong> yang akan dilaksanakan pada:
         </p>
 
@@ -417,19 +416,9 @@
 
         <!-- Panjang 17,9 mm + kolon 2,2 mm + margin kiri 20 mm + 2 x 5 mm = 50 mm,
              sama dengan kolon daftar acara pada contoh surat. -->
-        <table class="surat-dokumen">
-            <tbody>
-            <tr>
-                <th>Tembusan</th>
-                <td class="kolom">:</td>
-                <td>Arsip</td>
-            </tr>
-            </tbody>
-        </table>
-
         <div class="surat-kaki">
             <div class="surat-ttd">
-                <p>{{ config('undangan.kota') }}, {{ $tanggal?->translatedFormat('d F Y') ?? '—' }}</p>
+                <p>{{ config('undangan.kota') }}, 02 Desember 2026</p>
                 <p>Hormat kami</p>
                 <p>{{ $penandatangan['jabatan'] }}</p>
                 <div class="surat-ruang-ttd">
@@ -452,6 +441,7 @@
 
         @if (filled($rapat?->catatan_undangan))
             <div class="surat-catatan">
+                <p>Catatan:</p>
                 {!! nl2br(e($rapat->catatan_undangan)) !!}
             </div>
         @endif

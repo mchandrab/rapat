@@ -239,10 +239,6 @@
                         <td class="font-monospace">{{ $peserta->anggota?->nbaTampil() ?? '—' }}</td>
                     </tr>
                     <tr>
-                        <th>Jenis anggota</th>
-                        <td>{{ $peserta->anggota?->labelJenis() ?? '—' }}</td>
-                    </tr>
-                    <tr>
                         <th>Rapat</th>
                         <td>{{ $peserta->rapat?->judul ?? '—' }}</td>
                     </tr>

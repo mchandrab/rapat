@@ -97,8 +97,10 @@ final class UndanganPeserta
             'Lokasi: '.($rapat?->lokasi ?? '-'),
             'Alamat: '.($rapat?->alamat_lokasi ?? '-'),
             '',
-            $token === null ? null : 'Buka undangan & QR: '.route('undangan.publik', $token),
-            'Cek SHU Anda: '.route('cek-shu'),
+            // $token === null ? null : 'Buka undangan & QR: '.route('undangan.publik', $token),
+            // 'Cek SHU Anda: '.route('cek-shu'),
+            $token === null ? null : 'Buka undangan & QR: '.rtrim(config('app.url'), '/').'/u/'.$token,
+            // 'Cek SHU Anda: '.rtrim(config('app.url'), '/').'/cek-shu',
             '',
             'Tunjukkan layar undangan di pintu masuk untuk dipindai petugas.',
         ];

@@ -24,6 +24,7 @@ return [
         'Pembahasan dan Pengesahan Program Kerja Tahun Buku 2027',
         'Pembahasan dan Pengesahan Rencana Anggaran Belanja (RAB) Tahun Buku 2027',
         'Pembahasan dan Penetapan Logo Organisasi/Koperasi',
+        'Pembahasan Persus Pinjaman',
     ],
 
     // Inisial penyusun surat di kiri bawah (contoh PDF: CH/SO/LI). Kosongkan bila tidak dipakai.
