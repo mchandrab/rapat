@@ -142,13 +142,6 @@ new class extends Component
         $this->siapkanScanBerikutnya();
     }
 
-    /** Antisipasi salah foto: buang foto terakhir, kamera tetap hidup untuk memotret ulang. */
-    public function hapusFoto(): void
-    {
-        $this->reset('foto');
-        $this->resetValidation('foto');
-    }
-
     public function scanBerikutnya(): void
     {
         $this->siapkanScanBerikutnya();
@@ -254,16 +247,20 @@ new class extends Component
     {
         $rapat = Rapat::query()->latest('id')->first();
         $kas = $rapat === null ? null : $rapat->kas()->where('scanner_user_id', auth()->id())->first();
+        $tampil = $this->tahap === 'scan';
 
         return [
             'rapat' => $rapat,
             'kas' => $kas,
-            'cari' => $rapat === null || $this->tahap !== 'scan'
+            // Kas dan saldo hanya tampil di layar pindai; tahap lain tidak perlu query ini.
+            'sisaKas' => $tampil && $kas !== null ? $kas->sisa() : 0.0,
+            'cari' => $rapat === null || ! $tampil
                 ? ['peserta' => collect(), 'total' => 0]
                 : (new PresensiScan)->cariNba($rapat, $this->token),
-            'pembayaran' => $kas === null
+            // View hanya menampilkan lima pembayaran terakhir; sisanya tidak perlu dihidrasi.
+            'pembayaran' => ! $tampil || $kas === null
                 ? collect()
-                : $kas->pembayaran()->with('peserta.anggota')->latest('id')->get(),
+                : $kas->pembayaran()->with('peserta.anggota')->latest('id')->limit(5)->get(),
         ];
     }
 };
@@ -278,7 +275,7 @@ new class extends Component
         <div class="d-flex align-items-center justify-content-between gap-2 mb-3 px-1">
             <div>
                 <div class="text-secondary small">Kas tersedia</div>
-                <div class="h2 mb-0">{{ Demo::rupiah($kas === null ? 0 : $kas->sisa()) }}</div>
+                <div class="h2 mb-0">{{ Demo::rupiah($sisaKas) }}</div>
             </div>
             <div class="text-end">
                 <span class="badge {{ $kas?->status === KasScanner::AKTIF ? 'bg-green-lt text-green' : 'bg-yellow-lt text-yellow' }}">{{ $kas?->labelStatus() ?? 'Belum dialokasikan' }}</span>
@@ -296,8 +293,8 @@ new class extends Component
             </div>
         @elseif ($kas === null)
             <div class="alert alert-secondary">Kas awal belum dialokasikan Keuangan.</div>
-        @elseif ($rapat !== null && $kas->status === KasScanner::AKTIF && $kas->sisa() < $rapat->batasPeringatan())
-            <div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>Kas menipis: sisa {{ Demo::rupiah($kas->sisa()) }}.</div>
+        @elseif ($rapat !== null && $kas->status === KasScanner::AKTIF && $sisaKas < $rapat->batasPeringatan())
+            <div class="alert alert-warning"><i class="ti ti-alert-triangle me-1"></i>Kas menipis: sisa {{ Demo::rupiah($sisaKas) }}.</div>
         @endif
     @endif
 
@@ -411,23 +408,18 @@ new class extends Component
                     @if ($rapat->mode_presensi === '2x' && $mode === 'pulang')
                         <div class="alert alert-info mb-0"><i class="ti ti-cash me-1"></i>Konfirmasi kepulangan dan pembayaran. Foto serta tanda tangan sudah diambil saat datang.</div>
                     @else
-                        <div class="erat-photo-box">
-                            <video id="fotoPreview" class="erat-photo-preview" autoplay muted playsinline wire:ignore></video>
-                            @if ($foto && $foto->isPreviewable())
-                                <img class="erat-photo-hasil" src="{{ $foto->temporaryUrl() }}" alt="Pratinjau foto peserta">
-                            @else
-                                <span class="erat-photo-hint"><i class="ti ti-camera-plus me-1" aria-hidden="true"></i>Arahkan kamera ke wajah peserta</span>
-                            @endif
+                        <div class="erat-photo-box" wire:ignore>
+                            <video id="fotoPreview" class="erat-photo-preview" autoplay muted playsinline></video>
+                            <img id="fotoHasil" class="erat-photo-hasil d-none" alt="Pratinjau foto peserta">
+                            <span id="fotoPetunjuk" class="erat-photo-hint"><i class="ti ti-camera-plus me-1" aria-hidden="true"></i>Arahkan kamera ke wajah peserta</span>
                         </div>
                         <button type="button" id="fotoNyalakanKamera" class="btn btn-outline-primary w-100 mt-2 d-none"><i class="ti ti-camera me-1"></i>Nyalakan kamera</button>
-                        @if ($foto && $foto->isPreviewable())
-                            <button type="button" wire:click="hapusFoto" class="btn btn-outline-primary w-100 mt-2"><i class="ti ti-refresh me-1"></i>Ambil ulang foto</button>
-                        @else
-                            <button type="button" id="ambilFoto" class="btn btn-primary w-100 mt-2"><i class="ti ti-camera me-1"></i>Ambil foto dari kamera aktif</button>
-                        @endif
+                        <button type="button" id="ambilFoto" class="btn btn-primary w-100 mt-2"><i class="ti ti-camera me-1"></i>Ambil foto dari kamera aktif</button>
+                        <button type="button" id="ulangiFoto" class="btn btn-outline-primary w-100 mt-2 d-none"><i class="ti ti-refresh me-1"></i>Ambil ulang foto</button>
+                        <button type="button" id="batalUnggah" class="btn btn-outline-secondary w-100 mt-2 d-none"><i class="ti ti-x me-1"></i>Batalkan unggahan</button>
+                        <button type="button" id="unggahUlang" class="btn btn-warning w-100 mt-2 d-none"><i class="ti ti-upload me-1"></i>Unggah ulang foto ini</button>
                         <div id="fotoKameraStatus" class="text-secondary small text-center mt-2" role="status"></div>
                         <div class="form-hint">Foto wajib diambil langsung dari kamera; izin kamera cukup diberikan sekali.</div>
-                        <div wire:loading wire:target="foto" class="text-secondary small mt-1">Menyiapkan foto...</div>
                         @error('foto')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
 
                         <div class="erat-tte-box mt-3">
@@ -435,15 +427,16 @@ new class extends Component
                                 <h3 class="h4 mb-0">Tanda tangan peserta</h3>
                                 <button type="button" id="tteHapus" class="btn btn-sm btn-ghost-danger">Hapus TTD</button>
                             </div>
-                            <canvas id="tteCanvas" width="600" height="220" class="form-control erat-tte-canvas @error('tandaTangan') is-invalid @enderror" aria-label="Area tanda tangan"></canvas>
+                            {{-- Tanda tangan hanya hidup di canvas sampai Simpan ditekan, jadi render ulang tidak boleh menyentuhnya. --}}
+                            <canvas id="tteCanvas" width="600" height="220" class="form-control erat-tte-canvas @error('tandaTangan') is-invalid @enderror" aria-label="Area tanda tangan" wire:ignore></canvas>
                             @error('tandaTangan')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                         </div>
                     @endif
 
                     <div class="d-grid gap-2 mt-3">
-                        <button type="submit" id="tombolPresensi" class="btn btn-primary btn-lg" wire:loading.attr="disabled" wire:target="scan,foto">
-                            <span wire:loading.remove wire:target="scan"><i class="ti ti-check me-1"></i>{{ $mode === 'pulang' ? 'Konfirmasi Pulang & Bayar' : 'Simpan Presensi' }}</span>
-                            <span wire:loading wire:target="scan"><span class="spinner-border spinner-border-sm me-1"></span>Memproses...</span>
+                        <button type="button" id="tombolPresensi" class="btn btn-primary btn-lg">
+                            <span id="tombolPresensiLabel"><i class="ti ti-check me-1"></i>{{ $mode === 'pulang' ? 'Konfirmasi Pulang & Bayar' : 'Simpan Presensi' }}</span>
+                            <span id="tombolPresensiSibuk" class="d-none"><span class="spinner-border spinner-border-sm me-1"></span>Memproses...</span>
                         </button>
                         <button type="button" class="btn btn-link" wire:click="batalVerifikasi">Batal</button>
                     </div>
@@ -481,7 +474,7 @@ new class extends Component
         <div class="card mt-3">
             <div class="card-header"><h3 class="card-title">Pembayaran terakhir</h3></div>
             <div class="list-group list-group-flush">
-                @forelse ($pembayaran->take(5) as $bayar)
+                @forelse ($pembayaran as $bayar)
                     <div class="list-group-item" wire:key="bayar-{{ $bayar->id }}">
                         <div class="row align-items-center g-2"><div class="col"><div class="fw-semibold">{{ $bayar->peserta?->anggota?->nama ?? '—' }}</div><div class="text-secondary small">{{ $bayar->peserta?->anggota?->nbaTampil() ?? '—' }} · {{ $bayar->dibayar_pada?->format('H:i') }}</div></div><div class="col-auto text-end"><div class="fw-bold">{{ Demo::rupiah((float) $bayar->nominal) }}</div><a href="{{ route('resi.show', $bayar->kode_resi) }}" target="_blank" rel="noopener" class="small">Resi</a></div></div>
                     </div>
@@ -511,6 +504,7 @@ new class extends Component
         const ctx = canvas.getContext('2d');
         const hapus = document.getElementById('tteHapus');
         let menggambar = false;
+        let adaGoresan = false;
 
         ctx.lineWidth = 2;
         ctx.lineCap = 'round';
@@ -527,6 +521,7 @@ new class extends Component
 
         canvas.addEventListener('pointerdown', (event) => {
             menggambar = true;
+            adaGoresan = true;
             canvas.setPointerCapture(event.pointerId);
             const titik = posisi(event);
             ctx.beginPath();
@@ -548,8 +543,8 @@ new class extends Component
                 return;
             }
 
+            // Tanda tangan baru dikirim saat Simpan ditekan; menggambar tidak memicu request.
             menggambar = false;
-            $wire.set('tandaTangan', canvas.toDataURL('image/png'));
         };
 
         canvas.addEventListener('pointerup', selesai);
@@ -557,11 +552,20 @@ new class extends Component
 
         hapus?.addEventListener('click', () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            $wire.set('tandaTangan', '');
+            adaGoresan = false;
         });
+
+        // Dipanggil tombol Simpan: kirim PNG sekali bersama aksi scan.
+        window.eratAmbilTte = () => {
+            const png = adaGoresan ? canvas.toDataURL('image/png') : '';
+            $wire.set('tandaTangan', png, false);
+
+            return $wire.scan();
+        };
 
         $wire.on('presensi-dicatat', () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            adaGoresan = false;
         });
     };
 
@@ -698,11 +702,117 @@ new class extends Component
         });
         $wire.on('scanner-siap', lanjutkanKamera);
 
-        // Tombol foto baru ada saat tahap bukti dirender, jadi dipasang lewat delegasi.
+        // Hasil foto tampil dari blob di HP, tanpa unduhan ulang dari server.
+        const kotakFoto = document.querySelector('.erat-photo-box');
+        const imgHasil = () => document.getElementById('fotoHasil');
+        const petunjukFoto = () => document.getElementById('fotoPetunjuk');
+        let objekFoto = null;
+        let fotoSiap = null;
+        let sedangUnggah = false;
+
+        const bersihkanObjek = () => {
+            if (objekFoto) {
+                URL.revokeObjectURL(objekFoto);
+                objekFoto = null;
+            }
+        };
+
+        // Tombol simpan tidak boleh dipakai selama unggahan berjalan.
+        const kunciSimpan = (kunci) => {
+            const tombol = document.getElementById('tombolPresensi');
+            const label = document.getElementById('tombolPresensiLabel');
+            const sibuk = document.getElementById('tombolPresensiSibuk');
+
+            if (tombol) {
+                tombol.disabled = kunci;
+            }
+
+            label?.classList.toggle('d-none', kunci);
+            sibuk?.classList.toggle('d-none', ! kunci);
+        };
+
+        const tampilkanHasil = () => {
+            imgHasil()?.classList.toggle('d-none', ! objekFoto);
+            petunjukFoto()?.classList.toggle('d-none', !! objekFoto);
+        };
+
+        // Peserta berganti: buang pratinjau lama supaya tidak tertukar dengan peserta berikutnya.
+        window.addEventListener('erat-foto-bersih', () => {
+            bersihkanObjek();
+            fotoSiap = null;
+            const gambar = imgHasil();
+
+            if (gambar) {
+                gambar.removeAttribute('src');
+            }
+
+            aturFoto('siap');
+        });
+
+        // siap = kamera hidup tanpa foto; unggah = foto terlihat, kirim berjalan;
+        // tersimpan = server sudah menerima; gagal = pratinjau tetap, bisa diunggah ulang.
+        const aturFoto = (status) => {
+            sedangUnggah = status === 'unggah';
+
+            document.getElementById('ambilFoto')?.classList.toggle('d-none', status !== 'siap');
+            document.getElementById('ulangiFoto')?.classList.toggle('d-none', status !== 'tersimpan');
+            document.getElementById('batalUnggah')?.classList.toggle('d-none', status !== 'unggah');
+            document.getElementById('unggahUlang')?.classList.toggle('d-none', status !== 'gagal');
+            tampilkanHasil();
+            kunciSimpan(status === 'unggah' || status === 'gagal');
+        };
+
+        const unggahFoto = () => {
+            if (! fotoSiap || sedangUnggah) {
+                return;
+            }
+
+            aturFoto('unggah');
+            tulis('Mengunggah foto... 0%');
+
+            $wire.upload(
+                'foto',
+                fotoSiap,
+                () => {
+                    aturFoto('tersimpan');
+                    tulis('Foto peserta tersimpan di server.');
+                    salinPratinjau();
+                },
+                () => {
+                    aturFoto('gagal');
+                    tulis('Foto gagal diunggah. Periksa koneksi lalu tekan Unggah ulang.');
+                },
+                (event) => tulis(`Mengunggah foto... ${event.detail.progress}%`),
+                () => {
+                    // Dibatalkan petugas: foto tetap ada, server belum menerimanya.
+                    aturFoto('gagal');
+                    tulis('Unggahan dibatalkan. Foto masih tersimpan di HP.');
+                },
+            );
+        };
+
+        // Dipanggil tombol Simpan: tanda tangan dikirim sekali bersama aksi scan.
         document.addEventListener('click', (event) => {
+            if (event.target.closest('#batalUnggah')) {
+                $wire.cancelUpload('foto');
+                return;
+            }
+
+            if (event.target.closest('#unggahUlang')) {
+                unggahFoto();
+                return;
+            }
+
+            if (event.target.closest('#ulangiFoto')) {
+                bersihkanObjek();
+                fotoSiap = null;
+                aturFoto('siap');
+                tulis('Posisikan wajah lalu ambil foto.');
+                return;
+            }
+
             if (event.target.closest('#fotoNyalakanKamera')) {
                 mulaiBtn?.click();
-
                 return;
             }
 
@@ -718,7 +828,7 @@ new class extends Component
             }
 
             // Hasil foto = bagian yang tampak di bingkai pratinjau (object-fit: cover), bukan seluruh sensor.
-            const bingkai = document.querySelector('.erat-photo-box');
+            const bingkai = kotakFoto;
             const rasio = bingkai && bingkai.clientHeight > 0
                 ? bingkai.clientWidth / bingkai.clientHeight
                 : video.videoWidth / video.videoHeight;
@@ -750,12 +860,18 @@ new class extends Component
                     return;
                 }
 
-                $wire.upload(
-                    'foto',
-                    new File([blob], `foto-peserta-${Date.now()}.jpg`, { type: 'image/jpeg' }),
-                    () => tulis('Foto peserta berhasil diambil.'),
-                    () => tulis('Foto gagal diunggah. Silakan ulangi.'),
-                );
+                // Pratinjau langsung dari memori HP, bukan unduhan dari server.
+                bersihkanObjek();
+                objekFoto = URL.createObjectURL(blob);
+                fotoSiap = new File([blob], `foto-peserta-${Date.now()}.jpg`, { type: 'image/jpeg' });
+
+                const gambar = imgHasil();
+                if (gambar) {
+                    gambar.src = objekFoto;
+                }
+
+                aturFoto('siap');
+                unggahFoto();
             }, 'image/jpeg', .8);
         });
 
@@ -792,5 +908,23 @@ new class extends Component
     window.addEventListener('offline', perbaruiKoneksi);
     document.addEventListener('livewire:navigated', perbaruiKoneksi);
     perbaruiKoneksi();
+
+    // Tanda tangan dikirim sekali bersama aksi scan, bukan per goresan.
+    document.addEventListener('submit', (event) => {
+        if (event.target.id !== 'formPresensi') {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (typeof window.eratAmbilTte === 'function') {
+            window.eratAmbilTte();
+        }
+    });
+
+    // Peserta berikutnya / kembali ke pindai: buang pratinjau lama agar tidak tertukar.
+    ['scanner-siap', 'presensi-dicatat'].forEach((nama) => {
+        window.Livewire?.on?.(nama, () => window.dispatchEvent(new Event('erat-foto-bersih')));
+    });
 </script>
 @endscript

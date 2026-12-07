@@ -506,6 +506,31 @@ class PresensiTest extends TestCase
             ->assertSee('$wire.upload', false);
     }
 
+    public function test_pembayaran_terakhir_diambil_lima_baris_saja(): void
+    {
+        $scanner = $this->scanner();
+        $kas = $this->kas($scanner);
+        $this->rapat->bukaPresensi($this->admin());
+
+        for ($i = 0; $i < 6; $i++) {
+            $kas->pembayaran()->create([
+                'peserta_id' => $this->peserta($i)->id,
+                'dibayar_oleh' => $scanner->id,
+                'nominal' => 10000,
+                'dibayar_pada' => Carbon::now(),
+                'kode_resi' => 'RESI-'.$i,
+            ]);
+        }
+
+        $this->actingAs($scanner);
+
+        // View hanya menampilkan lima pembayaran terakhir, jadi query-nya dibatasi di database.
+        Livewire::test('presensi-scan')
+            ->assertViewHas('pembayaran', fn ($pembayaran) => $pembayaran->count() === 5)
+            ->assertSee('RESI-5')
+            ->assertDontSee('RESI-0');
+    }
+
     public function test_livewire_menolak_scan_tanpa_foto_dan_tanda_tangan(): void
     {
         $scanner = $this->scanner();
