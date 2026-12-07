@@ -404,7 +404,8 @@ new class extends Component
                     </div>
                 </div>
 
-                <form wire:submit="scan" id="formPresensi">
+                {{-- Tanpa wire:submit: satu-satunya jalur simpan adalah tombol #tombolPresensi yang mengirim tanda tangan lebih dulu. --}}
+                <form id="formPresensi">
                     @if ($rapat->mode_presensi === '2x' && $mode === 'pulang')
                         <div class="alert alert-info mb-0"><i class="ti ti-cash me-1"></i>Konfirmasi kepulangan dan pembayaran. Foto serta tanda tangan sudah diambil saat datang.</div>
                     @else
@@ -909,18 +910,23 @@ new class extends Component
     document.addEventListener('livewire:navigated', perbaruiKoneksi);
     perbaruiKoneksi();
 
-    // Tanda tangan dikirim sekali bersama aksi scan, bukan per goresan.
-    document.addEventListener('submit', (event) => {
-        if (event.target.id !== 'formPresensi') {
-            return;
-        }
+    // Simpan: satu jalur lewat tombol, bukan submit form, supaya tanda tangan ikut terkirim sekali.
+    // Delegasi di document supaya tetap hidup meski tombol dirender ulang Livewire.
+    if (! window.eratSimpanTerpasang) {
+        window.eratSimpanTerpasang = true;
 
-        event.preventDefault();
+        document.addEventListener('click', (event) => {
+            if (! event.target.closest('#tombolPresensi')) {
+                return;
+            }
 
-        if (typeof window.eratAmbilTte === 'function') {
-            window.eratAmbilTte();
-        }
-    });
+            if (typeof window.eratAmbilTte === 'function') {
+                window.eratAmbilTte();
+            } else {
+                $wire.scan(); // Mode 2x tahap pulang: tanpa tanda tangan.
+            }
+        });
+    }
 
     // Peserta berikutnya / kembali ke pindai: buang pratinjau lama agar tidak tertukar.
     ['scanner-siap', 'presensi-dicatat'].forEach((nama) => {

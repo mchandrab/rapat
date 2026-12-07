@@ -531,6 +531,31 @@ class PresensiTest extends TestCase
             ->assertDontSee('RESI-0');
     }
 
+    public function test_tombol_simpan_presensi_terhubung_ke_aksi_scan(): void
+    {
+        $scanner = $this->scanner();
+        $this->kas($scanner);
+        $this->rapat->bukaPresensi($this->admin());
+        $token = $this->token($this->peserta());
+
+        $this->actingAs($scanner);
+
+        // Satu jalur simpan: klik tombol, bukan submit form, supaya tanda tangan selalu ikut terkirim.
+        $this->get(route('scan'))
+            ->assertOk()
+            ->assertDontSeeHtml('wire:submit="scan"')
+            ->assertSee('window.eratSimpanTerpasang', false)
+            ->assertSee('window.eratAmbilTte', false)
+            ->assertSee('$wire.scan()', false);
+
+        Livewire::test('presensi-scan')
+            ->set('token', $token)
+            ->call('periksaToken')
+            ->call('lanjutKeBukti')
+            ->assertSeeHtml('type="button" id="tombolPresensi"')
+            ->assertSeeHtml('id="tombolPresensi" class="btn btn-primary btn-lg"');
+    }
+
     public function test_livewire_menolak_scan_tanpa_foto_dan_tanda_tangan(): void
     {
         $scanner = $this->scanner();
