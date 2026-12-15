@@ -1473,13 +1473,6 @@ body.erat-guest {
     font-size: 0.75rem;
 }
 
-.erat-tte-box {
-    padding: 0.75rem;
-    background: var(--tblr-bg-surface);
-    border: 1px solid var(--tblr-border-color);
-    border-radius: 1rem;
-}
-
 .erat-success-icon {
     display: flex;
     align-items: center;
@@ -1527,13 +1520,6 @@ body.erat-guest {
 .erat-ticket-cut {
     margin: 0.875rem -1.25rem 0.75rem;
     border-top: 2px dashed var(--tblr-border-color);
-}
-
-.erat-tte-canvas {
-    height: 150px;
-    padding: 0;
-    background: #fff;
-    touch-action: none;
 }
 
 @media (max-width: 767.98px) {
@@ -1593,10 +1579,6 @@ body.erat-guest {
 
     .erat-qr-reader {
         max-width: 100%;
-    }
-
-    .erat-tte-canvas {
-        height: 11.25rem;
     }
 }
 

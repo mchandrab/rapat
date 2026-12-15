@@ -17,8 +17,6 @@ new class extends Component
 
     public $foto = null;
 
-    public string $tandaTangan = '';
-
     public string $pesan = '';
 
     public bool $berhasil = false;
@@ -152,7 +150,6 @@ new class extends Component
         return [
             'token' => ['required', 'string', 'max:255'],
             'foto' => ['required', 'image', 'max:5120'],
-            'tandaTangan' => ['required', 'string'],
         ];
     }
 
@@ -170,7 +167,6 @@ new class extends Component
             'foto.required' => 'Foto peserta wajib diambil dari kamera.',
             'foto.image' => 'Foto harus berupa gambar.',
             'foto.max' => 'Foto maksimal 5 MB.',
-            'tandaTangan.required' => 'Tanda tangan peserta wajib digambar di layar.',
         ];
     }
 
@@ -197,15 +193,9 @@ new class extends Component
 
         $this->validate($pulang ? $this->aturanPulang() : $this->aturanDatang());
 
-        if (! $pulang && ! str_starts_with($this->tandaTangan, 'data:image/png;base64,')) {
-            $this->addError('tandaTangan', 'Tanda tangan belum digambar.');
-
-            return;
-        }
-
         $hasil = $pulang
             ? (new PresensiScan)->pulang($rapat, trim($this->token), auth()->user())
-            : (new PresensiScan)->catat($rapat, trim($this->token), auth()->user(), $this->foto, $this->tandaTangan);
+            : (new PresensiScan)->catat($rapat, trim($this->token), auth()->user(), $this->foto);
 
         $this->pesan = $hasil['pesan'];
         $this->berhasil = $hasil['ok'];
@@ -213,13 +203,13 @@ new class extends Component
         $this->nominalTerakhir = (float) $hasil['nominal'];
 
         if ($hasil['ok']) {
-            $this->reset('foto', 'tandaTangan');
+            $this->reset('foto');
             $this->tahap = 'resi';
             $this->dispatch('presensi-dicatat');
         } else {
             $this->tahap = 'scan';
             $this->pesertaDitemukan = null;
-            $this->reset('foto', 'tandaTangan', 'token');
+            $this->reset('foto', 'token');
             $this->dispatch('scanner-siap');
         }
     }
@@ -230,13 +220,13 @@ new class extends Component
         $this->berhasil = false;
         $this->pesertaDitemukan = null;
         $this->tahap = 'scan';
-        $this->reset('foto', 'tandaTangan', 'token');
+        $this->reset('foto', 'token');
         $this->dispatch('scanner-siap');
     }
 
     private function siapkanScanBerikutnya(): void
     {
-        $this->reset('foto', 'tandaTangan', 'token', 'pesan', 'resiTerakhir', 'nominalTerakhir', 'pesertaDitemukan');
+        $this->reset('foto', 'token', 'pesan', 'resiTerakhir', 'nominalTerakhir', 'pesertaDitemukan');
         $this->berhasil = false;
         $this->tahap = 'scan';
         $this->resetValidation();
@@ -400,14 +390,14 @@ new class extends Component
                     <button type="button" class="btn btn-icon btn-ghost-secondary" wire:click="batalVerifikasi" aria-label="Kembali ke pemindaian"><i class="ti ti-arrow-left"></i></button>
                     <div>
                         <div class="small text-uppercase text-primary fw-bold">Langkah 3</div>
-                        <h2 class="h3 mb-0">Foto &amp; tanda tangan</h2>
+                        <h2 class="h3 mb-0">Foto peserta</h2>
                     </div>
                 </div>
 
-                {{-- Tanpa wire:submit: satu-satunya jalur simpan adalah tombol #tombolPresensi yang mengirim tanda tangan lebih dulu. --}}
+                {{-- Tanpa wire:submit: satu-satunya jalur simpan adalah tombol #tombolPresensi. --}}
                 <form id="formPresensi">
                     @if ($rapat->mode_presensi === '2x' && $mode === 'pulang')
-                        <div class="alert alert-info mb-0"><i class="ti ti-cash me-1"></i>Konfirmasi kepulangan dan pembayaran. Foto serta tanda tangan sudah diambil saat datang.</div>
+                        <div class="alert alert-info mb-0"><i class="ti ti-cash me-1"></i>Konfirmasi kepulangan dan pembayaran. Foto sudah diambil saat datang.</div>
                     @else
                         <div class="erat-photo-box" wire:ignore>
                             <video id="fotoPreview" class="erat-photo-preview" autoplay muted playsinline></video>
@@ -422,16 +412,6 @@ new class extends Component
                         <div id="fotoKameraStatus" class="text-secondary small text-center mt-2" role="status"></div>
                         <div class="form-hint">Foto wajib diambil langsung dari kamera; izin kamera cukup diberikan sekali.</div>
                         @error('foto')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
-
-                        <div class="erat-tte-box mt-3">
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                <h3 class="h4 mb-0">Tanda tangan peserta</h3>
-                                <button type="button" id="tteHapus" class="btn btn-sm btn-ghost-danger">Hapus TTD</button>
-                            </div>
-                            {{-- Tanda tangan hanya hidup di canvas sampai Simpan ditekan, jadi render ulang tidak boleh menyentuhnya. --}}
-                            <canvas id="tteCanvas" width="600" height="220" class="form-control erat-tte-canvas @error('tandaTangan') is-invalid @enderror" aria-label="Area tanda tangan" wire:ignore></canvas>
-                            @error('tandaTangan')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
-                        </div>
                     @endif
 
                     <div class="d-grid gap-2 mt-3">
@@ -493,83 +473,6 @@ new class extends Component
 
 @script
 <script>
-    // Canvas tanda tangan baru ada saat tahap bukti dirender, jadi disiapkan saat itu.
-    const siapkanTte = () => {
-        const canvas = document.getElementById('tteCanvas');
-        if (! canvas || canvas.dataset.siap) {
-            return;
-        }
-
-        canvas.dataset.siap = '1';
-
-        const ctx = canvas.getContext('2d');
-        const hapus = document.getElementById('tteHapus');
-        let menggambar = false;
-        let adaGoresan = false;
-
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#111';
-
-        const posisi = (event) => {
-            const kotak = canvas.getBoundingClientRect();
-
-            return {
-                x: (event.clientX - kotak.left) * (canvas.width / kotak.width),
-                y: (event.clientY - kotak.top) * (canvas.height / kotak.height),
-            };
-        };
-
-        canvas.addEventListener('pointerdown', (event) => {
-            menggambar = true;
-            adaGoresan = true;
-            canvas.setPointerCapture(event.pointerId);
-            const titik = posisi(event);
-            ctx.beginPath();
-            ctx.moveTo(titik.x, titik.y);
-        });
-
-        canvas.addEventListener('pointermove', (event) => {
-            if (! menggambar) {
-                return;
-            }
-
-            const titik = posisi(event);
-            ctx.lineTo(titik.x, titik.y);
-            ctx.stroke();
-        });
-
-        const selesai = () => {
-            if (! menggambar) {
-                return;
-            }
-
-            // Tanda tangan baru dikirim saat Simpan ditekan; menggambar tidak memicu request.
-            menggambar = false;
-        };
-
-        canvas.addEventListener('pointerup', selesai);
-        canvas.addEventListener('pointerleave', selesai);
-
-        hapus?.addEventListener('click', () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            adaGoresan = false;
-        });
-
-        // Dipanggil tombol Simpan: kirim PNG sekali bersama aksi scan.
-        window.eratAmbilTte = () => {
-            const png = adaGoresan ? canvas.toDataURL('image/png') : '';
-            $wire.set('tandaTangan', png, false);
-
-            return $wire.scan();
-        };
-
-        $wire.on('presensi-dicatat', () => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            adaGoresan = false;
-        });
-    };
-
     const kotakQr = document.getElementById('qrReader');
     if (kotakQr && ! kotakQr.dataset.siap) {
         kotakQr.dataset.siap = '1';
@@ -696,7 +599,6 @@ new class extends Component
             }
         });
         $wire.on('bukti-dimulai', () => {
-            siapkanTte();
             salinPratinjau();
             sinkronTombolFoto();
             tulis(aktif ? 'Kamera tetap aktif. Posisikan wajah lalu ambil foto.' : 'Nyalakan kamera untuk memotret peserta.');
@@ -792,7 +694,6 @@ new class extends Component
             );
         };
 
-        // Dipanggil tombol Simpan: tanda tangan dikirim sekali bersama aksi scan.
         document.addEventListener('click', (event) => {
             if (event.target.closest('#batalUnggah')) {
                 $wire.cancelUpload('foto');
@@ -890,8 +791,6 @@ new class extends Component
         }
     }
 
-    siapkanTte();
-
     // D-032: koneksi putus = pemindaian berhenti, tanpa antrean offline.
     const perbaruiKoneksi = () => {
         const putus = ! navigator.onLine;
@@ -910,7 +809,7 @@ new class extends Component
     document.addEventListener('livewire:navigated', perbaruiKoneksi);
     perbaruiKoneksi();
 
-    // Simpan: satu jalur lewat tombol, bukan submit form, supaya tanda tangan ikut terkirim sekali.
+    // Simpan: satu jalur lewat tombol, bukan submit form.
     // Delegasi di document supaya tetap hidup meski tombol dirender ulang Livewire.
     if (! window.eratSimpanTerpasang) {
         window.eratSimpanTerpasang = true;
@@ -920,11 +819,7 @@ new class extends Component
                 return;
             }
 
-            if (typeof window.eratAmbilTte === 'function') {
-                window.eratAmbilTte();
-            } else {
-                $wire.scan(); // Mode 2x tahap pulang: tanpa tanda tangan.
-            }
+            $wire.scan();
         });
     }
 

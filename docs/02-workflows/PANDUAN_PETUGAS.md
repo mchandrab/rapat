@@ -38,7 +38,7 @@ Catatan: parameter rapat terkunci saat status **Berlangsung**. Perubahan hanya l
 3. Tetapkan **Verified**, lalu **Cetak** atau **Kirim WhatsApp**.
 4. Setiap kirim/cetak tercatat di **Riwayat Undangan**; laporan per petugas ada di **Laporan**, dan daftar anggota diundang per baris ada di **Laporan** → **Anggota Diundang**.
 
-Helpdesk tidak dapat melakukan presensi dan tidak dapat membuka kas, foto/TTE, SHU, atau doorprize. Setelah menyelesaikan masalah verifikasi/undangan, arahkan peserta kembali ke Scanner.
+Helpdesk tidak dapat melakukan presensi dan tidak dapat membuka kas, foto presensi, SHU, atau doorprize. Setelah menyelesaikan masalah verifikasi/undangan, arahkan peserta kembali ke Scanner.
 Informasi jadwal, status, dan kriteria kelayakan tersedia baca-saja di Dashboard. Pada Data Anggota, Helpdesk dapat mengoreksi nomor WhatsApp, email, jenis anggota, status keanggotaan, dan alamat; kolom lain tetap baca-saja dan semua perubahan diaudit. Helpdesk tidak dapat mengubah parameter rapat (D-050).
 
 ## Scanner
@@ -47,10 +47,10 @@ Pada HP, semua menu Scanner berada di **Bottom Navigation Bar**: **Dashboard**, 
 
 1. Buka **Scan QR** di HP. Berikan izin kamera satu kali; kamera yang sama tetap aktif untuk scan berikutnya dan foto peserta. Bila QR tidak terbaca, ketik beberapa **digit terakhir Nomor Buku Anggota** (mis. `004` untuk `020006.000.000.004`); daftar **peserta Verified** yang cocok muncul di bawah kolom dan cukup diketuk. Nomor 15 digit penuh juga tetap diterima.
 2. Arahkan kamera ke QR undangan. Cocokkan popup data anggota—nama, Nomor Buku Anggota, jenis, status anggota, dan status Verified—dengan orang yang hadir.
-3. Bila data sesuai, lanjutkan ke foto dan tanda tangan. Tekan **Ambil foto dari kamera aktif**, lalu minta peserta menggambar tanda tangan di layar.
+3. Bila data sesuai, lanjutkan ke foto. Tekan **Ambil foto dari kamera aktif**.
 4. Simpan presensi. Setelah berhasil, resi tampil langsung pada tahap akhir; serahkan uang hanya setelah respons sukses.
 5. Jika muncul peringatan **Kas menipis**, lanjutkan sampai kas habis; jangan meminjam kas Scanner lain. Jika saldo tidak cukup, scan ditolak dan peserta diarahkan ke Scanner lain.
-6. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk data anggota + foto/TTE (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang.
+6. **Rapat Mode Presensi 2x (Datang-Pulang):** pilih tab **1. Datang** untuk data anggota + foto (uang belum diserahkan), lalu tab **2. Pulang & Bayar** saat peserta pulang. Uang diambil dari kas Scanner yang mencatat pulang.
 7. Lihat **Ringkasan Kuorum** di Dashboard Scanner. Angka hadir, target, populasi, persentase, dan kekurangan diperbarui otomatis setiap 10 detik.
 8. **Kebijakan koneksi** ada di halaman **Akun**: aplikasi berjalan online saja dan pemindaian berhenti total saat koneksi putus (D-032).
 
@@ -60,7 +60,7 @@ Papan untuk layar umum tersedia di `/papan-kuorum`. Halaman ini dapat dibuka tan
 
 1. **Alokasi & Monitor** → catat kas awal per akun Scanner. Satu Scanner satu alokasi per rapat; tidak ada top-up atau transfer.
 2. Pantau sisa kas. Bila Scanner diganti, tutup kas lama lebih dulu; saldo tidak dipindahkan.
-3. **Presensi & Bukti** untuk memeriksa foto dan tanda tangan (hanya Admin dan Keuangan).
+3. **Presensi & Bukti** untuk memeriksa foto peserta (hanya Admin dan Keuangan).
 4. **Rekonsiliasi** setelah acara: hitung uang fisik bersama Scanner, isi **sisa fisik**, lalu **Tutup kas**. Selisih bukan nol wajib diberi alasan.
 5. **Laporan** → rekap presensi, kas, dan kuorum; **Ekspor XLSX** untuk arsip. Rinci per baris ada di **Laporan** → **Presensi** dan **Kas & Transport**.
 6. Dashboard menampilkan jadwal, mode, dan konfigurasi transport secara baca-saja. Data master anggota tetap tidak dapat dibuka.

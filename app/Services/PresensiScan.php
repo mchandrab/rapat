@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\Nba;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -21,8 +22,8 @@ use LogicException;
  * BR-006: gerbang scan = QR rapat ini, peserta Verified, presensi dibuka (D-021),
  * anggota masih Aktif, belum pernah presensi, dan kas Scanner cukup (D-015).
  *
- * D-023: foto peserta dari kamera perangkat + tanda tangan layar (PNG) wajib,
- * disimpan di disk privat dan tidak pernah dihapus.
+ * D-023/D-055: foto peserta dari kamera perangkat wajib, disimpan di disk privat
+ * dan tidak pernah dihapus. Tanda tangan anggota tidak lagi diambil (D-055).
  *
  * D-034: Mode Presensi 2x (Datang–Pulang). Kedatangan hanya mencatat dan mengunci
  * nominal transport; uang diserahkan saat pulang oleh Scanner yang mencatat pulang,
@@ -30,10 +31,6 @@ use LogicException;
  */
 final class PresensiScan
 {
-    private const TTE_PREFIX = 'data:image/png;base64,';
-
-    private const TTE_MAKS_BYTE = 2_097_152;
-
     /**
      * Kedatangan. Mode 1x langsung membayar; Mode 2x hanya mencatat dan mengunci nominal.
      *
@@ -44,7 +41,6 @@ final class PresensiScan
         string $token,
         User $scanner,
         ?UploadedFile $foto = null,
-        ?string $tandaTangan = null,
     ): array {
         if (in_array($rapat->status, [Rapat::SELESAI, Rapat::DIBATALKAN], true)) {
             return $this->gagal("Rapat sudah {$rapat->labelStatus()}; presensi ditutup.");
@@ -76,8 +72,8 @@ final class PresensiScan
                 : 'Peserta ini sudah tercatat presensi.');
         }
 
-        if ($foto === null || $tandaTangan === null) {
-            return $this->gagal('Foto dan tanda tangan peserta wajib diambil sebelum presensi dicatat.');
+        if ($foto === null) {
+            return $this->gagal('Foto peserta wajib diambil sebelum presensi dicatat.');
         }
 
         $kas = null;
@@ -100,16 +96,15 @@ final class PresensiScan
 
         $folder = "presensi/{$this->folderRapat($rapat)}/{$peserta->anggota->no_anggota}";
         $fotoPath = $foto->storeAs($folder, 'foto.'.($foto->guessExtension() ?: 'jpg'), 'local');
-        $ttePath = $this->simpanTandaTangan($folder, $tandaTangan);
 
-        if ($fotoPath === false || $ttePath === null) {
-            $this->hapusBukti([$fotoPath, $ttePath]);
+        if ($fotoPath === false) {
+            $this->hapusBukti([$fotoPath]);
 
-            return $this->gagal('Bukti foto/tanda tangan gagal disimpan; presensi dibatalkan.');
+            return $this->gagal('Bukti foto gagal disimpan; presensi dibatalkan.');
         }
 
         try {
-            $presensi = DB::transaction(function () use ($peserta, $rapat, $scanner, $kas, $hitung, $datang, $fotoPath, $ttePath, $mode2x): Presensi {
+            $presensi = DB::transaction(function () use ($peserta, $rapat, $scanner, $kas, $hitung, $datang, $fotoPath, $mode2x): Presensi {
                 $resi = null;
 
                 // D-034: Mode 2x belum mengeluarkan uang, jadi kas tidak disentuh saat datang.
@@ -133,7 +128,6 @@ final class PresensiScan
                     'datang_at' => $datang,
                     'dicatat_oleh' => $scanner->id,
                     'foto_path' => $fotoPath,
-                    'tte_path' => $ttePath,
                     'tier_id' => $hitung['tier']?->id,
                     'nominal_transport_final' => $hitung['nominal'],
                     'kode_resi' => $resi,
@@ -162,11 +156,11 @@ final class PresensiScan
                 return $presensi;
             });
         } catch (LogicException $e) {
-            $this->hapusBukti([$fotoPath, $ttePath]);
+            $this->hapusBukti([$fotoPath]);
 
             return $this->gagal($e->getMessage());
         } catch (UniqueConstraintViolationException) {
-            $this->hapusBukti([$fotoPath, $ttePath]);
+            $this->hapusBukti([$fotoPath]);
 
             return $this->gagal($mode2x
                 ? 'Peserta sudah tercatat datang. Gunakan tab Pulang untuk mencatat kepulangan.'
@@ -188,7 +182,7 @@ final class PresensiScan
      * Pencarian cepat di meja presensi: petugas cukup mengetik beberapa digit
      * terakhir Nomor Buku Anggota (mis. 004) lalu memilih nama dari daftar.
      *
-     * @return array{peserta: \Illuminate\Support\Collection<int, Peserta>, total: int}
+     * @return array{peserta: Collection<int, Peserta>, total: int}
      */
     public function cariNba(Rapat $rapat, string $kode, int $batas = 8): array
     {
@@ -418,26 +412,6 @@ final class PresensiScan
         $tanggal = $rapat->tgl_rapat?->format('Y-m-d');
 
         return $tanggal === null ? $slug : $tanggal.'-'.$slug;
-    }
-
-    /**
-     * Tanda tangan datang sebagai data URL PNG dari canvas; hanya PNG wajar yang diterima.
-     */
-    private function simpanTandaTangan(string $folder, string $data): ?string
-    {
-        if (! str_starts_with($data, self::TTE_PREFIX)) {
-            return null;
-        }
-
-        $biner = base64_decode(substr($data, strlen(self::TTE_PREFIX)), true);
-
-        if ($biner === false || strlen($biner) > self::TTE_MAKS_BYTE || ! str_starts_with($biner, "\x89PNG")) {
-            return null;
-        }
-
-        $path = $folder.'/tte.png';
-
-        return Storage::disk('local')->put($path, $biner) ? $path : null;
     }
 
     /**

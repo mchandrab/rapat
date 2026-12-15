@@ -2,7 +2,7 @@
 
 > **Status dokumen:** 3 Desember 2026. Database MySQL `erat_rukun` dapat direset dari aplikasi; setelah reset hanya akun Admin yang tersedia dan akun petugas lain dibuat melalui menu **Pengguna**.
 > **Fitur peserta aktif:** peserta rapat, penilaian kelayakan, keputusan Verified/Rejected, dan token QR tersimpan di database.
-> **Fitur presensi aktif:** presensi dibuka Admin, Scanner memindai QR (kamera atau Nomor Buku Anggota), mencatat kehadiran beserta foto dan tanda tangan, transport dipotong dari kas Scanner. Mode Presensi 2x (Datang-Pulang) tersedia per rapat dan membayar transport saat pulang (D-034); offline tidak dikerjakan (D-032).
+> **Fitur presensi aktif:** presensi dibuka Admin, Scanner memindai QR (kamera atau Nomor Buku Anggota), mencatat kehadiran beserta foto, transport dipotong dari kas Scanner. Mode Presensi 2x (Datang-Pulang) tersedia per rapat dan membayar transport saat pulang (D-034); offline tidak dikerjakan (D-032).
 > **Tujuan:** panduan langkah demi langkah untuk mencoba aplikasi dan menguji tiap role tanpa menebak tombol mana yang harus diklik.
 > **Aturan bisnis acuan:** `docs/01-business/BUSINESS_RULES.md` dan `DECISION_LOG.md`. Dokumen ini hanya menjelaskan alur, bukan mengganti aturan.
 
@@ -35,7 +35,7 @@ Admin              Admin/Helpdesk       Admin/Helpdesk      Keuangan           S
   │                    │                    │                  │                  │                      │
   ├─ buat parameter    ├─ cek kelayakan     ├─ kirim WA        ├─ alokasi kas     ├─ scan QR             ├─ kuorum
   ├─ input anggota     ├─ Verified/Rejected ├─ cetak QR         ├─ monitor saldo   ├─ bayar transport     ├─ SHU
-  └─ kunci saat mulai  └─ QR terbit          └─ log petugas     └─ rekonsiliasi    └─ foto & TTE          └─ doorprize
+  └─ kunci saat mulai  └─ QR terbit          └─ log petugas     └─ rekonsiliasi    └─ foto presensi          └─ doorprize
 ```
 
 Satu rapat hanya punya satu set parameter. Parameter dikunci otomatis begitu rapat berstatus **Berlangsung**.
@@ -149,14 +149,14 @@ Scanner memegang kas dan melakukan presensi. Kas terikat pada **akun Scanner**, 
 2. Periksa kas awal yang dialokasikan Keuangan. Kas awal hanya diberikan **sekali** per rapat; tidak ada top-up atau transfer antar Scanner. Setelah uang dihitung, tekan **Saya sudah menerima kas**; sebelum konfirmasi itu pemindaian ditolak (D-026).
 3. Admin membuka presensi lebih dulu (status rapat tetap **Verifikasi**). Sebelum dibuka, kolom token menolak pemindaian.
 4. Pindai QR undangan peserta dengan kamera (**Nyalakan kamera**, menyala otomatis bila izin sudah pernah diberikan), atau tempel token secara manual bila kamera tidak tersedia.
-5. Ambil foto peserta dari kamera perangkat dan minta peserta menggambar tanda tangan di layar. Keduanya wajib; bila salah satu kosong atau tidak valid, presensi tidak dicatat. Bukti disimpan privat dan tidak pernah dihapus.
+5. Ambil foto peserta dari kamera perangkat. Foto wajib; bila kosong atau tidak valid, presensi tidak dicatat. Bukti disimpan privat dan tidak pernah dihapus.
 6. **Mode Presensi 1x:** sistem memotong transport dari kas Scanner yang sedang login dan mencatat pembayaran. Nominal dihitung server dari jam datang terhadap jam mulai acara; Scanner tidak dapat mengubahnya.
 7. Serahkan uang dan buka **resi** (kode resi, nama, nominal, waktu). Resi bisa dibuka lagi dari tabel pembayaran di **Kas Saya** dan dicetak dengan tombol **Cetak resi**. Hanya Scanner yang menyerahkan, Admin, dan Keuangan yang dapat membukanya.
 8. Bila sisa kas di bawah ambang peringatan, muncul banner **Kas menipis** beserta perkiraan jumlah peserta yang masih bisa dilayani. Peringatan ini tidak memblokir.
 9. Bila kas tidak cukup, presensi yang memerlukan pembayaran **ditolak**. Arahkan anggota ke Scanner lain.
 10. Bila transport menjadi **Rp0 (hangus)**, presensi tetap tercatat, tidak ada uang diserahkan, tidak ada resi, dan kas tidak berkurang.
 
-**Bila rapat memakai Mode Presensi 2x (Datang-Pulang):** tab **1. Datang** mencatat kehadiran, foto, tanda tangan, dan mengunci nominal tanpa menyerahkan uang. Tab **2. Pulang & Bayar** hanya memerlukan QR atau Nomor Buku Anggota; uang diambil dari kas Scanner yang mencatat pulang (boleh Scanner berbeda) dan resi terbit saat itu. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
+**Bila rapat memakai Mode Presensi 2x (Datang-Pulang):** tab **1. Datang** mencatat kehadiran, foto, dan mengunci nominal tanpa menyerahkan uang. Tab **2. Pulang & Bayar** hanya memerlukan QR atau Nomor Buku Anggota; uang diambil dari kas Scanner yang mencatat pulang (boleh Scanner berbeda) dan resi terbit saat itu. Peserta yang tidak pernah pulang tetap dihitung hadir untuk kuorum, tetapi transportnya hangus (D-034).
 
 **Kebijakan koneksi:** aplikasi berjalan online. Kartu **Kebijakan koneksi** di halaman **Akun** Scanner menjelaskan bahwa pemindaian berhenti total saat koneksi putus; tidak ada antrean offline (D-032). Halaman ini menggantikan menu **Status Koneksi**.
 ## 7. Alur Keuangan
@@ -210,10 +210,10 @@ Urutan ini memakai fitur yang benar-benar tersimpan.
 | 29 | Scanner | Anggota Nonaktif, peserta belum Verified, atau token rapat lain | Ditolak dengan pesan masing-masing |
 | 30 | Scanner | Kas tidak cukup untuk nominal transport | Ditolak, arahkan anggota ke Scanner lain |
 | 31 | Scanner | Transport hangus (Rp0) | Presensi tetap tercatat, tidak ada pembayaran, kas tidak berkurang |
-| 32 | Scanner | Scan lengkap dengan foto + tanda tangan | Presensi tercatat, resi terbit, tautan **Buka resi** tampil |
+| 32 | Scanner | Scan lengkap dengan foto | Presensi tercatat, resi terbit, tautan **Buka resi** tampil |
 | 33 | Scanner | Buka tautan resi lalu klik **Cetak resi** | Resi tampil dan tercetak tanpa menu samping |
 | 34 | Scanner lain / Helpdesk | Buka tautan resi milik Scanner lain | 403 |
-| 35 | Admin / Keuangan | Buka **Presensi & Bukti**, klik **Foto** atau **Tanda tangan** | Bukti tampil dari penyimpanan privat, tanpa URL publik |
+| 35 | Admin / Keuangan | Buka **Presensi & Bukti**, klik **Foto** | Bukti tampil dari penyimpanan privat, tanpa URL publik |
 | 36 | Helpdesk / Scanner | Buka halaman **Presensi & Bukti** atau tautan bukti | 403 |
 | 37 | Scanner | Pindai QR undangan dengan kamera | Token terisi otomatis, kamera berhenti, presensi berjalan seperti biasa |
 | 38 | Scanner | Kamera tidak tersedia atau izin ditolak | Petunjuk muncul, token tetap bisa diisi manual |
@@ -248,7 +248,7 @@ Urutan ini memakai fitur yang benar-benar tersimpan.
 
 Untuk memulai pengujian dari nol (akun petugas dibuat ulang, data bisnis dikosongkan):
 
-**Lewat aplikasi (disarankan):** Admin membuka **Pengaturan Aplikasi**, menekan **Hapus semua data**, dan mengetik frasa konfirmasi `HAPUS SEMUA DATA`. Sistem menghapus seluruh data bisnis, akun petugas, log audit, dan berkas foto/tanda tangan, lalu membuat ulang akun Admin (sandi `password`); akun petugas lain dibuat lewat menu **Pengguna** dalam satu transaksi. Admin otomatis keluar dan diarahkan ke halaman masuk. Skema database tidak dijatuhkan.
+**Lewat aplikasi (disarankan):** Admin membuka **Pengaturan Aplikasi**, menekan **Hapus semua data**, dan mengetik frasa konfirmasi `HAPUS SEMUA DATA`. Sistem menghapus seluruh data bisnis, akun petugas, log audit, dan berkas foto presensi, lalu membuat ulang akun Admin (sandi `password`); akun petugas lain dibuat lewat menu **Pengguna** dalam satu transaksi. Admin otomatis keluar dan diarahkan ke halaman masuk. Skema database tidak dijatuhkan.
 
 **Lewat terminal** (bila aplikasi tidak dapat dibuka):
 

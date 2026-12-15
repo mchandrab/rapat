@@ -7,18 +7,15 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * D-023: bukti foto/TTE disimpan di disk privat dan hanya disajikan lewat rute
+ * D-023/D-055: bukti foto disimpan di disk privat dan hanya disajikan lewat rute
  * ber-otorisasi. Hak akses dicek middleware `role:admin,keuangan` pada route.
+ * Tanda tangan lama diarsipkan dan tidak lagi dapat diakses.
  */
 class BuktiPresensiController extends Controller
 {
     public function show(Presensi $presensi, string $jenis): StreamedResponse
     {
-        $path = match ($jenis) {
-            'foto' => $presensi->foto_path,
-            'tte' => $presensi->tte_path,
-            default => null,
-        };
+        $path = $jenis === 'foto' ? $presensi->foto_path : null;
 
         abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
 

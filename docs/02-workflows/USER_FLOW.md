@@ -13,8 +13,8 @@
 
 ## Hari-H
 6. Admin membuka presensi secara hybrid ketika sarana siap. Scanner melakukan scan dan sistem memeriksa token, status Verified, status anggota terkini Aktif, anti-duplikat, dan kecukupan kas sebelum melanjutkan transaksi yang memerlukan pembayaran.
-7. **Mode Presensi 1x:** foto + TTE, catat hadir dan serahkan uang saat datang dalam transaksi terkoordinasi; gagal bila kas tidak cukup.
-8. **Mode Presensi 2x (Datang-Pulang):** datang mencatat hadir + foto/TTE dan mengunci nominal tanpa uang; pulang memindai QR lagi dan transport dibayar dari kas Scanner yang mencatat pulang (boleh berbeda). Tanpa pulang, transport hangus (D-034).
+7. **Mode Presensi 1x:** foto, catat hadir dan serahkan uang saat datang dalam transaksi terkoordinasi; gagal bila kas tidak cukup.
+8. **Mode Presensi 2x (Datang-Pulang):** datang mencatat hadir + foto dan mengunci nominal tanpa uang; pulang memindai QR lagi dan transport dibayar dari kas Scanner yang mencatat pulang (boleh berbeda). Tanpa pulang, transport hangus (D-034).
 9. Kas Scanner menipis → peringatan. Jika tidak cukup → presensi yang menuntut pembayaran ditolak; arahkan ke Scanner lain. Kas Scanner tidak bisa ditambah saat acara.
 10. Sistem menghitung kuorum anggota biasa dan menampilkannya di menu **Kuorum** untuk Admin/Keuangan, sebagai ringkasan di Dashboard Scanner, dan pada `/papan-kuorum` untuk publik. Admin membuka `/doorprize/undian`, memilih hadiah yang masih tersedia, lalu mengundi peserta hadir dengan konfirmasi masih ada/sudah pulang.
 11. Dashboard menampilkan informasi rapat baca-saja sesuai tugas: kriteria untuk Helpdesk, mode dan gerbang untuk Scanner, serta konfigurasi transport untuk Keuangan. Hanya Admin dapat membuka halaman pengaturan atau mengubah parameter rapat (D-039).

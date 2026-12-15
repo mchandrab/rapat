@@ -90,11 +90,6 @@ class PresensiPulangTest extends TestCase
         return $this->rapat->peserta()->with('anggota')->orderBy('id')->skip($ke)->firstOrFail();
     }
 
-    private function tte(): string
-    {
-        return 'data:image/png;base64,'.base64_encode(UploadedFile::fake()->image('tte.png')->getContent());
-    }
-
     private function datang(string $token, User $scanner): array
     {
         return (new PresensiScan)->catat(
@@ -102,7 +97,6 @@ class PresensiPulangTest extends TestCase
             $token,
             $scanner,
             UploadedFile::fake()->image('foto.jpg'),
-            $this->tte(),
         );
     }
 

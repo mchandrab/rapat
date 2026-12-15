@@ -20,7 +20,7 @@
 @section('content')
     <div class="alert alert-info">
         <i class="ti ti-lock me-1"></i>
-        Foto dan tanda tangan hanya dapat dibuka Admin dan Keuangan. Berkas disimpan di penyimpanan privat,
+        Foto hanya dapat dibuka Admin dan Keuangan. Berkas disimpan di penyimpanan privat,
         tidak pernah menjadi tautan publik, dan tidak dihapus otomatis.
     </div>
 
@@ -45,7 +45,6 @@
                 <tbody>
                 @forelse ($presensi as $row)
                     @php($adaFoto = $row->buktiAda('foto'))
-                    @php($adaTte = $row->buktiAda('tte'))
                     <tr>
                         <td class="text-secondary">{{ $row->datang_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="text-secondary">{{ $row->pulang_at?->format('d/m/Y H:i') ?? '—' }}</td>
@@ -58,11 +57,7 @@
                                 <a href="{{ route('presensi.bukti', [$row, 'foto']) }}" target="_blank" rel="noopener"
                                    class="btn btn-sm btn-outline-primary">Foto</a>
                             @endif
-                            @if ($adaTte)
-                                <a href="{{ route('presensi.bukti', [$row, 'tte']) }}" target="_blank" rel="noopener"
-                                   class="btn btn-sm btn-outline-primary">Tanda tangan</a>
-                            @endif
-                            @if (! $adaFoto && ! $adaTte)
+                            @if (! $adaFoto)
                                 <span class="text-secondary">-</span>
                             @endif
                         </td>

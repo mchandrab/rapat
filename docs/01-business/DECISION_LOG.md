@@ -1,6 +1,6 @@
 # DECISION LOG — Keputusan Resmi
 
-> **Status:** Sumber keputusan aktif, diperbarui 3 Desember 2026. Keputusan terbaru menggantikan butir lama jika dinyatakan eksplisit.
+> **Status:** Sumber keputusan aktif, diperbarui 15 Desember 2026. Keputusan terbaru menggantikan butir lama jika dinyatakan eksplisit.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -43,7 +43,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - Setiap presensi menyimpan nominalnya sendiri, sehingga perubahan tier hanya memengaruhi scan berikutnya.
 - Keputusan ini menutup **O-005**. Berkas yang wajib diperbarui: `docs/01-business/BUSINESS_RULES.md`, `docs/03-technical/DATABASE_SCHEMA.md`, `docs/05-quality/TESTING.md` (T-SCAN-05), `docs/04-development/TRACEABILITY_MATRIX.md`, `docs/02-workflows/ALUR_PROSES_SEMUA_ROLE.md`.
 
-## D-023 — Foto dan tanda tangan presensi [FINAL, 30 Oktober 2026]
+## D-023 — Foto dan tanda tangan presensi [FINAL, 30 Oktober 2026; bagian tanda tangan DIGANTIKAN D-055, 15 Desember 2026]
 - **Foto peserta** diambil langsung dari kamera perangkat (input `capture="environment"`); bila perangkat tidak mendukung `capture`, browser menampilkan pemilih berkas biasa.
 - **Tanda tangan** digambar di layar (canvas) dan dikirim sebagai PNG data URL; bukan foto tanda tangan di kertas.
 - Foto dan tanda tangan **wajib** ada sebelum presensi dicatat. Bila salah satu tidak valid, presensi dibatalkan dan tidak ada baris `presensi`, `transport_pembayaran`, atau pengurangan kas.
@@ -51,6 +51,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - **Retensi: disimpan terus tanpa penghapusan.** Tidak ada pembersihan otomatis; penghapusan hanya mungkin melalui tindakan manual yang diaudit, di luar lingkup aplikasi ini.
 - Batas: foto maksimal 5 MB; tanda tangan PNG maksimal 2 MB dan wajib berisi PNG asli (magic byte diperiksa server).
 - Berkas yang wajib diperbarui: `docs/03-technical/SECURITY_PRIVACY.md`, `docs/03-technical/DATABASE_SCHEMA.md`, `docs/02-workflows/SOP_PRESENSI_DAN_TRANSPORT.md`, `docs/02-workflows/ALUR_PROSES_SEMUA_ROLE.md`, `docs/05-quality/TESTING.md`, `docs/04-development/IMPLEMENTATION_PLAN.md`.
+- **Catatan D-055 (15 Desember 2026):** kewajiban tanda tangan anggota dihapus dari presensi; cukup foto peserta. Kolom `presensi.tte_path` dan berkas `tte.png` lama diarsipkan tanpa dihapus dan tidak ditampilkan/diakses.
 
 ## D-022 — Transport Rp0 akibat hangus [FINAL, 30 Oktober 2026]
 - Presensi **tetap dicatat** walau nominal transport menjadi Rp0 (hangus atau `potongan >= nominal dasar`).
@@ -146,6 +147,7 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - **Menggantikan D-024.** Aplikasi dipakai untuk seluruh agenda rapat, bukan hanya RAT. Mode Presensi 2x (Datang–Pulang) dibangun penuh dan boleh dipilih Admin per rapat; Mode Presensi 1x tetap tersedia.
 - **Kedatangan:** peserta dipindai, foto + tanda tangan wajib, nominal transport dihitung server lalu **dikunci**. Tidak ada uang diserahkan dan kas Scanner tidak dipakai saat datang.
 - **Kepulangan:** peserta dipindai lagi dan hanya membutuhkan QR atau Nomor Buku Anggota (tanpa foto/tanda tangan). Uang transport diambil dari kas **Scanner yang mencatat pulang**, boleh berbeda dari Scanner pencatat datang. Resi terbit saat pulang.
+- **Catatan D-055 (15 Desember 2026):** kewajiban tanda tangan pada kedatangan dihapus; cukup foto peserta. Tahap pulang tetap tanpa foto.
 - Kepulangan dan pembayaran berhasil **bersama atau tidak sama sekali**; satu pembayaran per peserta. Bila kas Scanner tidak cukup, kepulangan tidak tercatat dan peserta diarahkan ke Scanner lain.
 - **Datang tetapi tidak pernah pulang:** tetap dihitung hadir untuk kuorum, hak transportnya **hangus** dan tidak dibayarkan. Pemindaian pulang masih dapat dilakukan sampai Admin menetapkan rapat **Selesai** atau **Dibatalkan**.
 - Doorprize tetap memakai popup "masih ada / sudah pulang" sebagai pemeriksaan kehadiran manusia; pemenang yang gugur tidak boleh ikut undian berikutnya. Tidak ada pengecualian "hadir menurut pembawa acara, tetap dibayar".
@@ -277,3 +279,11 @@ Setiap keputusan berikutnya diberi ID, tanggal, alasan, dan daftar berkas yang w
 - Halaman digital `/u/{token}` tetap memakai kartu biasa agar nyaman dibaca di ponsel; format formal hanya untuk cetak.
 - Nomor surat, lampiran, daftar acara, dan penandatangan untuk sementara **statis** di `config/undangan.php`. Nomor surat bawaan kosong sehingga barisnya tidak dicetak sampai diisi. Akan dibuat dinamis pada fase berikutnya.
 - Kedua format tetap mencetak QR 42 mm (biasa) atau 30 mm (formal) dan tetap dicatat pada `log_undangan` sebagai aksi cetak (BR-005).
+
+## D-055 - Tanda tangan anggota dihapus dari presensi [FINAL, 15 Desember 2026]
+- **Menggantikan bagian tanda tangan pada D-023** dan seluruh rujukan kewajiban tanda tangan presensi pada D-024/D-034, BR-006/BR-007, PRD, serta dokumen alur, teknis, dan pengujian: tanda tangan anggota tidak lagi diambil, divalidasi, disimpan, atau ditampilkan.
+- Presensi cukup memerlukan **foto peserta** dari kamera perangkat untuk kedatangan Mode Presensi 1x maupun Mode Presensi 2x. Foto tetap wajib, disimpan privat di `presensi/{tanggal}-{slug-judul-rapat}/{no_anggota}/foto.<ext>`, permanen tanpa penghapusan otomatis, dan hanya dapat dibuka Admin & Keuangan. Bila foto tidak ada/tidak valid, presensi dibatalkan.
+- Alasan: coretan tangan sulit dicocokkan, memperlambat antrean (terutama lansia), menambah data pribadi yang harus diamankan, dan nilai buktinya kecil dibanding foto wajah; foto + QR pribadi + waktu + petugas + pembayaran transport dianggap bukti yang cukup.
+- **Arsip data lama:** kolom `presensi.tte_path` dan berkas `tte.png` lama tetap disimpan apa adanya tanpa migration penghapus. Presensi baru mengisi `tte_path` NULL; `tte_path` tetap `$hidden` pada model. Data/berkas lama tidak ditampilkan di UI, tidak dapat diakses lewat rute `presensi.bukti` (jenis `tte` -> 404), dan tidak dihapus otomatis; reset total D-037 tetap menghapus folder `presensi` sebagai pengecualian eksplisit.
+- Blok tanda tangan surat undangan formal (D-054) dan tanda tangan signoff UAT bukan bagian dari keputusan ini dan tetap berlaku.
+- Berkas yang wajib diperbarui: `AGENTS.md`, `docs/01-business/BUSINESS_RULES.md`, `docs/01-business/PRD.md`, `docs/02-workflows/ALUR_PROSES_SEMUA_ROLE.md`, `docs/02-workflows/PANDUAN_PETUGAS.md`, `docs/02-workflows/ROLE_PERMISSION_MATRIX.md`, `docs/02-workflows/SOP_PRESENSI_DAN_TRANSPORT.md`, `docs/02-workflows/USER_FLOW.md`, `docs/03-technical/ARCHITECTURE.md`, `docs/03-technical/DATABASE_SCHEMA.md`, `docs/03-technical/SECURITY_PRIVACY.md`, `docs/04-development/IMPLEMENTATION_PLAN.md`, `docs/04-development/TRACEABILITY_MATRIX.md`, `docs/05-quality/TESTING.md`, `docs/05-quality/ACCEPTANCE_CRITERIA.md`, `docs/05-quality/UAT_SCENARIOS.md`.

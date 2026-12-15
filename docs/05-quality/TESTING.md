@@ -1,6 +1,6 @@
 # TESTING — Strategi dan Kasus Uji
 
-> **Status:** Strategi aktif, diperbarui 3 Desember 2026. Kasus sampai D-052 telah diimplementasikan; UAT manusia tetap wajib.
+> **Status:** Strategi aktif, diperbarui 15 Desember 2026. Kasus sampai D-055 telah diimplementasikan; UAT manusia tetap wajib.
 
 **Lintasan acuan:** `DECISION_LOG.md` → `BUSINESS_RULES.md` → `PRD.md` → alur & izin → desain teknis → pengujian. Jika ada pertentangan, jangan menebak: catat konflik dan minta keputusan sebelum coding.
 
@@ -12,6 +12,8 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 **Verifikasi 15 Desember 2026:** 335 tes hijau (1.560 asersi). Riwayat Undangan tidak lagi mengelompokkan aksi per anggota: satu baris per aksi kirim/cetak, urut `waktu_aksi` terbaru (tie-breaker `id`), 25 baris per halaman dengan paginasi offset, badge total aksi, dan index `waktu_aksi` pada `log_undangan` (migration diterapkan pada MySQL lokal). Batas diam-diam 500 aksi dihapus; tes `test_riwayat_undangan_menampilkan_satu_baris_per_aksi_dengan_paginasi_offset` menjaga halaman 1/halaman 2.
 
 **Verifikasi 15 Desember 2026 (lanjutan):** 338 tes hijau (1.591 asersi). Halaman **Presensi & Bukti** kini memakai paginasi offset 25 baris, urut `datang_at` terbaru (tie-breaker `id`), badge total peserta, dan index `datang_at` pada `presensi`. Halaman **SHU** sudah memakai paginasi offset 50 baris dengan filter tahun buku; query kini eager-load `anggota` (menghapus N+1) dan urut deterministik `anggota.nama` + `shu.id`; tes `test_halaman_presensi_memakai_paginasi_offset_terbaru_dulu` dan `test_halaman_shu_memakai_paginasi_offset_dan_mempertahankan_tahun_buku` menjaga halaman 1/2. Halaman **Audit** tidak lagi memotong `limit(100)`/`limit(50)`: log audit dan riwayat pencarian SHU masing-masing memakai paginasi offset 25 baris dengan parameter halaman terpisah (`audit_page`, `shu_page`), badge total entri/pencarian, dan hanya memilih kolom yang tampil (JSON `sebelum`/`sesudah` tidak ikut dimuat); tes `test_halaman_audit_memakai_paginasi_offset_terpisah_untuk_audit_dan_cek_shu` menjaga keduanya. Migration index diterapkan pada MySQL lokal.
+
+**Verifikasi 15 Desember 2026 (D-055):** 339 tes hijau (1.593 asersi) dan Pint untuk seluruh berkas yang diubah bersih. Tanda tangan anggota dihapus dari alur presensi: `PresensiScan::catat()` tidak lagi menerima/menyimpan tanda tangan, komponen `presensi-scan` tanpa canvas/tombol TTD, `Presensi::buktiAda()` hanya foto, rute `presensi.bukti` jenis `tte` -> 404, halaman Presensi & Bukti dan laporan rinci tanpa kolom/tautan tanda tangan; foto tetap wajib dan privat. Kolom `tte_path` dan berkas `tte.png` lama diarsipkan tanpa migration penghapus dan tidak ditampilkan/diakses; tes `test_tte_arsip_tidak_dapat_diakses_atau_ditampilkan` dan `test_scan_berhasil_tanpa_tanda_tangan` menjaga perilaku ini.
 
 ## Matriks kasus prioritas
 | ID | Skenario | Hasil diharapkan |
@@ -47,12 +49,11 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-SCAN-06 | Transport menjadi Rp0 karena hangus | Presensi tetap tercatat, tanpa baris pembayaran, kas tidak berkurang |
 | T-SCAN-06b | Datang melewati menit akhir tier terakhir | Memakai potongan tier terakhir, tidak kembali ke nominal penuh; menjadi Rp0 bila potongan tier terakhir ≥ nominal dasar |
 | T-SCAN-07 | Presensi sebelum Admin membuka presensi | Ditolak dengan pesan presensi belum dibuka |
-| T-SCAN-08 | Scan tanpa foto atau tanda tangan | Ditolak; tidak ada presensi dan tidak ada berkas tersimpan |
-| T-SCAN-09 | Tanda tangan bukan PNG asli | Ditolak; berkas foto yang terlanjur ditulis dihapus kembali |
-| T-SCAN-10 | Scan lengkap dengan foto + tanda tangan | Kedua berkas ada di disk privat; path tidak ikut serialisasi model |
+| T-SCAN-08 | Scan tanpa foto | Ditolak; tidak ada presensi dan tidak ada berkas tersimpan |
+| T-SCAN-10 | Scan lengkap dengan foto (tanpa tanda tangan) | Berkas foto ada di disk privat; `foto_path` tidak ikut serialisasi; `tte_path` NULL dan tidak ada berkas `tte.png` |
 | T-SCAN-12 | Pencarian digit terakhir NBA | Mengetik `339` memunculkan daftar nama peserta rapat beserta NBA; mengetuk nama membuka verifikasi; akhiran yang tidak ada tidak menampilkan baris pilihan; peserta Pending tidak pernah muncul |
 | T-SCAN-13 | Enam pembayaran transport terakhir pada layar pindai | Hanya lima pembayaran terbaru yang di-query dan ditampilkan; saldo kas tetap sesuai BR-009 |
-| T-SCAN-14 | Tombol Simpan Presensi benar-benar menyimpan | Satu klik mengirim satu request dan mencatat presensi (foto + tanda tangan privat); tanpa foto dan tanpa tanda tangan muncul kedua pesan; tanda tangan kosong ditolak; tahap Pulang Mode 2x tetap tersimpan tanpa tanda tangan |
+| T-SCAN-14 | Tombol Simpan Presensi benar-benar menyimpan | Satu klik mengirim satu request dan mencatat presensi (foto privat); tanpa foto muncul pesan wajib; tahap Pulang Mode 2x tetap tersimpan tanpa foto; tidak ada pengiriman tanda tangan (D-055) |
 | T-PULANG-01 | Mode 2x: scan datang | Presensi tercatat, nominal terkunci, `pulang_at` dan `kode_resi` kosong, tidak ada baris `transport_pembayaran`, kas tidak dipakai |
 | T-PULANG-02 | Mode 2x: scan datang dua kali | Ditolak dengan pesan mengarahkan ke tab Pulang; presensi tetap satu |
 | T-PULANG-03 | Mode 2x: pulang oleh Scanner berbeda | Pembayaran memotong kas Scanner pencatat pulang, resi terbit, audit `pulang` |
@@ -67,7 +68,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-RESI-03 | Scanner lain atau Helpdesk membuka resi | 403 |
 | T-RESI-04 | Tamu membuka tautan resi | Diarahkan ke login |
 | T-RESI-05 | Kode resi tidak dikenal | 404, bukan halaman kosong |
-| T-BUKTI-01 | Admin dan Keuangan membuka foto & tanda tangan | Berkas tersaji dari disk privat, isi sesuai |
+| T-BUKTI-01 | Admin dan Keuangan membuka foto | Berkas foto tersaji dari disk privat, isi sesuai; jenis `tte` selalu 404 dan arsip tanda tangan lama tidak ditampilkan (D-055) |
 | T-BUKTI-02 | Helpdesk atau Scanner membuka bukti | 403 |
 | T-BUKTI-03 | Tamu membuka bukti | Diarahkan ke login |
 | T-BUKTI-04 | Jenis bukti tidak dikenal | 404 |
@@ -103,7 +104,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-LAP-14 | Submenu laporan di sidebar | Admin keempat bagian, Keuangan presensi & kas, Helpdesk undangan; Scanner tanpa submenu |
 | T-LAP-15 | Laporan Anggota Diundang | Hanya peserta yang punya riwayat undangan atau berstatus Verified; satu baris per anggota dengan aksi terakhir, kirim/cetak ulang tidak menggandakan baris |
 | T-LAP-16 | Mode Presensi 2x: transport terkunci vs uang dibayar | Rekap menghitung datang / pulang / belum pulang per petugas; total uang diambil dari `transport_pembayaran` (hanya yang sudah pulang), bukan dari nominal terkunci; rinci menampilkan "Belum pulang" selama rapat berjalan dan "Hangus (Rp0)" setelah Selesai/Dibatalkan; kolom "Dibayar Oleh" berisi Scanner pencatat pulang. Mode 1x tetap memakai nominal yang dibayar saat scan dan tidak menampilkan kolom pulang |
-| T-LAP-17 | Bukti pada laporan rinci presensi | Tanda tangan tampil sebagai gambar di sel; foto dibuka lewat satu modal yang alamatnya diisi saat tombol ditekan; berkas yang hilang di disk menampilkan "-" tanpa tautan 404 |
+| T-LAP-17 | Bukti pada laporan rinci presensi | Kolom tanda tangan dihapus (D-055); foto dibuka lewat satu modal yang alamatnya diisi saat tombol ditekan; berkas yang hilang di disk menampilkan "-" tanpa tautan 404 |
 | T-OPS-01 | `erat:backup` pada koneksi non-MySQL | Ditolak dengan pesan jelas, tidak menulis berkas |
 | T-OPS-02 | Retensi cadangan | Hanya berkas `erat-`/`media-` lebih tua dari batas yang dihapus; berkas lain tetap |
 | T-OPS-03 | `erat:benchmark` | Mengukur kuorum dan laporan; gagal bila belum ada rapat atau kuorum melewati 10 detik |
@@ -199,7 +200,7 @@ PHPUnit; SQLite memory untuk unit/feature; migration dan query sudah dijalankan 
 | T-ROLE-02 | Helpdesk mengubah master anggota / Keuangan membuka master anggota | Hanya lima kolom D-050 berubah dan diaudit; kolom lain tidak berubah; Keuangan mendapat 403 |
 | T-NAV-01 | Sidebar Admin dirender | Span Utama, Operasional, Pelaporan, Sistem berurutan; hanya ada satu tautan Pengaturan tanpa submenu vertikal |
 | T-NAV-02 | Halaman Pengguna, Integrasi, dan Aplikasi | Ketiganya memuat navbar horizontal `nav-overflow` mode pills yang sama dan menandai route aktif; Scanner/Keuangan tidak melihat Pengaturan |
-| T-SEC-01 | Helpdesk buka foto/TTE | 403 |
+| T-SEC-01 | Helpdesk buka foto presensi | 403 |
 
 ## Batas pengujian otomatis
 Mode Presensi 2x diuji di T-PULANG-01..09 (`tests/Feature/PresensiPulangTest.php`, D-034). Offline diuji di T-OFF-01..03 (D-032); ambang saldo (D-025) dan konfirmasi penerimaan kas (D-026) masuk `KasTest`. Kamera, layar acara doorprize, beban HTTP bersamaan pada MySQL produksi, integrasi provider nyata, scheduler produksi, serta alur petugas pada perangkat hari-H tetap memerlukan UAT manusia.

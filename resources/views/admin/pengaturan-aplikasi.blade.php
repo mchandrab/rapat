@@ -16,7 +16,7 @@
             <div>
                 <div class="fw-bold">Reset total tidak dapat dibatalkan.</div>
                 Seluruh rapat, peserta, presensi, kas, pembayaran transport, SHU, master anggota, log audit,
-                dan berkas foto/tanda tangan akan dihapus. Akun Admin dibuat ulang dengan sandi
+                dan berkas foto presensi akan dihapus. Akun Admin dibuat ulang dengan sandi
                 <span class="font-monospace">password</span> dengan username <span class="font-monospace">admin</span>;
                 akun petugas lain dihapus dan dibuat lagi
                 lewat menu <strong>Pengguna</strong>.

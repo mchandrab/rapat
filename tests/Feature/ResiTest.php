@@ -65,7 +65,6 @@ class ResiTest extends TestCase
             $token,
             $this->scanner,
             UploadedFile::fake()->image('foto.jpg'),
-            'data:image/png;base64,'.base64_encode(UploadedFile::fake()->image('tte.png')->getContent()),
         );
 
         $this->assertTrue($hasil['ok'], $hasil['pesan']);

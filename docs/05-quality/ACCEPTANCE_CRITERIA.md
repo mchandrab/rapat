@@ -25,7 +25,7 @@
 - [ ] Anggota Nonaktif meskipun QR pernah diterbitkan tidak bisa scan.
 - [ ] Toleransi dihitung sebagai menit setelah batas toleransi; 09:01 pada acara 08:00 + toleransi 60 = 1 menit masuk tier potongan.
 - [ ] Dua mode dinamai Mode Presensi 1x dan Mode Presensi 2x (Datang–Pulang).
-- [ ] Hak akses foto/TTE dan transaksi diuji pada server, termasuk tampering.
+- [ ] Hak akses foto presensi dan transaksi diuji pada server, termasuk tampering.
 - [ ] Helpdesk tidak mempunyai route/aksi presensi, presensi manual, atau koreksi presensi; request langsung tetap ditolak server (D-036).
 - [ ] Helpdesk hanya dapat mengubah nomor WhatsApp, email, jenis anggota, status keanggotaan, dan alamat; kolom lain ditampilkan nonaktif, request tambahan diabaikan server, dan perubahan diaudit. Keuangan tidak dapat membuka halaman master (D-050).
 - [ ] Dashboard Helpdesk, Scanner, dan Keuangan hanya menampilkan ringkasan rapat baca-saja sesuai tugas masing-masing.
@@ -49,7 +49,7 @@
 - [ ] Undian hanya dapat dijalankan saat Verifikasi setelah presensi dibuka atau saat Berlangsung; status lain ditolak server.
 - [ ] Hadiah habis tidak dapat dipilih tetapi tetap terlihat pada hasil/laporan; perubahan jumlah tidak boleh di bawah pemenang dan hadiah bersejarah tidak dapat dihapus.
 - [ ] Request undian bersamaan tidak dapat menghasilkan pemenang melebihi jumlah hadiah.
-- [ ] `/papan-kuorum` dapat dibuka tanpa login, memakai angka agregat yang sama dengan layanan `Kuorum`, dan tidak menampilkan nama, NBA, foto, TTE, nominal transport, atau baris presensi individu.
+- [ ] `/papan-kuorum` dapat dibuka tanpa login, memakai angka agregat yang sama dengan layanan `Kuorum`, dan tidak menampilkan nama, NBA, foto, nominal transport, atau baris presensi individu.
 - [ ] Dashboard Scanner menampilkan ringkasan kuorum yang diperbarui otomatis setiap 10 detik; keadaan belum ada rapat tetap jelas.
 - [ ] Tidak ada test gagal; UAT petugas ditandatangani.
 

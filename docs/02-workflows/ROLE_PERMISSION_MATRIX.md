@@ -11,7 +11,7 @@
 | Pantau kuorum (hadir, populasi, target, status sah) | Ya | Tidak | Ringkasan dashboard | Ya, baca saja |
 | Verifikasi anggota dan pengecualian | Ya | Ya | — | Lihat |
 | Kirim/cetak undangan & rekam log | Ya | Ya | — | — |
-| Scan, foto/TTE, presensi dan bayar | Koreksi teraudit | — | Ya, kas sendiri | — |
+| Scan, foto, presensi dan bayar | Koreksi teraudit | — | Ya, kas sendiri | — |
 | Pembukaan presensi dan status rapat | Ya | — | — | — |
 | Kas awal & serah ke Scanner | Pantau/audit | - | Konfirmasi terima wajib (D-026) | Catat alokasi |
 | Pantau/rekonsiliasi kas Scanner | Pantau & audit | - | Lihat kas sendiri | Tutup kas + alasan selisih (D-031) |
@@ -19,7 +19,7 @@
 | SHU input/impor/koreksi | Ya | — | — | — |
 | Buka/tutup cek SHU publik | Ya | — | — | — |
 | Doorprize | Ya | — | — | — |
-| Foto/TTE lama | Ya | — | Hanya buat dalam sesi aktif | Untuk audit kas |
+| Foto presensi | Ya | — | Hanya buat dalam sesi aktif | Untuk audit kas |
 | Laporan semua (`/laporan`) | Ya | Terbatas (peserta & undangan) | Ringkasan diri | Kas & transport, presensi, kuorum |
 | Halaman rinci laporan (`/laporan/{bagian}`) | Presensi, undangan, kas, doorprize | Anggota Diundang | — | Presensi, Kas & Transport |
 | Pengaturan user & audit | Ya | — | — | — |

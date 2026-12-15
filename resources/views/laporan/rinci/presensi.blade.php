@@ -44,7 +44,6 @@
                         <th>Resi</th>
                         <th>Dicatat Oleh</th>
                         <th>Dibayar Oleh</th>
-                        <th class="text-center">Tanda Tangan</th>
                         <th class="text-end">Foto</th>
                     </tr>
                     </thead>
@@ -65,16 +64,6 @@
                             <td class="text-nowrap">{{ $row->kode_resi ?? '-' }}</td>
                             <td>{{ $row->petugas ?? '-' }}</td>
                             <td>{{ $row->pembayar ?? '-' }}</td>
-                            <td class="text-center">
-                                @if ($row->buktiAda('tte'))
-                                    <a href="{{ route('presensi.bukti', [$row, 'tte']) }}" target="_blank" rel="noopener">
-                                        <img src="{{ route('presensi.bukti', [$row, 'tte']) }}" alt="Tanda tangan {{ $row->nama }}"
-                                             style="height: 40px" loading="lazy">
-                                    </a>
-                                @else
-                                    -
-                                @endif
-                            </td>
                             <td class="text-end">
                                 @if ($row->buktiAda('foto'))
                                     <button type="button" class="btn btn-sm btn-outline-primary"
@@ -87,7 +76,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $duaKali ? 12 : 11 }}" class="text-center text-secondary py-4">Belum ada presensi tercatat.</td></tr>
+                        <tr><td colspan="{{ $duaKali ? 11 : 10 }}" class="text-center text-secondary py-4">Belum ada presensi tercatat.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

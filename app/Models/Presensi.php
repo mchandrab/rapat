@@ -22,7 +22,6 @@ class Presensi extends Model
         'pulang_at',
         'dicatat_oleh',
         'foto_path',
-        'tte_path',
         'tier_id',
         'nominal_transport_final',
         'kode_resi',
@@ -87,11 +86,7 @@ class Presensi extends Model
     /** Bukti hanya ditautkan bila berkasnya benar-benar ada di disk privat. */
     public function buktiAda(string $jenis): bool
     {
-        $path = match ($jenis) {
-            'foto' => $this->foto_path,
-            'tte' => $this->tte_path,
-            default => null,
-        };
+        $path = $jenis === 'foto' ? $this->foto_path : null;
 
         return $path !== null && Storage::disk('local')->exists($path);
     }

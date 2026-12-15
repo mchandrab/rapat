@@ -90,11 +90,6 @@ class TutupKasTest extends TestCase
         return $this->rapat->peserta()->with('anggota')->orderBy('id')->skip($ke)->firstOrFail();
     }
 
-    private function tte(): string
-    {
-        return 'data:image/png;base64,'.base64_encode(UploadedFile::fake()->image('tte.png')->getContent());
-    }
-
     public function test_alokasi_baru_menunggu_konfirmasi_scanner(): void
     {
         $scanner = $this->scanner();
@@ -119,7 +114,7 @@ class TutupKasTest extends TestCase
 
         $hasil = (new PresensiScan)->catat(
             $this->rapat, $token, $scanner,
-            UploadedFile::fake()->image('foto.jpg'), $this->tte(),
+            UploadedFile::fake()->image('foto.jpg'),
         );
 
         $this->assertFalse($hasil['ok']);
@@ -239,7 +234,7 @@ class TutupKasTest extends TestCase
 
         $hasil = (new PresensiScan)->catat(
             $this->rapat, $this->token($this->peserta()), $scanner,
-            UploadedFile::fake()->image('foto.jpg'), $this->tte(),
+            UploadedFile::fake()->image('foto.jpg'),
         );
 
         $this->assertFalse($hasil['ok']);

@@ -135,7 +135,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,keuangan')->group(function () {
         Route::get('/kas', fn () => view('kas.index'))->name('kas.index');
 
-        // D-023: bukti foto/TTE hanya dari disk privat, hanya Admin & Keuangan.
+        // D-023/D-055: bukti foto hanya dari disk privat, hanya Admin & Keuangan.
         Route::get('/presensi', fn () => view('presensi.index'))->name('presensi.index');
         Route::get('/presensi/{presensi}/bukti/{jenis}', [BuktiPresensiController::class, 'show'])->name('presensi.bukti');
 

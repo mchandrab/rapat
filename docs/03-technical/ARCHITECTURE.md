@@ -26,7 +26,7 @@ Laravel 13, PHP 8.3, MySQL (pengembangan lokal: MySQL `erat_rukun`), Blade + Liv
 Gunakan UTC di penyimpanan timestamp dan tampilkan WIB Asia/Jakarta; perhitungan kalender menggunakan zona rapat. Jam presensi terpisah dari jam acara; transport dihitung dari jam mulai acara. Tahun acuan hanya menjadi batas perhitungan kelayakan dan tidak menjadi identitas rapat (D-043). Konfigurasi utama terkunci saat berlangsung; hadiah mengikuti pengaman perubahan D-044.
 
 ## Keamanan
-RBAC semua action, FormRequest, CSRF, throttle, file foto/TTE privat, token QR tak dapat ditebak, audit append-only dalam operasi normal, redaksi data pada halaman publik. Helpdesk tidak mempunyai endpoint presensi (D-036). Reset total Admin adalah satu-satunya prosedur destruktif yang boleh menghapus arsip untuk memulai dari nol (D-037).
+RBAC semua action, FormRequest, CSRF, throttle, file foto presensi privat, token QR tak dapat ditebak, audit append-only dalam operasi normal, redaksi data pada halaman publik. Helpdesk tidak mempunyai endpoint presensi (D-036). Reset total Admin adalah satu-satunya prosedur destruktif yang boleh menghapus arsip untuk memulai dari nol (D-037).
 
 Dashboard role membaca rapat terakhir langsung dari model `Rapat` dan merender ringkasan berbeda menurut tugas. Ringkasan tidak memberi route mutasi: pengaturan rapat tetap berada di grup middleware `role:admin`. Route pembaruan anggota menerima Admin/Helpdesk, lalu `AnggotaRequest` membatasi Helpdesk ke nomor WhatsApp, email, jenis anggota, status keanggotaan, dan alamat; Keuangan tetap melihat identitas hanya melalui presensi/laporan (D-050).
 

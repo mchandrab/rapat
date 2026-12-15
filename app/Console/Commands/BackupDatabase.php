@@ -9,7 +9,7 @@ use Throwable;
 use ZipArchive;
 
 /**
- * Fase 10: cadangan MySQL + media privat (foto/TTE) ke satu folder.
+ * Fase 10: cadangan MySQL + media privat (foto presensi) ke satu folder.
  * Command ini hanya membaca database; pemulihan diuji manual menurut
  * DEPLOYMENT_RUNBOOK agar tidak ada penimpaan data tanpa disengaja.
  */

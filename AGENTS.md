@@ -9,7 +9,7 @@
 2. Tepat empat role: Admin, Helpdesk, Scanner, Keuangan. Anggota bukan akun login. SHU hanya Admin.
 3. Baca `docs/01-business/DECISION_LOG.md` dan `BUSINESS_RULES.md` sebelum coding.
 4. Semua angka bisnis di konfigurasi per rapat, tidak hardcode. Kunci konfigurasi utama ketika rapat berlangsung; perubahan hadiah mengikuti pengaman D-044.
-5. Validasi dan otorisasi di server (policy, FormRequest), throttle login; foto dan tanda tangan privat. Log audit append-only.
+5. Validasi dan otorisasi di server (policy, FormRequest), throttle login; foto presensi privat (tanda tangan anggota diarsipkan, tidak diakses). Log audit append-only.
 6. NBA string tepat 15 digit di database (contoh `020006000010339`); tampilkan `020006.000.010.339`, titik hanya visual.
 7. QR acak aman unik untuk kombinasi anggota–rapat, terbit hanya setelah status Verified; jangan pernah kembali memakai HMAC deterministik permanen berbasis NBA.
 8. Kas berbasis `scanner_user_id`, bukan meja; alokasi kas awal sekali per Scanner per rapat, tanpa top-up/transfer; scanner tidak boleh membayar melebihi kas tersedia, dan presensi yang mengharuskan pembayaran tidak boleh sukses tanpa pembayaran terjamin.

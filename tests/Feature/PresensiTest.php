@@ -100,15 +100,7 @@ class PresensiTest extends TestCase
     }
 
     /**
-     * Data URL PNG seperti yang dikirim canvas tanda tangan.
-     */
-    private function tte(): string
-    {
-        return 'data:image/png;base64,'.base64_encode(UploadedFile::fake()->image('tte.png')->getContent());
-    }
-
-    /**
-     * Scan lengkap dengan bukti foto + tanda tangan (D-023).
+     * Scan lengkap dengan bukti foto (D-023/D-055).
      */
     private function pindai(Rapat $rapat, string $token, User $scanner): array
     {
@@ -117,7 +109,6 @@ class PresensiTest extends TestCase
             $token,
             $scanner,
             UploadedFile::fake()->image('foto.jpg'),
-            $this->tte(),
         );
     }
 
@@ -404,7 +395,6 @@ class PresensiTest extends TestCase
             ->assertSeeHtml('erat-camera-card border-0 d-none')
             ->assertSeeHtml('id="fotoPreview"');
         $komponen->instance()->foto = $this->fotoTmp();
-        $komponen->instance()->tandaTangan = $this->tte();
         $komponen->instance()->scan();
 
         $this->assertTrue($komponen->instance()->berhasil);
@@ -484,7 +474,7 @@ class PresensiTest extends TestCase
 
         $hasil = (new PresensiScan)->catat(
             $this->rapat, $peserta->anggota->no_anggota, $scanner,
-            $this->fotoTmp(), $this->tte(),
+            $this->fotoTmp(),
         );
 
         $this->assertTrue($hasil['ok']);
@@ -540,12 +530,12 @@ class PresensiTest extends TestCase
 
         $this->actingAs($scanner);
 
-        // Satu jalur simpan: klik tombol, bukan submit form, supaya tanda tangan selalu ikut terkirim.
+        // Satu jalur simpan: klik tombol, bukan submit form.
         $this->get(route('scan'))
             ->assertOk()
             ->assertDontSeeHtml('wire:submit="scan"')
             ->assertSee('window.eratSimpanTerpasang', false)
-            ->assertSee('window.eratAmbilTte', false)
+            ->assertDontSee('window.eratAmbilTte', false)
             ->assertSee('$wire.scan()', false);
 
         Livewire::test('presensi-scan')
@@ -556,7 +546,7 @@ class PresensiTest extends TestCase
             ->assertSeeHtml('id="tombolPresensi" class="btn btn-primary btn-lg"');
     }
 
-    public function test_livewire_menolak_scan_tanpa_foto_dan_tanda_tangan(): void
+    public function test_livewire_menolak_scan_tanpa_foto(): void
     {
         $scanner = $this->scanner();
         $this->kas($scanner);
@@ -570,19 +560,19 @@ class PresensiTest extends TestCase
             ->call('periksaToken')
             ->call('lanjutKeBukti')
             ->call('scan')
-            ->assertHasErrors(['foto', 'tandaTangan']);
+            ->assertHasErrors(['foto']);
 
         $this->assertDatabaseCount('presensi', 0);
     }
 
-    public function test_scan_ditolak_tanpa_foto_atau_tanda_tangan(): void
+    public function test_scan_ditolak_tanpa_foto(): void
     {
         $scanner = $this->scanner();
         $this->kas($scanner);
         $token = $this->token($this->peserta());
         $this->rapat->bukaPresensi($this->admin());
 
-        $hasil = (new PresensiScan)->catat($this->rapat, $token, $scanner, UploadedFile::fake()->image('foto.jpg'));
+        $hasil = (new PresensiScan)->catat($this->rapat, $token, $scanner);
 
         $this->assertFalse($hasil['ok']);
         $this->assertStringContainsString('wajib diambil', $hasil['pesan']);
@@ -590,25 +580,22 @@ class PresensiTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
-    public function test_tanda_tangan_bukan_png_ditolak(): void
+    public function test_scan_berhasil_tanpa_tanda_tangan(): void
     {
         $scanner = $this->scanner();
         $this->kas($scanner);
-        $token = $this->token($this->peserta());
+        $peserta = $this->peserta();
+        $token = $this->token($peserta);
         $this->rapat->bukaPresensi($this->admin());
 
-        $hasil = (new PresensiScan)->catat(
-            $this->rapat,
-            $token,
-            $scanner,
-            UploadedFile::fake()->image('foto.jpg'),
-            'data:image/png;base64,'.base64_encode('bukan png'),
-        );
+        $hasil = $this->pindai($this->rapat, $token, $scanner);
 
-        $this->assertFalse($hasil['ok']);
-        $this->assertStringContainsString('gagal disimpan', $hasil['pesan']);
-        $this->assertDatabaseCount('presensi', 0);
-        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->assertTrue($hasil['ok'], $hasil['pesan']);
+        $this->assertDatabaseCount('presensi', 1);
+        $this->assertNull($hasil['presensi']->tte_path);
+
+        $folder = 'presensi/'.$this->rapat->tgl_rapat->format('Y-m-d').'-'.Str::slug($this->rapat->judul).'/'.$peserta->anggota->no_anggota;
+        Storage::disk('local')->assertMissing($folder.'/tte.png');
     }
 
     public function test_bukti_tersimpan_privat_dan_tidak_ikut_serialisasi(): void
@@ -626,9 +613,7 @@ class PresensiTest extends TestCase
         $presensi = Presensi::query()->where('peserta_id', $peserta->id)->firstOrFail();
 
         Storage::disk('local')->assertExists($presensi->foto_path);
-        Storage::disk('local')->assertExists($presensi->tte_path);
-        $folder = 'presensi/'.$this->rapat->tgl_rapat->format('Y-m-d').'-'.Str::slug($this->rapat->judul).'/'.$peserta->anggota->no_anggota;
-        $this->assertSame($folder.'/tte.png', $presensi->tte_path);
+        $this->assertNull($presensi->tte_path);
 
         $this->assertArrayNotHasKey('foto_path', $presensi->toArray());
         $this->assertArrayNotHasKey('tte_path', $presensi->toArray());

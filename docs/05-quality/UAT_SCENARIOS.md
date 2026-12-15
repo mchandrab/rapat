@@ -52,11 +52,11 @@ Uji NBA dan CAPTCHA, pastikan log terbentuk tanpa nominal SHU dan hanya Admin da
 | 20 | Cadangan & pulihkan | Admin teknis | `php artisan erat:backup` menghasilkan `.sql` + arsip media; restore ke database uji menghasilkan jumlah baris yang sama |
 | 21 | Benchmark | Admin teknis | `php artisan erat:benchmark` menampilkan waktu kuorum; target maksimal 10 detik terpenuhi |
 | 22 | Uji kamera QR di laptop | Scanner | Buka `http://localhost:8000/scan` (hasil `php artisan serve`) atau `http://rapat.localhost`, izinkan kamera, arahkan ke QR undangan; kolom Nomor Buku Anggota tetap bisa dipakai bila kamera ditolak |
-| 23 | Mode Presensi 2x (Datang-Pulang) | Scanner A, Scanner B | Tab **1. Datang** mencatat hadir + foto/TTE tanpa uang; tab **2. Pulang & Bayar** dibayar dari kas Scanner B; peserta yang tidak pulang tetap dihitung kuorum tetapi transportnya hangus (D-034) |
+| 23 | Mode Presensi 2x (Datang-Pulang) | Scanner A, Scanner B | Tab **1. Datang** mencatat hadir + foto tanpa uang; tab **2. Pulang & Bayar** dibayar dari kas Scanner B; peserta yang tidak pulang tetap dihitung kuorum tetapi transportnya hangus (D-034) |
 | 24 | Manajemen pengguna | Admin | Tambah akun Scanner dengan username, ubah nama/username/role/sandi, lalu hapus sebelum dipakai; perubahan tercatat di Audit tanpa sandi. Setelah Scanner diberi kas, penghapusan ditolak dan akun/kas/pembayaran tetap ada; akun Admin sendiri tidak dapat dihapus/diturunkan |
 | 25 | Helpdesk tidak dapat presensi | Helpdesk | Menu/route presensi tidak tersedia dan request langsung ditolak; Helpdesk hanya menyelesaikan masalah verifikasi lalu mengarahkan peserta kembali ke Scanner (D-036) |
 | 26 | Input dan koreksi SHU manual | Admin | Input NBA untuk tahun buku, lalu koreksi dua komponen dengan alasan; total berubah dan Audit memuat nilai sebelum/sesudah serta alasan |
-| 27 | Papan kuorum publik | Publik | `/papan-kuorum` terbuka tanpa login, angka sama dengan `/kuorum`, diperbarui otomatis, dan tidak memuat nama/NBA/foto/TTE/nominal atau daftar peserta |
+| 27 | Papan kuorum publik | Publik | `/papan-kuorum` terbuka tanpa login, angka sama dengan `/kuorum`, diperbarui otomatis, dan tidak memuat nama/NBA/foto/nominal atau daftar peserta |
 | 28 | Ringkasan kuorum Scanner | Scanner | Dashboard menampilkan hadir, target, populasi, persentase, kekurangan, dan status sah yang sama dengan hitungan Admin/Keuangan |
 | 29 | Ringkasan rapat sesuai role | Helpdesk, Scanner, Keuangan | Helpdesk melihat kriteria; Scanner melihat mode/gerbang; Keuangan melihat konfigurasi transport; tidak ada aksi ubah |
 | 30 | Pembatasan master anggota | Helpdesk, Keuangan | Helpdesk dapat mencari/verifikasi tetapi request perubahan master ditolak; Keuangan tidak dapat membuka halaman master |
