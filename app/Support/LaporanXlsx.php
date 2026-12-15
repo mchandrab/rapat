@@ -65,11 +65,20 @@ final class LaporanXlsx
 
         if (isset($rekap['presensi'])) {
             $presensi = $rekap['presensi'];
-            $this->judul($sheet, $baris, 'Presensi & transport per petugas');
-            $this->tabel($sheet, $baris, ['Petugas', 'Presensi', 'Transport'], array_merge(
-                array_map(fn ($barisData) => [$barisData['petugas'], $barisData['total'], $barisData['nominal']], $presensi['per_petugas']),
-                [['TOTAL', $presensi['total'], $presensi['nominal']]],
-            ), ['C']);
+            $kepala = $presensi['dua_kali']
+                ? ['Petugas', 'Datang', 'Pulang', 'Belum pulang']
+                : ['Petugas', 'Datang'];
+
+            $this->judul($sheet, $baris, 'Presensi per petugas');
+            $this->tabel($sheet, $baris, $kepala, array_map(fn ($barisData) => $presensi['dua_kali']
+                ? [$barisData['petugas'], $barisData['datang'], $barisData['pulang'], $barisData['belum_pulang']]
+                : [$barisData['petugas'], $barisData['datang']], $presensi['per_petugas']));
+
+            // Uang yang benar-benar keluar (Mode 2x: hanya yang sudah pulang).
+            $sheet->setCellValue("A{$baris}", 'Transport dibayar');
+            $sheet->fromArray([$presensi['dibayar']], null, "B{$baris}");
+            $sheet->getStyle("B{$baris}")->getNumberFormat()->setFormatCode('#,##0');
+            $baris += 2;
         }
 
         if (isset($rekap['kas'])) {

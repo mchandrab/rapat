@@ -127,12 +127,22 @@ class LaporanController extends Controller
 
         // Filter yang sah berbeda per bagian; nilai tak dikenal diabaikan.
         if ($bagian === 'presensi') {
-            if (in_array($filter, ['sudah_pulang', 'belum_pulang'], true)) {
+            $duaKali = $rapat->mode_presensi === '2x';
+
+            if ($duaKali && in_array($filter, ['sudah_pulang', 'belum_pulang'], true)) {
                 $filter === 'sudah_pulang'
                     ? $query->whereNotNull('presensi.pulang_at')
                     : $query->whereNull('presensi.pulang_at');
-            } elseif ($filter !== '' && $filter !== 'semua' && $filter !== '0') {
-                $query->where('presensi.nominal_transport_final', '=', 0);
+            } elseif ($filter === 'hangus') {
+                // Hangus = tidak akan pernah dibayar: nominal terkunci Rp0, atau
+                // (Mode 2x) tidak pulang sampai rapat Selesai/Dibatalkan.
+                $query->where(function ($q) use ($duaKali, $rapat): void {
+                    $q->where('presensi.nominal_transport_final', '=', 0);
+
+                    if ($duaKali && in_array($rapat->status, [Rapat::SELESAI, Rapat::DIBATALKAN], true)) {
+                        $q->orWhereNull('presensi.pulang_at');
+                    }
+                });
             }
         }
 

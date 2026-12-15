@@ -2,15 +2,16 @@
 
 @use('App\Models\Presensi')
 @use('App\Models\Rapat')
-@use('App\Support\Demo')
-
 @php
     $rapat = Rapat::query()->latest('id')->first();
-    $presensi = $rapat === null ? collect() : Presensi::query()
-        ->whereHas('peserta', fn ($q) => $q->where('rapat_id', $rapat->id))
+    // rapat_id 0 tidak pernah ada, jadi rapat kosong menghasilkan halaman kosong tanpa cabang khusus.
+    $presensi = Presensi::query()
+        ->whereHas('peserta', fn ($q) => $q->where('rapat_id', $rapat?->id ?? 0))
         ->with(['peserta.anggota', 'pencatat'])
-        ->latest('datang_at')
-        ->get();
+        ->orderByDesc('datang_at')
+        ->orderByDesc('id')
+        ->paginate(25)
+        ->withQueryString();
 @endphp
 
 @section('title', 'Presensi & Bukti')
@@ -26,7 +27,7 @@
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">Presensi {{ $rapat?->judul ?? '—' }}</h3>
-            <div class="card-actions text-secondary small">{{ $presensi->count() }} peserta tercatat</div>
+            <div class="card-actions text-secondary small">{{ $presensi->total() }} peserta tercatat</div>
         </div>
         <div class="table-responsive">
             <table class="table table-vcenter mb-0">
@@ -43,18 +44,27 @@
                 </thead>
                 <tbody>
                 @forelse ($presensi as $row)
+                    @php($adaFoto = $row->buktiAda('foto'))
+                    @php($adaTte = $row->buktiAda('tte'))
                     <tr>
                         <td class="text-secondary">{{ $row->datang_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="text-secondary">{{ $row->pulang_at?->format('d/m/Y H:i') ?? '—' }}</td>
                         <td class="fw-bold">{{ $row->peserta?->anggota?->nama ?? '—' }}</td>
                         <td class="font-monospace">{{ $row->peserta?->anggota?->nbaTampil() ?? '—' }}</td>
-                        <td>{{ Demo::rupiah((float) $row->nominal_transport_final) }}</td>
+                        <td>{{ $rapat === null ? '—' : $row->labelTransport($rapat) }}</td>
                         <td class="text-secondary">{{ $row->pencatat?->name ?? '—' }}</td>
                         <td class="text-end">
-                            <a href="{{ route('presensi.bukti', [$row, 'foto']) }}" target="_blank" rel="noopener"
-                               class="btn btn-sm btn-outline-primary">Foto</a>
-                            <a href="{{ route('presensi.bukti', [$row, 'tte']) }}" target="_blank" rel="noopener"
-                               class="btn btn-sm btn-outline-primary">Tanda tangan</a>
+                            @if ($adaFoto)
+                                <a href="{{ route('presensi.bukti', [$row, 'foto']) }}" target="_blank" rel="noopener"
+                                   class="btn btn-sm btn-outline-primary">Foto</a>
+                            @endif
+                            @if ($adaTte)
+                                <a href="{{ route('presensi.bukti', [$row, 'tte']) }}" target="_blank" rel="noopener"
+                                   class="btn btn-sm btn-outline-primary">Tanda tangan</a>
+                            @endif
+                            @if (! $adaFoto && ! $adaTte)
+                                <span class="text-secondary">-</span>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -67,5 +77,8 @@
                 </tbody>
             </table>
         </div>
+        @if ($presensi->hasPages())
+            <div class="card-footer">{{ $presensi->links() }}</div>
+        @endif
     </div>
 @endsection

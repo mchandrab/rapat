@@ -72,9 +72,12 @@ final class Laporan
                 ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
                 ->leftJoin('rapat_transport_tier', 'rapat_transport_tier.id', '=', 'presensi.tier_id')
                 ->leftJoin('users', 'users.id', '=', 'presensi.dicatat_oleh')
+                ->leftJoin('transport_pembayaran', 'transport_pembayaran.peserta_id', '=', 'presensi.peserta_id')
+                ->leftJoin('users as pembayar', 'pembayar.id', '=', 'transport_pembayaran.dibayar_oleh')
                 ->where('peserta.rapat_id', $rapat->id)
                 ->select('presensi.*', 'anggota.no_anggota', 'anggota.nama', 'anggota.kategori_anggota',
-                    'rapat_transport_tier.potongan as tier_potongan', 'users.name as petugas')
+                    'rapat_transport_tier.potongan as tier_potongan', 'users.name as petugas',
+                    'pembayar.name as pembayar')
                 ->orderBy('anggota.no_anggota'),
             'undangan' => Peserta::query()
                 ->join('anggota', 'anggota.id', '=', 'peserta.anggota_id')
@@ -118,7 +121,7 @@ final class Laporan
     public function kolomRinci(string $bagian): array
     {
         return match ($bagian) {
-            'presensi' => ['NBA', 'Nama', 'Kategori', 'Jam Datang', 'Jam Pulang', 'Potongan Tier', 'Transport', 'Resi', 'Dicatat Oleh'],
+            'presensi' => ['NBA', 'Nama', 'Kategori', 'Jam Datang', 'Jam Pulang', 'Potongan Tier', 'Transport', 'Resi', 'Dicatat Oleh', 'Dibayar Oleh'],
             'undangan' => ['NBA', 'Nama', 'Status Verifikasi', 'Metode Terakhir', 'Status Terakhir', 'Aksi Terakhir', 'Petugas'],
             'kas' => ['Waktu', 'NBA', 'Nama', 'Nominal', 'Scanner', 'Resi'],
             'doorprize' => ['NBA', 'Nama', 'Hadiah', 'Hasil', 'Waktu'],
@@ -138,8 +141,9 @@ final class Laporan
             'presensi' => [
                 $b->no_anggota, $b->nama, $this->labelKategori($b->kategori_anggota),
                 $b->datang_at?->format('H:i:s'), $b->pulang_at?->format('H:i:s') ?? '-',
-                (float) ($b->tier_potongan ?? 0), (float) $b->nominal_transport_final,
-                $b->kode_resi ?? '-', $b->petugas ?? '-',
+                (float) ($b->tier_potongan ?? 0),
+                $b->nominalTransport($rapat) ?? $b->labelTransport($rapat),
+                $b->kode_resi ?? '-', $b->petugas ?? '-', $b->pembayar ?? '-',
             ],
             'undangan' => [
                 $b->no_anggota, $b->nama, ucfirst($b->status_verifikasi),
@@ -242,7 +246,11 @@ final class Laporan
     }
 
     /**
-     * @return array{total: int, nominal: float, per_petugas: array<int, array<string, mixed>>}
+     * Kehadiran per petugas dan uang yang benar-benar dibayar. `dibayar` diambil
+     * dari transport_pembayaran (bukan nominal terkunci), sehingga Mode 2x yang
+     * belum pulang tidak dihitung sebagai uang keluar.
+     *
+     * @return array{dua_kali: bool, datang: int, pulang: int, belum_pulang: int, dibayar: float, per_petugas: array<int, array<string, mixed>>}
      */
     private function presensi(Rapat $rapat): array
     {
@@ -252,19 +260,28 @@ final class Laporan
             ->where('peserta.rapat_id', $rapat->id)
             ->groupBy('users.id', 'users.name')
             ->orderBy('users.name')
-            ->selectRaw('users.name as petugas, COUNT(*) as total,
-                COALESCE(SUM(presensi.nominal_transport_final), 0) as nominal')
+            ->selectRaw('users.name as petugas, COUNT(*) as datang,
+                SUM(presensi.pulang_at IS NOT NULL) as pulang')
             ->get()
             ->map(fn ($baris) => [
                 'petugas' => (string) ($baris->petugas ?? '-'),
-                'total' => (int) $baris->total,
-                'nominal' => (float) $baris->nominal,
+                'datang' => (int) $baris->datang,
+                'pulang' => (int) $baris->pulang,
+                'belum_pulang' => (int) $baris->datang - (int) $baris->pulang,
             ])
             ->all();
 
+        $dibayar = (float) TransportPembayaran::query()
+            ->join('peserta', 'peserta.id', '=', 'transport_pembayaran.peserta_id')
+            ->where('peserta.rapat_id', $rapat->id)
+            ->sum('transport_pembayaran.nominal');
+
         return [
-            'total' => array_sum(array_column($perPetugas, 'total')),
-            'nominal' => array_sum(array_column($perPetugas, 'nominal')),
+            'dua_kali' => $rapat->mode_presensi === '2x',
+            'datang' => array_sum(array_column($perPetugas, 'datang')),
+            'pulang' => array_sum(array_column($perPetugas, 'pulang')),
+            'belum_pulang' => array_sum(array_column($perPetugas, 'belum_pulang')),
+            'dibayar' => $dibayar,
             'per_petugas' => $perPetugas,
         ];
     }

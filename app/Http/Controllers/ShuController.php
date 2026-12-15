@@ -30,9 +30,11 @@ class ShuController extends Controller
         $tahun = (int) $request->query('tahun_buku', (string) now()->year);
 
         $daftar = Shu::query()
+            ->with('anggota')
             ->join('anggota', 'anggota.id', '=', 'shu.anggota_id')
             ->where('shu.tahun_buku', $tahun)
             ->orderBy('anggota.nama')
+            ->orderBy('shu.id')
             ->select('shu.*')
             ->paginate(50)
             ->withQueryString();

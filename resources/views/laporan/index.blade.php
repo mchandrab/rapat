@@ -157,25 +157,39 @@
                 <div class="col-lg-6">
                     <div class="card">
                         <div class="card-header">
-                            <h3 class="card-title">Presensi &amp; transport per petugas</h3>
+                            <h3 class="card-title">Presensi per petugas</h3>
                             <div class="card-actions text-secondary small">
-                                {{ $presensi['total'] }} hadir &middot; {{ Demo::rupiah($presensi['nominal']) }}
+                                {{ $presensi['datang'] }} hadir
+                                @if ($presensi['dua_kali'])
+                                    &middot; {{ $presensi['pulang'] }} pulang &middot; {{ $presensi['belum_pulang'] }} belum pulang
+                                @endif
+                                &middot; {{ Demo::rupiah($presensi['dibayar']) }} dibayar
                             </div>
                         </div>
                         <div class="table-responsive">
                             <table class="table table-sm mb-0">
                                 <thead>
-                                <tr><th>Petugas</th><th class="text-end">Presensi</th><th class="text-end">Transport</th></tr>
+                                <tr>
+                                    <th>Petugas</th>
+                                    <th class="text-end">Datang</th>
+                                    @if ($presensi['dua_kali'])
+                                        <th class="text-end">Pulang</th>
+                                        <th class="text-end">Belum pulang</th>
+                                    @endif
+                                </tr>
                                 </thead>
                                 <tbody>
                                 @forelse ($presensi['per_petugas'] as $baris)
                                     <tr>
                                         <td>{{ $baris['petugas'] }}</td>
-                                        <td class="text-end">{{ $baris['total'] }}</td>
-                                        <td class="text-end">{{ Demo::rupiah($baris['nominal']) }}</td>
+                                        <td class="text-end">{{ $baris['datang'] }}</td>
+                                        @if ($presensi['dua_kali'])
+                                            <td class="text-end">{{ $baris['pulang'] }}</td>
+                                            <td class="text-end">{{ $baris['belum_pulang'] }}</td>
+                                        @endif
                                     </tr>
                                 @empty
-                                    <tr><td colspan="3" class="text-center text-secondary py-4">Belum ada presensi tercatat.</td></tr>
+                                    <tr><td colspan="{{ $presensi['dua_kali'] ? 4 : 2 }}" class="text-center text-secondary py-4">Belum ada presensi tercatat.</td></tr>
                                 @endforelse
                                 </tbody>
                             </table>

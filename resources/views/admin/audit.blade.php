@@ -5,8 +5,15 @@
 @use('App\Support\Nba')
 
 @php
-    $audit = LogAudit::query()->with('aktor')->latest('id')->limit(100)->get();
-    $cekShu = LogCekShu::query()->latest('id')->limit(50)->get();
+    $audit = LogAudit::query()
+        ->with('aktor')
+        ->latest('id')
+        ->paginate(25, ['id', 'aktor_user_id', 'aksi', 'entitas', 'entitas_id', 'created_at'], 'audit_page')
+        ->withQueryString();
+    $cekShu = LogCekShu::query()
+        ->latest('id')
+        ->paginate(25, ['id', 'nba_dicari', 'tahun_buku', 'hasil', 'created_at'], 'shu_page')
+        ->withQueryString();
 @endphp
 
 @section('title', 'Audit')
@@ -16,7 +23,10 @@
     <div class="row row-cards">
         <div class="col-lg-7">
             <div class="card">
-                <div class="card-header"><h3 class="card-title">Log audit perubahan</h3></div>
+                <div class="card-header">
+                    <h3 class="card-title">Log audit perubahan</h3>
+                    <div class="card-actions text-secondary small">{{ $audit->total() }} entri</div>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-vcenter mb-0">
                         <thead><tr><th>Waktu</th><th>Aksi</th><th>Aktor</th><th>Entitas</th></tr></thead>
@@ -34,6 +44,9 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($audit->hasPages())
+                    <div class="card-footer">{{ $audit->links() }}</div>
+                @endif
                 <div class="card-footer text-secondary small">Log audit bersifat append-only dan tidak ikut dibersihkan oleh purge log pencarian SHU.</div>
             </div>
         </div>
@@ -42,6 +55,7 @@
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">Riwayat pencarian SHU</h3>
+                    <div class="card-actions text-secondary small">{{ $cekShu->total() }} pencarian</div>
                 </div>
                 <div class="card-body">
                     <div class="alert alert-info mb-3">
@@ -62,6 +76,9 @@
                         @endforelse
                         </tbody>
                     </table>
+                    @if ($cekShu->hasPages())
+                        <div class="mt-3">{{ $cekShu->links() }}</div>
+                    @endif
                 </div>
                 <div class="card-footer text-secondary small">
                     Log tidak menyimpan nominal SHU. Hanya Admin yang dapat membaca riwayat ini; data SHU dan audit perubahan Admin tidak terhapus.

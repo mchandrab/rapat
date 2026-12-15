@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Anggota;
+use App\Models\LogUndangan;
 use App\Models\Peserta;
 use App\Models\Rapat;
 use App\Models\User;
@@ -222,8 +223,44 @@ class PesertaTest extends TestCase
             ->assertOk()
             ->assertSee('Budi Santoso')
             ->assertSee('Cetak')
-            ->assertSee('1 anggota · 2 aksi')
+            ->assertSee('2 aksi')
             ->assertDontSee('Belum ada undangan dikirim atau dicetak.');
+    }
+
+    public function test_riwayat_undangan_menampilkan_satu_baris_per_aksi_dengan_paginasi_offset(): void
+    {
+        $rapat = $this->rapat(['status' => Rapat::VERIFIKASI]);
+        $admin = $this->admin();
+
+        (new PenyiapanPeserta)->siapkan($rapat);
+
+        $peserta = Peserta::query()->where('anggota_id', $this->anggota('020006000010339')->id)->firstOrFail();
+        (new VerifikasiPeserta)->verifikasi($peserta, $admin);
+
+        $awal = now()->subMinutes(30);
+        for ($i = 1; $i <= 30; $i++) {
+            LogUndangan::create([
+                'rapat_id' => $rapat->id,
+                'peserta_id' => $peserta->id,
+                'petugas_user_id' => $admin->id,
+                'metode' => LogUndangan::METODE_CETAK,
+                'status' => LogUndangan::DICETAK,
+                'waktu_aksi' => $awal->copy()->addMinute($i),
+                'detail_error' => "aksi-{$i}",
+            ]);
+        }
+
+        $this->actingAs($admin)->get(route('undangan.index'))
+            ->assertOk()
+            ->assertSee('30 aksi')
+            ->assertSee('aksi-30')
+            ->assertDontSee('aksi-5')
+            ->assertSee('page=2', false);
+
+        $this->actingAs($admin)->get(route('undangan.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('aksi-5')
+            ->assertDontSee('aksi-30');
     }
 
     public function test_undangan_publik_hanya_terbuka_dengan_token_qr(): void

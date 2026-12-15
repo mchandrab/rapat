@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Anggota;
 use App\Models\Peserta;
 use App\Models\Presensi;
 use App\Models\Rapat;
@@ -110,5 +111,74 @@ class BuktiPresensiTest extends TestCase
         $this->actingAs($this->sebagai('helpdesk'))
             ->get(route('presensi.index'))
             ->assertForbidden();
+    }
+
+    public function test_laporan_rinci_presensi_menampilkan_tte_dan_tombol_foto(): void
+    {
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('laporan.rinci', ['bagian' => 'presensi']))
+            ->assertOk()
+            ->assertSee('Tanda Tangan')
+            ->assertSee('modalBuktiFoto', false)
+            ->assertSee(route('presensi.bukti', [$this->presensi, 'tte']), false)
+            ->assertSee(route('presensi.bukti', [$this->presensi, 'foto']), false)
+            ->assertSee('Rp100.000');
+    }
+
+    public function test_bukti_tanpa_berkas_tidak_ditautkan(): void
+    {
+        Storage::disk('local')->delete('presensi/1/1/foto.jpg');
+        Storage::disk('local')->delete('presensi/1/1/tte.png');
+
+        $this->actingAs($this->sebagai('admin'))
+            ->get(route('laporan.rinci', ['bagian' => 'presensi']))
+            ->assertOk()
+            ->assertDontSee(route('presensi.bukti', [$this->presensi, 'tte']), false)
+            ->assertDontSee(route('presensi.bukti', [$this->presensi, 'foto']), false);
+
+        $this->actingAs($this->sebagai('keuangan'))
+            ->get(route('presensi.index'))
+            ->assertOk()
+            ->assertDontSee(route('presensi.bukti', [$this->presensi, 'foto']), false);
+    }
+
+    public function test_halaman_presensi_memakai_paginasi_offset_terbaru_dulu(): void
+    {
+        $rapat = Rapat::create(array_merge(Rapat::bawaan(), [
+            'status' => Rapat::VERIFIKASI,
+            'tgl_rapat' => '2026-12-15',
+        ]));
+
+        for ($i = 1; $i <= 30; $i++) {
+            $anggota = Anggota::factory()->create(['nama' => "Anggota {$i}"]);
+            $peserta = Peserta::create([
+                'rapat_id' => $rapat->id,
+                'anggota_id' => $anggota->id,
+                'hasil_kelayakan' => Peserta::LAYAK,
+                'snapshot_konfigurasi' => [],
+            ]);
+            Presensi::create([
+                'peserta_id' => $peserta->id,
+                'datang_at' => now()->startOfDay()->addMinutes($i),
+                'dicatat_oleh' => $this->presensi->dicatat_oleh,
+                'nominal_transport_final' => 0,
+            ]);
+        }
+
+        $admin = $this->sebagai('admin');
+
+        $this->actingAs($admin)
+            ->get(route('presensi.index'))
+            ->assertOk()
+            ->assertSee('30 peserta tercatat')
+            ->assertSee('Anggota 30')
+            ->assertDontSee('Anggota 5')
+            ->assertSee('page=2', false);
+
+        $this->actingAs($admin)
+            ->get(route('presensi.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Anggota 5')
+            ->assertDontSee('Anggota 30');
     }
 }

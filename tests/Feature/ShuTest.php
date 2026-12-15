@@ -458,4 +458,34 @@ class ShuTest extends TestCase
             ->assertOk()
             ->assertDownload('template-shu.xlsx');
     }
+
+    public function test_halaman_shu_memakai_paginasi_offset_dan_mempertahankan_tahun_buku(): void
+    {
+        for ($i = 1; $i <= 55; $i++) {
+            $anggota = $this->anggota(sprintf('020006000010%03d', 500 + $i), sprintf('Anggota %03d', $i));
+            Shu::create([
+                'anggota_id' => $anggota->id,
+                'tahun_buku' => 2026,
+                'balas_jasa_saham' => 1000,
+                'balas_jasa_pinjaman' => 0,
+            ]);
+        }
+
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('shu.index', ['tahun_buku' => 2026]))
+            ->assertOk()
+            ->assertSee('55 baris')
+            ->assertSee('Anggota 001')
+            ->assertDontSee('Anggota 055')
+            ->assertSee('page=2', false)
+            ->assertSee('tahun_buku=2026', false);
+
+        $this->actingAs($admin)
+            ->get(route('shu.index', ['tahun_buku' => 2026, 'page' => 2]))
+            ->assertOk()
+            ->assertSee('Anggota 055')
+            ->assertDontSee('Anggota 001');
+    }
 }

@@ -293,4 +293,42 @@ class CekShuTest extends TestCase
                 ->assertForbidden();
         }
     }
+
+    public function test_halaman_audit_memakai_paginasi_offset_terpisah_untuk_audit_dan_cek_shu(): void
+    {
+        for ($i = 1; $i <= 30; $i++) {
+            LogAudit::create([
+                'aksi' => "aksi-{$i}",
+                'entitas' => 'uji',
+                'entitas_id' => $i,
+            ]);
+            LogCekShu::create([
+                'nba_dicari' => sprintf('020006000010%03d', 100 + $i),
+                'tahun_buku' => 2026,
+                'hasil' => LogCekShu::DITEMUKAN,
+            ]);
+        }
+
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('audit.index'))
+            ->assertOk()
+            ->assertSee('30 entri')
+            ->assertSee('30 pencarian')
+            ->assertSee('uji #30')
+            ->assertDontSee('uji #5')
+            ->assertSee('020006.000.010.130')
+            ->assertDontSee('020006.000.010.101')
+            ->assertSee('audit_page=2', false)
+            ->assertSee('shu_page=2', false);
+
+        $this->actingAs($admin)
+            ->get(route('audit.index', ['audit_page' => 2, 'shu_page' => 2]))
+            ->assertOk()
+            ->assertSee('uji #5')
+            ->assertDontSee('uji #30')
+            ->assertSee('020006.000.010.101')
+            ->assertDontSee('020006.000.010.130');
+    }
 }

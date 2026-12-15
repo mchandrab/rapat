@@ -178,7 +178,7 @@ class LaporanTest extends TestCase
             ->assertOk()
             ->assertSee('Peserta &amp; verifikasi', false)
             ->assertSee('Undangan per petugas')
-            ->assertSee('Presensi &amp; transport per petugas', false)
+            ->assertSee('Presensi per petugas')
             ->assertSee('Kas per Scanner')
             ->assertSee('SHU per tahun buku')
             ->assertSee('Doorprize')
@@ -200,7 +200,7 @@ class LaporanTest extends TestCase
             ->get(route('laporan.index'))
             ->assertOk()
             ->assertSee('Kas per Scanner')
-            ->assertSee('Presensi &amp; transport per petugas', false)
+            ->assertSee('Presensi per petugas')
             ->assertSee('Kuorum')
             ->assertDontSee('SHU per tahun buku')
             ->assertDontSee('Peserta &amp; verifikasi', false)
@@ -221,7 +221,7 @@ class LaporanTest extends TestCase
             ->assertDontSee('Kas per Scanner')
             ->assertDontSee('SHU per tahun buku')
             ->assertDontSee('Doorprize')
-            ->assertDontSee('Presensi &amp; transport per petugas', false);
+            ->assertDontSee('Presensi per petugas');
     }
 
     public function test_scanner_tidak_boleh_membuka_laporan(): void
@@ -266,7 +266,7 @@ class LaporanTest extends TestCase
 
         $isi = implode(' | ', $this->isiXlsx($respons->streamedContent()));
 
-        foreach (['Kuorum', 'Peserta & verifikasi', 'Undangan per petugas', 'Presensi & transport per petugas', 'Kas per Scanner', 'SHU per tahun buku', 'Doorprize'] as $judul) {
+        foreach (['Kuorum', 'Peserta & verifikasi', 'Undangan per petugas', 'Presensi per petugas', 'Kas per Scanner', 'SHU per tahun buku', 'Doorprize'] as $judul) {
             $this->assertStringContainsString($judul, $isi);
         }
 
@@ -322,6 +322,81 @@ class LaporanTest extends TestCase
             ->assertOk()
             ->assertSee('Sepeda Lipat')
             ->assertSee('Menang');
+    }
+
+    /**
+     * Mode 2x: uang hanya dihitung setelah pulang (D-034); yang belum pulang
+     * belum hangus selama rapat masih berjalan.
+     */
+    public function test_transport_mode_2x_hanya_menghitung_uang_yang_sudah_dibayar(): void
+    {
+        $rapat = $this->rapat(['mode_presensi' => '2x']);
+        $scanner = User::factory()->create(['role' => 'scanner', 'name' => 'Scanner Uji']);
+
+        $pulang = $this->peserta($rapat, 1);
+        $belum = $this->peserta($rapat, 2);
+
+        Presensi::create([
+            'peserta_id' => $pulang->id,
+            'datang_at' => '2026-11-15 07:30:00',
+            'pulang_at' => '2026-11-15 12:00:00',
+            'dicatat_oleh' => $scanner->id,
+            'nominal_transport_final' => 150000,
+        ]);
+        Presensi::create([
+            'peserta_id' => $belum->id,
+            'datang_at' => '2026-11-15 07:35:00',
+            'dicatat_oleh' => $scanner->id,
+            'nominal_transport_final' => 150000,
+        ]);
+
+        $kas = KasScanner::create([
+            'rapat_id' => $rapat->id,
+            'scanner_user_id' => $scanner->id,
+            'kas_awal' => 1000000,
+            'diserahkan_oleh' => $this->pengguna('admin')->id,
+            'status' => KasScanner::AKTIF,
+        ]);
+
+        TransportPembayaran::create([
+            'peserta_id' => $pulang->id,
+            'kas_scanner_id' => $kas->id,
+            'dibayar_oleh' => $scanner->id,
+            'nominal' => 150000,
+            'dibayar_pada' => '2026-11-15 12:01:00',
+            'kode_resi' => 'RESI-2X',
+        ]);
+
+        $admin = $this->pengguna('admin');
+
+        $this->actingAs($admin)->get(route('laporan.index', ['rapat' => $rapat->id]))
+            ->assertOk()
+            ->assertSee('2 hadir')
+            ->assertSee('1 pulang')
+            ->assertSee('1 belum pulang')
+            ->assertSee('Rp150.000 dibayar')
+            ->assertDontSee('Rp300.000');
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'presensi', 'rapat' => $rapat->id]))
+            ->assertOk()
+            ->assertSee('Dibayar Oleh')
+            ->assertSee('Belum pulang')
+            ->assertSee('Rp150.000')
+            ->assertDontSee('Rp300.000')
+            ->assertDontSee('Hangus (Rp0)');
+
+        // Rapat selesai: yang belum pulang kehilangan hak transportnya.
+        $rapat->update(['status' => Rapat::SELESAI]);
+
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'presensi', 'rapat' => $rapat->id]))
+            ->assertOk()
+            ->assertSee('Hangus (Rp0)');
+
+        // Filter "hangus" ikut memuat yang tidak pulang setelah rapat selesai.
+        $this->actingAs($admin)->get(route('laporan.rinci', ['bagian' => 'presensi', 'rapat' => $rapat->id, 'filter' => 'hangus']))
+            ->assertOk()
+            ->assertSee('Anggota 2')
+            ->assertDontSee('Anggota 1');
     }
 
     public function test_halaman_rinci_dibatasi_role(): void
