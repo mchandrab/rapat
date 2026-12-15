@@ -278,7 +278,7 @@ new class extends Component
                 <i class="ti ti-cash me-1"></i>Uang kas sudah diserahkan Keuangan. Hitung dan pastikan nominalnya, lalu konfirmasi.
                 <form method="POST" action="{{ route('kas.terima') }}" class="mt-2">
                     @csrf
-                    <button type="submit" class="btn btn-warning w-100">Saya sudah menerima kas {{ Demo::rupiah((float) $kas->kas_awal) }}</button>
+                    <button type="submit" class="btn btn-warning btn-lg w-100">Saya sudah menerima kas {{ Demo::rupiah((float) $kas->kas_awal) }}</button>
                 </form>
             </div>
         @elseif ($kas === null)
@@ -316,7 +316,7 @@ new class extends Component
             </div>
             <div class="erat-camera-actions">
                 <div class="d-flex gap-2">
-                    <button type="button" id="kameraMulai" class="btn btn-primary flex-fill"><i class="ti ti-camera me-1"></i>Nyalakan kamera</button>
+                    <button type="button" id="kameraMulai" class="btn btn-primary btn-lg flex-fill"><i class="ti ti-camera me-1"></i>Nyalakan kamera</button>
                     <button type="button" id="kameraStop" class="btn btn-outline-secondary d-none" aria-label="Matikan kamera"><i class="ti ti-camera-off"></i></button>
                 </div>
                 <div id="kameraStatus" class="text-secondary small text-center mt-2" role="status"></div>
@@ -324,7 +324,7 @@ new class extends Component
                     <label class="form-label" for="nbaPresensi">Nomor Buku Anggota</label>
                     <div class="input-group">
                         <input id="nbaPresensi" wire:model.live.debounce.350ms="token" inputmode="numeric" class="form-control @error('token') is-invalid @enderror" autocomplete="off" placeholder="Ketik digit terakhir, mis. 004">
-                        <button type="button" class="btn btn-primary" wire:click="periksaToken" wire:loading.attr="disabled" wire:target="periksaToken">Periksa</button>
+                        <button type="button" class="btn btn-primary btn-lg" wire:click="periksaToken" wire:loading.attr="disabled" wire:target="periksaToken">Periksa</button>
                     </div>
                     <div class="form-hint">Cukup beberapa digit terakhir NBA; daftar peserta Verified muncul di bawah lalu pilih satu.</div>
                     @error('token')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
@@ -405,10 +405,10 @@ new class extends Component
                             <span id="fotoPetunjuk" class="erat-photo-hint"><i class="ti ti-camera-plus me-1" aria-hidden="true"></i>Arahkan kamera ke wajah peserta</span>
                         </div>
                         <button type="button" id="fotoNyalakanKamera" class="btn btn-outline-primary w-100 mt-2 d-none"><i class="ti ti-camera me-1"></i>Nyalakan kamera</button>
-                        <button type="button" id="ambilFoto" class="btn btn-primary w-100 mt-2"><i class="ti ti-camera me-1"></i>Ambil foto dari kamera aktif</button>
+                        <button type="button" id="ambilFoto" class="btn btn-primary btn-lg w-100 mt-2"><i class="ti ti-camera me-1"></i>Ambil foto dari kamera aktif</button>
                         <button type="button" id="ulangiFoto" class="btn btn-outline-primary w-100 mt-2 d-none"><i class="ti ti-refresh me-1"></i>Ambil ulang foto</button>
                         <button type="button" id="batalUnggah" class="btn btn-outline-secondary w-100 mt-2 d-none"><i class="ti ti-x me-1"></i>Batalkan unggahan</button>
-                        <button type="button" id="unggahUlang" class="btn btn-warning w-100 mt-2 d-none"><i class="ti ti-upload me-1"></i>Unggah ulang foto ini</button>
+                        <button type="button" id="unggahUlang" class="btn btn-warning btn-lg w-100 mt-2 d-none"><i class="ti ti-upload me-1"></i>Unggah ulang foto ini</button>
                         <div id="fotoKameraStatus" class="text-secondary small text-center mt-2" role="status"></div>
                         <div class="form-hint">Foto wajib diambil langsung dari kamera; izin kamera cukup diberikan sekali.</div>
                         @error('foto')<div class="text-danger small mt-1">{{ $message }}</div>@enderror

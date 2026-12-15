@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-bs-theme="light">
+<html lang="id" data-bs-theme="light" data-bs-navbar-position="vertical" data-bs-navbar-style="floating">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,32 +11,42 @@
 </head>
 <body class="erat-app @yield('body-class')">
 <a class="erat-skip-link" href="#konten-utama">Lewati ke konten utama</a>
-<div class="page erat-shell">
+<div class="page">
     <aside class="navbar navbar-vertical navbar-expand-lg" aria-label="Navigasi utama">
         <div class="container-fluid">
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Buka menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="navbar-brand navbar-brand-autodark erat-sidebar-brand">
+            <div class="navbar-brand navbar-brand-autodark">
                 <a href="{{ route('dashboard') }}" class="erat-brand text-reset text-decoration-none d-flex align-items-center gap-2">
                     <span class="erat-brand-mark bg-primary text-white rounded-2 d-inline-flex align-items-center justify-content-center fw-bold">eR</span>
-                    <span>
+                    <span class="erat-brand-teks">
                         <span class="erat-brand-title d-block fw-bold">eRAT</span>
                         <span class="erat-brand-subtitle d-block text-secondary">Koperasi Kredit Rukun</span>
                     </span>
                 </a>
             </div>
 
-            <div class="navbar-nav flex-row d-lg-none ms-auto align-items-center erat-mobile-actions">
-                <div class="nav-item me-2">
-                    @include('layouts.partials.theme-toggle')
-                </div>
-                @include('layouts.partials.user-menu')
+            {{-- Tabler memindahkan .navbar-footer ke dasar sidebar pada layar lebar. --}}
+            <div class="navbar-footer ms-auto ms-lg-0">
+                <ul class="navbar-nav flex-row align-items-center justify-content-end gap-1">
+                    <li class="nav-item">
+                        @include('layouts.partials.theme-toggle')
+                    </li>
+                    @include('layouts.partials.user-menu')
+                </ul>
             </div>
 
-            <div class="collapse navbar-collapse" id="sidebar-menu">
+            <nav class="collapse navbar-collapse" id="sidebar-menu" aria-label="Menu aplikasi">
                 <ul class="navbar-nav pt-lg-3">
+                    <li class="nav-item">
+                        <span class="nav-link erat-meeting-context text-secondary small text-truncate" title="{{ \App\Support\Demo::rapat()['judul'] }}">
+                            <span class="nav-link-icon"><i class="ti ti-calendar-event" aria-hidden="true"></i></span>
+                            <span class="nav-link-title">{{ \App\Support\Demo::rapat()['judul'] }}</span>
+                        </span>
+                    </li>
+
                     @foreach (config('menu.'.auth()->user()->role, []) as $group)
                         <li class="nav-item erat-nav-section mt-3">
                             <span class="nav-link text-secondary small text-uppercase fw-bold">{{ $group['label'] }}</span>
@@ -77,28 +87,12 @@
                         @endforeach
                     @endforeach
                 </ul>
-            </div>
+            </nav>
         </div>
     </aside>
 
     <div class="page-wrapper">
-        <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none erat-topbar">
-            <div class="container-xl">
-                <div class="navbar-nav flex-row order-md-last align-items-center">
-                    <div class="nav-item me-2">
-                        @include('layouts.partials.theme-toggle')
-                    </div>
-                    @include('layouts.partials.user-menu')
-                </div>
-                <div class="d-flex align-items-center min-w-0">
-                    <span class="erat-meeting-context text-secondary small d-none d-md-flex align-items-center gap-2 text-truncate">
-                        <i class="ti ti-calendar-event" aria-hidden="true"></i>{{ \App\Support\Demo::rapat()['judul'] }}
-                    </span>
-                </div>
-            </div>
-        </header>
-
-        <div class="page-header d-print-none erat-page-header">
+        <div class="page-header d-print-none">
             <div class="container-xl">
                 <div class="row g-2 align-items-center">
                     <div class="col">

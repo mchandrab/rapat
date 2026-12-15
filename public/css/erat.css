@@ -13,19 +13,10 @@
     --tblr-primary-rgb: 66, 99, 235;
     --tblr-link-color: #4263eb;
     --tblr-link-color-rgb: 66, 99, 235;
-    --tblr-navbar-vertical-width: 16rem;
-    --erat-radius: 0.75rem;
-    --erat-shadow: 0 0.125rem 0.75rem rgba(30, 41, 59, 0.055);
-    --erat-shadow-hover: 0 0.5rem 1.5rem rgba(30, 41, 59, 0.09);
 }
 
 html {
     scroll-behavior: smooth;
-}
-
-body.erat-app,
-body.erat-guest {
-    background-color: var(--tblr-bg-surface-secondary);
 }
 
 .erat-skip-link {
@@ -50,22 +41,11 @@ body.erat-guest {
     outline: none;
 }
 
-.erat-app .navbar-vertical {
-    border-right-color: var(--tblr-border-color-translucent);
-    box-shadow: 0.25rem 0 1.5rem rgba(30, 41, 59, 0.025);
-}
-
-.erat-sidebar-brand {
-    min-height: 4.5rem;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--tblr-border-color-translucent);
-}
-
 .erat-brand-mark {
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 0.75rem !important;
-    background: linear-gradient(135deg, #4263eb, #364fc7) !important;
+    flex: 0 0 auto;
+    background: linear-gradient(135deg, #4263eb, #364fc7);
     box-shadow: 0 0.5rem 1rem rgba(var(--tblr-primary-rgb), 0.22);
     font-size: 0.875rem;
 }
@@ -90,225 +70,10 @@ body.erat-guest {
     letter-spacing: 0.04em;
 }
 
-.erat-app .navbar-vertical .navbar-nav .nav-link {
-    border-radius: 0.625rem;
-    color: var(--tblr-secondary-color);
-    font-weight: 540;
-    transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
-}
-
-.erat-app .navbar-vertical .navbar-nav .nav-link:hover {
-    color: var(--tblr-body-color);
-    background: rgba(var(--tblr-primary-rgb), 0.07);
-    transform: translateX(0.125rem);
-}
-
-.erat-app .navbar-vertical .navbar-nav .nav-item.active > .nav-link {
-    color: var(--tblr-primary);
-    background: rgba(var(--tblr-primary-rgb), 0.11);
-    font-weight: 650;
-}
-
-.erat-app .navbar-vertical .nav-link-icon {
-    color: currentColor;
-    opacity: 0.85;
-}
-
-/* Tabler mengukur kotak ikon 1.5rem x 1.25rem; glyph font perlu disamakan. */
-.erat-app .navbar-vertical .nav-link-icon .ti {
-    font-size: 1.25rem;
-    line-height: 1.25rem;
-}
-
-.erat-topbar {
-    min-height: 4.25rem;
-    border-bottom: 1px solid var(--tblr-border-color-translucent);
-    background: color-mix(in srgb, var(--tblr-bg-surface) 92%, transparent);
-    backdrop-filter: blur(12px);
-}
-
-.erat-mobile-actions {
-    min-width: 5.25rem;
-    justify-content: flex-end;
-}
-
 .erat-meeting-context {
-    max-width: min(38vw, 32rem);
-}
-
-.erat-page-header {
-    padding-block: 1.5rem 0.5rem;
-}
-
-.erat-page-header .page-pretitle {
-    margin-bottom: 0.3rem;
-    color: var(--tblr-primary);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-}
-
-.erat-page-header .page-title {
-    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
-    font-weight: 720;
-    letter-spacing: -0.02em;
-}
-
-.erat-app .page-body {
-    padding-top: 1.25rem;
-}
-
-.erat-app .card,
-.erat-guest .card {
-    border-color: var(--tblr-border-color-translucent);
-    border-radius: var(--erat-radius);
-    box-shadow: var(--erat-shadow);
-}
-
-.erat-app .card-header {
-    min-height: 3.75rem;
-    border-bottom-color: var(--tblr-border-color-translucent);
-}
-
-.erat-app .card-title {
-    font-weight: 650;
-    letter-spacing: -0.01em;
-}
-
-.erat-metric-card {
-    height: 100%;
-    overflow: hidden;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.erat-metric-card::before {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0.2rem;
-    content: "";
-    background: var(--tblr-primary);
-    opacity: 0.65;
-}
-
-.erat-metric-card:hover {
-    box-shadow: var(--erat-shadow-hover);
-    transform: translateY(-0.125rem);
-}
-
-.erat-metric-card .h1 {
-    margin-top: 0.5rem;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    letter-spacing: -0.04em;
-}
-
-.erat-status-banner {
-    border-left: 0.25rem solid var(--tblr-primary);
-}
-
-.erat-app .btn,
-.erat-guest .btn {
-    min-height: 2.375rem;
-    border-radius: 0.55rem;
-    font-weight: 600;
-}
-
-.erat-app .btn-sm,
-.erat-guest .btn-sm {
-    min-height: 2rem;
-}
-
-.erat-app .form-control,
-.erat-app .form-select,
-.erat-guest .form-control,
-.erat-guest .form-select {
-    min-height: 2.625rem;
-    border-radius: 0.55rem;
-}
-
-.erat-app textarea.form-control,
-.erat-guest textarea.form-control {
-    min-height: auto;
-}
-
-.erat-app .form-control:focus,
-.erat-app .form-select:focus,
-.erat-guest .form-control:focus,
-.erat-guest .form-select:focus {
-    border-color: rgba(var(--tblr-primary-rgb), 0.65);
-    box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.12);
-}
-
-.erat-app .form-label,
-.erat-guest .form-label {
-    margin-bottom: 0.4rem;
-    font-weight: 600;
-}
-
-.erat-app .table > :not(caption) > * > * {
-    padding-block: 0.8rem;
-}
-
-.erat-app .table thead th {
-    color: var(--tblr-secondary-color);
-    background: var(--tblr-bg-surface-secondary);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.045em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.erat-app .table tbody tr:last-child > * {
-    border-bottom-width: 0;
-}
-
-.erat-app .table tbody tr:hover > * {
-    background-color: rgba(var(--tblr-primary-rgb), 0.025);
-}
-
-.erat-app .alert,
-.erat-guest .alert {
-    border-radius: 0.65rem;
-}
-
-.erat-app .badge {
-    padding: 0.38rem 0.55rem;
-    border-radius: 999px;
-    font-weight: 650;
-}
-
-.erat-app .modal-content {
-    border: 0;
-    border-radius: 1rem;
-    box-shadow: 0 1.5rem 4rem rgba(15, 23, 42, 0.22);
-}
-
-.erat-app .datagrid-title {
-    color: var(--tblr-secondary-color);
-    font-size: 0.6875rem;
-    letter-spacing: 0.035em;
-    text-transform: uppercase;
-}
-
-.erat-guest:not(.erat-quorum-page) {
-    background:
-        radial-gradient(circle at 12% 10%, rgba(var(--tblr-primary-rgb), 0.14), transparent 24rem),
-        radial-gradient(circle at 88% 90%, rgba(112, 72, 232, 0.08), transparent 22rem),
-        var(--tblr-bg-surface-secondary);
-}
-
-.erat-auth-card {
-    overflow: hidden;
-    border-top: 0.25rem solid var(--tblr-primary) !important;
-    box-shadow: 0 1.25rem 3rem rgba(30, 41, 59, 0.11) !important;
-}
-
-.erat-login-mark {
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 1rem;
-    background: linear-gradient(135deg, #4263eb, #364fc7);
-    box-shadow: 0 0.75rem 1.5rem rgba(var(--tblr-primary-rgb), 0.25);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 .erat-settings-nav {
@@ -363,29 +128,6 @@ body.erat-guest {
     display: none;
 }
 
-[data-bs-theme="dark"] .erat-app .navbar-vertical .navbar-nav .nav-item.active > .nav-link,
-[data-bs-theme="dark"] .erat-page-header .page-pretitle {
-    color: #91a7ff;
-}
-
-[data-bs-theme="dark"] .erat-app .btn-outline-primary,
-[data-bs-theme="dark"] .erat-guest .btn-outline-primary {
-    border-color: #748ffc;
-    color: #91a7ff;
-}
-
-[data-bs-theme="dark"] .erat-app .btn-outline-primary:hover,
-[data-bs-theme="dark"] .erat-guest .btn-outline-primary:hover {
-    border-color: #4263eb;
-    color: #fff;
-    background: #4263eb;
-}
-
-[data-bs-theme="dark"] .erat-app .alert-info,
-[data-bs-theme="dark"] .erat-guest .alert-info {
-    color: #74c0fc;
-}
-
 /* Header mobile: logo aplikasi di kiri, aksi tema/pengguna di kanan. */
 @media (max-width: 991.98px) {
     .erat-app .navbar-vertical > .container-fluid {
@@ -401,13 +143,20 @@ body.erat-guest {
 
     .erat-app .navbar-vertical > .container-fluid > .navbar-brand {
         margin-inline: 0;
-        border-bottom: 0;
     }
 }
 
-/* Halaman Scanner dipakai dari HP: area kamera penuh lebar, target sentuh besar. */
+/* ===== Scanner: kamera, wizard presensi, dan bottom sheet ===== */
+
+/* Pustaka QR mengunci lebar video dalam piksel saat kamera dinyalakan. */
 .erat-qr-reader {
     max-width: 20rem;
+}
+
+.erat-qr-reader video {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
 }
 
 /* Bingkai pemindai: hanya video kamera bersudut membulat, tanpa hiasan di atasnya. */
@@ -420,851 +169,126 @@ body.erat-guest {
     max-width: none;
 }
 
-/* Alur presensi Scanner: satu layar per tahap, mengikuti pola aplikasi mobile. */
+.erat-camera-card {
+    overflow: hidden;
+    background: var(--tblr-bg-surface);
+    border-radius: var(--tblr-border-radius-lg);
+}
+
+.erat-camera-stage .erat-viewfinder {
+    width: 100%;
+    max-width: none;
+}
+
+.erat-camera-actions {
+    padding: 0.875rem;
+    background: var(--tblr-bg-surface);
+}
+
+/* Alur presensi Scanner: satu layar per tahap. */
 .erat-flow {
     max-width: 34rem;
 }
 
-/* Halaman pindai di HP: judul halaman tidak perlu karena wizard sudah punya bilah tahap. */
-@media (max-width: 991.98px) {
-    .erat-halaman-scan .erat-page-header {
-        display: none;
-    }
-
-    .erat-halaman-scan .page-body {
-        padding-top: 0.5rem;
-    }
+.erat-flow-screen {
+    padding: 1rem;
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: var(--tblr-border-radius-lg);
 }
 
-/* ===== Dashboard Scanner: mengikuti referensi aplikasi mobile Material 3. ===== */
-.erat-m3 {
-    --m3-primary: #0061a4;
-    --m3-primary-container: #d1e4ff;
-    --m3-on-primary-container: #001d36;
-    --m3-surface: #fdfbff;
-    --m3-surface-low: #f3f2f8;
-    --m3-on-surface: #1a1c1e;
-    --m3-on-surface-variant: #43474e;
-    --m3-outline-variant: #c3c7cf;
-    max-width: 28rem;
-    color: var(--m3-on-surface);
-}
-
-[data-bs-theme="dark"] .erat-m3 {
-    --m3-primary: #9ccaff;
-    --m3-primary-container: #00497d;
-    --m3-on-primary-container: #d1e4ff;
-    --m3-surface: #111418;
-    --m3-surface-low: #1a1e23;
-    --m3-on-surface: #e3e2e6;
-    --m3-on-surface-variant: #c3c7cf;
-    --m3-outline-variant: #43474e;
-}
-
-.erat-m3-sapa {
+.erat-flow-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
     margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--tblr-border-color-translucent);
 }
 
-.erat-m3-sapa > div {
-    min-width: 0;
-}
-
-.erat-m3-tanggal {
-    margin: 0;
-    color: var(--m3-on-surface-variant);
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.erat-m3-halo {
-    margin: 0.125rem 0 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-}
-
-.erat-m3-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-top: 0.375rem;
-    padding: 0.125rem 0.5rem;
-    color: var(--m3-primary);
-    background: color-mix(in srgb, var(--m3-primary-container) 50%, transparent);
-    border-radius: 0.375rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-}
-
-.erat-m3-info {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    color: var(--m3-on-surface);
-    background: var(--m3-surface-low);
-    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 40%, transparent);
-    border-radius: 1rem;
-    text-decoration: none;
-}
-
-.erat-m3-info:hover {
-    color: var(--m3-on-surface);
-    background: var(--m3-surface);
-}
-
-.erat-m3-info-ikon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    color: var(--m3-on-primary-container);
-    background: var(--m3-primary-container);
-    border-radius: 50%;
-    font-size: 1.125rem;
-}
-
-.erat-m3-info-teks {
+/* Bingkai foto 3:4 portrait: isi pratinjau sama persis dengan hasil foto. */
+.erat-photo-box {
+    position: relative;
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
-}
-
-.erat-m3-info-label {
-    color: var(--m3-on-surface-variant);
-    font-size: 0.625rem;
-}
-
-.erat-m3-info-nilai {
-    font-size: 0.8125rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.erat-m3-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 1.25rem;
-    color: #fff;
-    background: linear-gradient(135deg, #004b87 0%, #002a54 100%);
-    border-radius: 1.5rem;
-    box-shadow: 0 0.5rem 1.25rem rgba(0, 42, 84, 0.25);
-}
-
-.erat-m3-orb {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.erat-m3-orb-a {
-    top: -2rem;
-    right: -2rem;
-    width: 8rem;
-    height: 8rem;
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.erat-m3-orb-b {
-    bottom: -2.5rem;
-    left: -1.5rem;
-    width: 7rem;
-    height: 7rem;
-    background: rgba(147, 197, 253, 0.1);
-}
-
-.erat-m3-hero > :not(.erat-m3-orb) {
-    position: relative;
-    z-index: 1;
-}
-
-.erat-m3-hero-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.erat-m3-hero-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #bfdbfe;
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.erat-m3-status {
-    flex: 0 0 auto;
-    padding: 0.125rem 0.625rem;
-    border: 1px solid transparent;
-    border-radius: 99rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.erat-m3-status.is-live {
-    color: #dcfce7;
-    background: rgba(74, 222, 128, 0.25);
-    border-color: rgba(134, 239, 172, 0.3);
-}
-
-.erat-m3-status.is-done {
-    color: #dbeafe;
-    background: rgba(96, 165, 250, 0.25);
-    border-color: rgba(147, 197, 253, 0.3);
-}
-
-.erat-m3-status.is-off {
-    color: #fee2e2;
-    background: rgba(248, 113, 113, 0.25);
-    border-color: rgba(252, 165, 165, 0.3);
-}
-
-.erat-m3-status.is-wait {
-    color: #fef3c7;
-    background: rgba(251, 191, 36, 0.22);
-    border-color: rgba(253, 230, 138, 0.3);
-}
-
-.erat-m3-hero-utama {
-    margin-bottom: 1rem;
-}
-
-.erat-m3-hero-ket {
-    margin: 0 0 0.25rem;
-    color: rgba(219, 234, 254, 0.9);
-    font-size: 0.6875rem;
-}
-
-.erat-m3-hero-angka {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-}
-
-.erat-m3-hero-besar {
-    font-size: 2.25rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-}
-
-.erat-m3-hero-target {
-    color: #bfdbfe;
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-.erat-m3-bar {
-    overflow: hidden;
-    height: 0.5rem;
-    margin-top: 0.75rem;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 99rem;
-}
-
-.erat-m3-bar-isi {
-    height: 100%;
-    background: #4ade80;
-    border-radius: 99rem;
-    transition: width 0.3s ease;
-}
-
-.erat-m3-hero-persen {
-    margin: 0.375rem 0 0;
-    color: #bfdbfe;
-    font-size: 0.625rem;
-    text-align: right;
-}
-
-.erat-m3-hero-meta {
-    margin-bottom: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    font-size: 0.6875rem;
-    line-height: 1.5;
-}
-
-.erat-m3-hero-meta p {
-    margin: 0;
-}
-
-.erat-m3-hero-meta p + p {
-    color: #bfdbfe;
-}
-
-.erat-m3-cta {
-    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.75rem 1rem;
-    color: var(--m3-on-primary-container);
-    background: var(--m3-primary-container);
-    border: 0;
-    border-radius: 1rem;
-    box-shadow: 0 0.125rem 0.5rem rgba(0, 29, 54, 0.25);
-    font-size: 0.875rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.12s ease;
-}
-
-.erat-m3-cta:hover {
-    color: var(--m3-on-primary-container);
-    transform: scale(0.99);
-}
-
-.erat-m3-cta .ti {
-    font-size: 1.25rem;
-}
-
-.erat-m3-cta.is-mati {
-    cursor: not-allowed;
-    opacity: 0.7;
-    transform: none;
-}
-
-.erat-m3-notif {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid var(--m3-outline-variant);
-    border-radius: 1rem;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    text-decoration: none;
-}
-
-.erat-m3-notif .ti {
-    flex: 0 0 auto;
-    margin-top: 0.0625rem;
-    font-size: 1rem;
-}
-
-.erat-m3-notif.is-netral {
-    color: var(--m3-on-surface-variant);
-    background: var(--m3-surface-low);
-}
-
-.erat-m3-notif.is-warning {
-    color: #92400e;
-    background: #fef3c7;
-    border-color: #fcd34d;
-}
-
-[data-bs-theme="dark"] .erat-m3-notif.is-warning {
-    color: #fde68a;
-    background: rgba(120, 53, 15, 0.35);
-    border-color: rgba(252, 211, 77, 0.4);
-}
-
-.erat-m3-card {
-    margin-top: 1rem;
-    padding: 1rem;
-    background: var(--m3-surface-low);
-    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 40%, transparent);
-    border-radius: 1.375rem;
-}
-
-.erat-m3-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.erat-m3-card-head h3 {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-
-.erat-m3-card-head span {
-    color: var(--m3-primary);
-    font-size: 0.6875rem;
-    font-weight: 500;
-}
-
-.erat-m3-cats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.625rem;
-}
-
-.erat-m3-cat {
-    padding: 0.75rem;
-    text-align: center;
-    background: var(--m3-surface);
-    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 30%, transparent);
-    border-radius: 1rem;
-}
-
-.erat-m3-cat-ikon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    margin-bottom: 0.375rem;
-    border-radius: 50%;
-    font-size: 1.125rem;
-}
-
-.erat-m3-cat-ikon.is-biru {
-    color: #1d4ed8;
-    background: #dbeafe;
-}
-
-.erat-m3-cat-ikon.is-indigo {
-    color: #4338ca;
-    background: #e0e7ff;
-}
-
-.erat-m3-cat-ikon.is-oranye {
-    color: #c2410c;
-    background: #ffedd5;
-}
-
-[data-bs-theme="dark"] .erat-m3-cat-ikon.is-biru {
-    color: #bfdbfe;
-    background: rgba(29, 78, 216, 0.35);
-}
-
-[data-bs-theme="dark"] .erat-m3-cat-ikon.is-indigo {
-    color: #c7d2fe;
-    background: rgba(67, 56, 202, 0.35);
-}
-
-[data-bs-theme="dark"] .erat-m3-cat-ikon.is-oranye {
-    color: #fed7aa;
-    background: rgba(194, 65, 12, 0.35);
-}
-
-.erat-m3-cat-angka {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.erat-m3-cat-label {
-    margin: 0.25rem 0 0;
-    color: var(--m3-on-surface-variant);
-    font-size: 0.625rem;
-    line-height: 1.25;
-}
-
-.erat-m3-log {
-    margin-top: 1rem;
-}
-
-.erat-m3-log-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.625rem;
-    padding-inline: 0.25rem;
-}
-
-.erat-m3-log-head h3 {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-
-.erat-m3-log-head span {
-    color: var(--m3-primary);
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.erat-m3-log-list {
-    display: grid;
-    gap: 0.625rem;
-}
-
-.erat-m3-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.625rem;
-    padding: 0.75rem;
-    background: var(--m3-surface-low);
-    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 30%, transparent);
-    border-radius: 1.25rem;
-}
-
-.erat-m3-row-kiri {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-}
-
-.erat-m3-row-kiri > div {
-    min-width: 0;
-}
-
-.erat-m3-row-ikon {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    color: #3b82f6;
-    background: var(--m3-surface);
-    border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 20%, transparent);
-    border-radius: 50%;
-    box-shadow: 0 0.0625rem 0.25rem rgba(15, 23, 42, 0.08);
-    font-size: 1.25rem;
-}
-
-.erat-m3-row-ikon.is-oranye {
-    color: #f59e0b;
-}
-
-.erat-m3-row-nama {
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
-.erat-m3-row-sub {
-    margin: 0.125rem 0 0;
-    color: var(--m3-on-surface-variant);
-    font-size: 0.625rem;
-}
-
-.erat-m3-row-kanan {
-    flex: 0 0 auto;
-    text-align: right;
-}
-
-.erat-m3-row-jam {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-
-.erat-m3-row-badge {
-    display: inline-block;
-    margin-top: 0.125rem;
-    padding: 0.125rem 0.5rem;
-    color: #1d4ed8;
-    background: #dbeafe;
-    border-radius: 0.25rem;
-    font-size: 0.5625rem;
-    font-weight: 700;
-}
-
-.erat-m3-row-badge.is-oranye {
-    color: #92400e;
-    background: #fef3c7;
-}
-
-[data-bs-theme="dark"] .erat-m3-row-badge {
-    color: #bfdbfe;
-    background: rgba(29, 78, 216, 0.35);
-}
-
-[data-bs-theme="dark"] .erat-m3-row-badge.is-oranye {
-    color: #fde68a;
-    background: rgba(146, 64, 14, 0.4);
-}
-
-.erat-m3-kosong {
-    padding: 1.5rem 1rem;
-    color: var(--m3-on-surface-variant);
-    text-align: center;
-    background: var(--m3-surface-low);
-    border: 1px dashed var(--m3-outline-variant);
-    border-radius: 1.25rem;
-    font-size: 0.75rem;
-}
-
-.erat-m3-kosong .ti {
-    font-size: 1.5rem;
-    opacity: 0.6;
-}
-
-.erat-m3-kosong p {
-    margin: 0.25rem 0 0;
-}
-
-/* Kas Saya: kartu saldo ala mobile banking, mengikuti referensi. */
-.erat-m3-saldo {
-    position: relative;
-    overflow: hidden;
-    padding: 1.25rem;
-    color: #fff;
-    background: linear-gradient(45deg, #134e4a 0%, #0f766e 50%, #115e59 100%);
-    border-radius: 1.5rem;
-    box-shadow: 0 0.5rem 1.25rem rgba(15, 118, 110, 0.25);
-}
-
-.erat-m3-saldo-air {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    color: #fff;
-    opacity: 0.1;
-    font-size: 8rem;
-    line-height: 1;
-    pointer-events: none;
-}
-
-.erat-m3-saldo-top {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-}
-
-.erat-m3-saldo .erat-m3-status {
-    color: #ecfdf5;
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.25);
-}
-
-.erat-m3-saldo-label {
-    margin: 0;
-    color: #99f6e4;
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-.erat-m3-saldo-sub {
-    margin: 0.125rem 0 0;
-    color: rgba(153, 246, 228, 0.75);
-    font-size: 0.6875rem;
-}
-
-.erat-m3-saldo-utama {
-    position: relative;
-    z-index: 1;
-    margin: 1rem 0;
-}
-
-.erat-m3-saldo-ket {
-    margin: 0;
-    color: #ccfbf1;
-    font-size: 0.6875rem;
-}
-
-.erat-m3-saldo-angka {
-    margin: 0.125rem 0 0;
-    font-size: 1.875rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-}
-
-.erat-m3-saldo-info {
-    display: flex;
-    gap: 0.375rem;
-    margin: 0.375rem 0 0;
-    color: #a7f3d0;
-    font-size: 0.6875rem;
-    line-height: 1.4;
-}
-
-.erat-m3-saldo-info .ti {
-    flex: 0 0 auto;
-    margin-top: 0.0625rem;
-}
-
-.erat-m3-saldo-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.erat-m3-saldo-grid p {
-    margin: 0;
-}
-
-.erat-m3-saldo-grid p:first-child {
-    color: #99f6e4;
-    font-size: 0.625rem;
-}
-
-.erat-m3-saldo-grid p:last-child {
-    margin-top: 0.125rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.erat-m3-rincian {
-    display: grid;
-    gap: 0.5rem;
-}
-
-.erat-m3-rincian div {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-}
-
-.erat-m3-rincian span {
-    color: var(--m3-on-surface-variant);
-}
-
-.erat-m3-rincian b {
-    font-weight: 600;
-    text-align: right;
-}
-
-.erat-m3-rincian-catatan {
-    margin: 0.75rem 0 0;
-    color: var(--m3-on-surface-variant);
-    font-size: 0.625rem;
-    line-height: 1.5;
-}
-
-.erat-m3-row-ikon.is-hijau {
-    color: #0f766e;
-}
-
-[data-bs-theme="dark"] .erat-m3-row-ikon.is-hijau {
-    color: #5eead4;
-}
-
-/* Daftar pembayaran Kas Saya: tabel bergulir untuk data banyak. */
-.erat-m3-tabel tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.erat-m3-tabel th {
-    color: var(--m3-on-surface-variant);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.erat-m3-tabel td {
-    font-size: 0.75rem;
-    white-space: nowrap;
-}
-
-.erat-m3-tabel td:first-child {
-    white-space: normal;
-}
-
-.erat-m3-paginasi {
-    margin-top: 0.75rem;
-}
-
-.erat-m3-paginasi .pagination {
-    flex-wrap: wrap;
     gap: 0.25rem;
+    width: 100%;
+    max-width: 21rem;
+    margin-inline: auto;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    color: var(--tblr-secondary-color);
+    background: var(--tblr-bg-surface-secondary);
+    border-radius: var(--tblr-border-radius-lg);
 }
 
-.erat-m3-notif p {
-    margin: 0;
+.erat-photo-preview,
+.erat-photo-hasil {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-.erat-m3-notif form {
-    margin-top: 0.5rem;
+.erat-photo-hint {
+    position: relative;
+    z-index: 1;
+    padding: 0.375rem 0.75rem;
+    border-radius: 99rem;
+    background: rgba(15, 23, 42, 0.55);
+    color: #e2e8f0;
+    font-size: 0.75rem;
 }
 
-.erat-m3-cta.is-kuning {
-    margin-top: 0;
-    color: #1f2937;
-    background: #f59e0b;
-    box-shadow: none;
+.erat-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    margin-inline: auto;
+    border-radius: 50%;
+    background: var(--tblr-primary);
+    color: #fff;
+    font-size: 2.5rem;
+    box-shadow: 0 0 0 0.5rem rgba(var(--tblr-primary-rgb), 0.12);
 }
 
-/* Halaman Scanner dipakai dari HP: judul halaman diganti sapaan dashboard. */
-@media (max-width: 991.98px) {
-    .erat-halaman-m3 .erat-page-header {
-        display: none;
-    }
-
-    .erat-halaman-m3 .page-body {
-        padding-top: 0.75rem;
-    }
+.erat-ticket {
+    position: relative;
+    padding: 1.25rem;
+    overflow: hidden;
+    background: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: var(--tblr-border-radius-lg);
 }
 
-/* Desktop: kolom ramping HP dibuka menjadi dua kolom agar layar lebar terpakai. */
-@media (min-width: 992px) {
-    .erat-halaman-m3 .erat-m3 {
-        max-width: 72rem;
-    }
+.erat-ticket::before,
+.erat-ticket::after {
+    content: "";
+    position: absolute;
+    top: 3.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: var(--tblr-bg-surface-secondary);
+    border: 1px solid var(--tblr-border-color-translucent);
+    border-radius: 50%;
+}
 
-    .erat-m3-dash,
-    .erat-m3-kas {
-        display: grid;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: 1rem;
-        align-items: start;
-    }
+.erat-ticket::before {
+    left: -0.85rem;
+}
 
-    /* Jarak antar kartu diatur gap, bukan margin milik tiap komponen. */
-    .erat-m3-dash > *,
-    .erat-m3-kas > * {
-        margin: 0;
-    }
+.erat-ticket::after {
+    right: -0.85rem;
+}
 
-    .erat-m3-dash > .erat-m3-sapa,
-    .erat-m3-dash > .erat-m3-notif,
-    .erat-m3-dash > .erat-m3-log,
-    .erat-m3-kas > .erat-m3-notif,
-    .erat-m3-kas > .erat-m3-log {
-        grid-column: 1 / -1;
-    }
-
-    /* Dashboard: kuorum di kiri, kategori kehadiran di kanan baris yang sama. */
-    .erat-m3-dash > .erat-m3-hero {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .erat-m3-dash > .erat-m3-card {
-        grid-column: 2;
-        grid-row: 2;
-    }
-
-    /* Kas Saya: kartu saldo di kiri, rincian kas di kanan. */
-    .erat-m3-kas > .erat-m3-saldo {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .erat-m3-kas > .erat-m3-card {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    /* Di layar lebar daftar registrasi dibaca dua kolom sekaligus. */
-    .erat-m3-dash .erat-m3-log-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+.erat-ticket-cut {
+    margin: 0.875rem -1.25rem 0.75rem;
+    border-top: 2px dashed var(--tblr-border-color);
 }
 
 .erat-mode-switch {
@@ -1289,7 +313,7 @@ body.erat-guest {
     overflow-y: auto;
     padding: 0.25rem;
     background: var(--tblr-bg-surface-secondary);
-    border-radius: 0.75rem;
+    border-radius: var(--tblr-border-radius-md);
 }
 
 .erat-nba-item {
@@ -1302,7 +326,7 @@ body.erat-guest {
     color: inherit;
     background: var(--tblr-bg-surface);
     border: 1px solid transparent;
-    border-radius: 0.5rem;
+    border-radius: var(--tblr-border-radius-sm);
 }
 
 .erat-nba-item:hover,
@@ -1336,30 +360,6 @@ body.erat-guest {
     background: var(--tblr-bg-surface-secondary);
     border-radius: 99rem;
     font-size: 0.6875rem;
-}
-
-.erat-camera-card {
-    overflow: hidden;
-    background: var(--tblr-bg-surface);
-    border-radius: 1.5rem;
-}
-
-/* Video kamera selalu mengisi lebar kartu, juga setelah layar berubah ukuran.
-   Pustaka QR mengunci lebar video dalam piksel saat kamera dinyalakan. */
-.erat-camera-stage .erat-viewfinder {
-    width: 100%;
-    max-width: none;
-}
-
-.erat-qr-reader video {
-    display: block;
-    width: 100% !important;
-    height: auto !important;
-}
-
-.erat-camera-actions {
-    padding: 0.875rem;
-    background: var(--tblr-bg-surface);
 }
 
 /* Bottom sheet verifikasi data anggota. */
@@ -1404,7 +404,7 @@ body.erat-guest {
     justify-content: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 0.9rem;
+    border-radius: var(--tblr-border-radius-lg);
     background: rgba(var(--tblr-primary-rgb), 0.12);
     color: var(--tblr-primary);
     font-size: 1.5rem;
@@ -1414,167 +414,26 @@ body.erat-guest {
     padding: 0.75rem 1rem;
     background: var(--tblr-bg-surface-secondary);
     border: 1px solid var(--tblr-border-color-translucent);
-    border-radius: 1rem;
+    border-radius: var(--tblr-border-radius-md);
     font-size: 0.8125rem;
 }
 
-/* Layar foto/TTE dan resi. */
-.erat-flow-screen {
-    padding: 1rem;
-    background: var(--tblr-bg-surface);
-    border: 1px solid var(--tblr-border-color-translucent);
-    border-radius: 1.5rem;
-    box-shadow: var(--erat-shadow);
-}
-
-.erat-flow-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--tblr-border-color-translucent);
-}
-
-/* Bingkai foto 3:4 portrait: isi pratinjau sama persis dengan hasil foto. */
-.erat-photo-box {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    width: 100%;
-    max-width: 21rem;
-    margin-inline: auto;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    color: var(--tblr-secondary-color);
-    background: var(--tblr-bg-surface-secondary);
-    border-radius: 1.25rem;
-}
-
-.erat-photo-preview,
-.erat-photo-hasil {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.erat-photo-hint {
-    position: relative;
-    z-index: 1;
-    padding: 0.375rem 0.75rem;
-    border-radius: 99rem;
-    background: rgba(15, 23, 42, 0.55);
-    color: #e2e8f0;
-    font-size: 0.75rem;
-}
-
-.erat-success-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 5rem;
-    height: 5rem;
-    margin-inline: auto;
-    border-radius: 50%;
-    background: var(--tblr-primary);
-    color: #fff;
-    font-size: 2.5rem;
-    box-shadow: 0 0 0 0.5rem rgba(var(--tblr-primary-rgb), 0.12);
-}
-
-.erat-ticket {
-    position: relative;
-    padding: 1.25rem;
-    overflow: hidden;
-    background: var(--tblr-bg-surface);
-    border: 1px solid var(--tblr-border-color-translucent);
-    border-radius: 1.25rem;
-    box-shadow: var(--erat-shadow);
-}
-
-.erat-ticket::before,
-.erat-ticket::after {
-    content: "";
-    position: absolute;
-    top: 3.5rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    background: var(--tblr-bg-surface-secondary);
-    border: 1px solid var(--tblr-border-color-translucent);
-    border-radius: 50%;
-}
-
-.erat-ticket::before {
-    left: -0.85rem;
-}
-
-.erat-ticket::after {
-    right: -0.85rem;
-}
-
-.erat-ticket-cut {
-    margin: 0.875rem -1.25rem 0.75rem;
-    border-top: 2px dashed var(--tblr-border-color);
+/* Halaman pindai di HP: judul halaman tidak perlu karena wizard sudah punya bilah tahap. */
+@media (max-width: 991.98px) {
+    .erat-halaman-scan .page-header {
+        display: none;
+    }
 }
 
 @media (max-width: 767.98px) {
-    .erat-sidebar-brand {
-        min-height: auto;
-        padding-block: 0.625rem;
-        border-bottom: 0;
-    }
-
     .erat-brand-subtitle {
         display: none !important;
-    }
-
-    .erat-app .navbar-vertical .navbar-collapse {
-        max-height: calc(100vh - 4rem);
-        padding-bottom: 1rem;
-        overflow-y: auto;
-    }
-
-    .erat-topbar {
-        min-height: 3.75rem;
-    }
-
-    .erat-page-header {
-        padding-top: 1rem;
-        padding-bottom: 0.25rem;
-    }
-
-    .erat-app .page-body {
-        padding-top: 0.75rem;
     }
 
     /* Cegah iOS memperbesar halaman saat input difokuskan. */
     .erat-app .form-control,
     .erat-app .form-select {
         font-size: 1rem;
-    }
-
-    .erat-page-header .btn-list {
-        width: 100%;
-        margin-top: 0.5rem;
-    }
-
-    .erat-page-header .btn-list > .btn,
-    .erat-page-header .btn-list > form,
-    .erat-page-header .btn-list > form > .btn {
-        flex: 1 1 auto;
-    }
-
-    .erat-app .card-header {
-        min-height: 3.5rem;
-    }
-
-    .erat-app .table > :not(caption) > * > * {
-        padding-block: 0.7rem;
     }
 
     .erat-qr-reader {
@@ -1670,25 +529,6 @@ body.erat-guest {
 }
 
 @media (max-width: 991.98px) {
-    /* HP/tablet: judul halaman dilewati agar isi langsung terlihat; menu ada di bawah. */
-    .erat-page-header {
-        display: none;
-    }
-
-    /* Tombol aksi halaman (Tambah, Cetak, ...) tetap tampil tanpa judul. */
-    .erat-page-header:has(.btn-list) {
-        display: block;
-        padding-block: 0.75rem 0;
-    }
-
-    .erat-page-header:has(.btn-list) .row > .col:first-child {
-        display: none;
-    }
-
-    .erat-page-header:has(.btn-list) .btn-list {
-        margin-top: 0;
-    }
-
     body.erat-app {
         padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
     }
