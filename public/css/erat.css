@@ -132,15 +132,6 @@ html {
     display: none;
 }
 
-/* ===== Shell aplikasi: sidebar vertical floating ===== */
-
-@media (max-width: 991.98px) {
-    /* Seluruh menu ada di bottom bar, jadi tombol menu tidak ditampilkan. */
-    .erat-app .navbar-vertical > .container-fluid > .navbar-toggler {
-        display: none;
-    }
-}
-
 /* ===== Scanner: kamera, wizard presensi, dan bottom sheet ===== */
 
 /* Pustaka QR mengunci lebar video dalam piksel saat kamera dinyalakan. */
@@ -448,84 +439,6 @@ html {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-    }
-}
-
-/* Bottom Navigation Bar: seluruh menu role ada di bawah pada HP/tablet. */
-.erat-bottom-nav {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 1030;
-    background: var(--tblr-bg-surface);
-    border-top: 1px solid var(--tblr-border-color-translucent);
-    box-shadow: 0 -0.25rem 1rem rgba(30, 41, 59, 0.08);
-    padding-bottom: env(safe-area-inset-bottom);
-}
-
-.erat-bottom-nav-scroll {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-}
-
-.erat-bottom-nav-scroll::-webkit-scrollbar {
-    display: none;
-}
-
-.erat-bottom-nav-item {
-    flex: 1 1 0;
-    min-width: 3.75rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.125rem;
-    padding: 0.375rem 0.25rem 0.3rem;
-    color: var(--tblr-secondary-color);
-    font-size: 0.6875rem;
-    line-height: 1.15;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.erat-bottom-nav-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 1.75rem;
-    border-radius: 99rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.erat-bottom-nav-icon .ti {
-    font-size: 1.25rem;
-}
-
-.erat-bottom-nav-label {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.erat-bottom-nav-item.active {
-    color: var(--tblr-primary);
-    font-weight: 600;
-}
-
-.erat-bottom-nav-item.active .erat-bottom-nav-icon {
-    background: rgba(var(--tblr-primary-rgb), 0.12);
-}
-
-.erat-bottom-nav-item:active .erat-bottom-nav-icon {
-    background: rgba(var(--tblr-primary-rgb), 0.2);
-}
-
-@media (max-width: 991.98px) {
-    body.erat-app {
-        padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
     }
 }
 

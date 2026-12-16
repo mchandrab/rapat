@@ -43,17 +43,17 @@ class RoleAccessTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
     }
 
-    public function test_menu_bawah_scanner_berisi_empat_menu_utama_berurutan(): void
+    public function test_sidebar_scanner_berisi_empat_menu_utama_berurutan(): void
     {
         $scanner = User::factory()->create(['role' => 'scanner']);
 
         $html = $this->actingAs($scanner)->get(route('dashboard'))->assertOk()->getContent();
-        $nav = substr($html, (int) strpos($html, 'class="erat-bottom-nav '));
+        $nav = substr($html, (int) strpos($html, 'id="sidebar-menu"'));
 
         $posisi = [];
         foreach (['Dashboard', 'Kas Saya', 'Scan QR', 'Akun'] as $label) {
-            $posisi[$label] = strpos($nav, '<span class="erat-bottom-nav-label">'.$label.'</span>');
-            $this->assertNotFalse($posisi[$label], "Menu {$label} tidak ada di bottom nav.");
+            $posisi[$label] = strpos($nav, '<span class="nav-link-title">'.$label.'</span>');
+            $this->assertNotFalse($posisi[$label], "Menu {$label} tidak ada di sidebar.");
         }
 
         $urut = $posisi;
@@ -62,23 +62,21 @@ class RoleAccessTest extends TestCase
     }
 
     #[DataProvider('halamanPerRole')]
-    public function test_menu_bawah_memuat_seluruh_menu_role(string $role, array $diizinkan, array $ditolak): void
+    public function test_sidebar_memuat_seluruh_menu_role(string $role, array $diizinkan, array $ditolak): void
     {
         $user = User::factory()->create(['role' => $role]);
 
         $response = $this->actingAs($user)->get(route('dashboard'))->assertOk();
-        $response->assertSeeHtml('class="erat-bottom-nav d-lg-none d-print-none"');
+        $response->assertSeeHtml('id="sidebar-menu"');
+        $response->assertDontSeeHtml('erat-bottom-nav');
 
         $html = $response->getContent();
-        $nav = substr($html, (int) strpos($html, 'class="erat-bottom-nav '));
+        $nav = substr($html, (int) strpos($html, 'id="sidebar-menu"'));
 
         foreach (config('menu.'.$role) as $grup) {
+            $this->assertStringContainsString(e($grup['label']), $nav);
             foreach ($grup['items'] as $item) {
-                // Submenu rinci tidak masuk bottom nav (hanya di sidebar).
-                if (isset($item['params'])) {
-                    continue;
-                }
-                $this->assertStringContainsString(route($item['route']), $nav);
+                $this->assertStringContainsString(route($item['route'], $item['params'] ?? []), $nav);
                 $this->assertStringContainsString(e($item['label']), $nav);
             }
         }

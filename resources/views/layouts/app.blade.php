@@ -123,20 +123,6 @@
     </div>
 </div>
 
-@php($menuBawah = collect(config('menu.'.auth()->user()->role, []))->flatMap(fn ($grup) => $grup['items'])->reject(fn ($item) => isset($item['params'])))
-<nav class="erat-bottom-nav d-lg-none d-print-none" aria-label="Menu utama">
-    <div class="erat-bottom-nav-scroll">
-        @foreach ($menuBawah as $item)
-            @php($bawahActive = request()->routeIs(...($item['active'] ?? [$item['route']])))
-            <a href="{{ route($item['route']) }}" class="erat-bottom-nav-item {{ $bawahActive ? 'active' : '' }}"
-               title="{{ $item['label'] }}" @if ($bawahActive) aria-current="page" @endif>
-                <span class="erat-bottom-nav-icon"><i class="ti ti-{{ $item['icon'] }}" aria-hidden="true"></i></span>
-                <span class="erat-bottom-nav-label">{{ $item['label'] }}</span>
-            </a>
-        @endforeach
-    </div>
-</nav>
-
 <script src="{{ asset('vendor/tabler/tabler.min.js') }}?v={{ filemtime(public_path('vendor/tabler/tabler.min.js')) }}"></script>
 <script src="{{ asset('js/theme.js') }}?v={{ filemtime(public_path('js/theme.js')) }}"></script>
 </body>

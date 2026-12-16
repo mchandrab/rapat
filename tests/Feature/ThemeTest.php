@@ -81,6 +81,18 @@ class ThemeTest extends TestCase
         $this->assertStringContainsString('class="form-check-input" type="checkbox" data-theme-toggle', $html);
     }
 
+    public function test_tombol_menu_mobile_membuka_sidebar_tanpa_bottom_nav(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $html = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="navbar-toggler"', $html);
+        $this->assertStringContainsString('data-bs-target="#sidebar-menu"', $html);
+        $this->assertStringContainsString('aria-controls="sidebar-menu"', $html);
+        $this->assertStringNotContainsString('erat-bottom-nav', $html);
+    }
+
     public function test_font_inter_lokal_tersedia(): void
     {
         $this->assertFileExists(public_path('vendor/inter/InterVariable.woff2'));

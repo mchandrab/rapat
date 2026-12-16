@@ -43,7 +43,7 @@ Informasi jadwal, status, dan kriteria kelayakan tersedia baca-saja di Dashboard
 
 ## Scanner
 
-Pada HP, semua menu Scanner berada di **Bottom Navigation Bar**: **Dashboard**, **Kas Saya**, **Scan QR**, dan **Akun**. Setiap menu membuka halamannya sendiri; **Kas Saya** menampilkan kas dan riwayat pembayaran, sedangkan pemindaian dilakukan di **Scan QR**.
+Pada HP, semua menu Scanner dibuka lewat tombol hamburger di header yang menampilkan sidebar: **Dashboard**, **Kas Saya**, **Scan QR**, dan **Akun**. Setiap menu membuka halamannya sendiri; **Kas Saya** menampilkan kas dan riwayat pembayaran, sedangkan pemindaian dilakukan di **Scan QR**.
 
 1. Buka **Scan QR** di HP. Berikan izin kamera satu kali; kamera yang sama tetap aktif untuk scan berikutnya dan foto peserta. Bila QR tidak terbaca, ketik beberapa **digit terakhir Nomor Buku Anggota** (mis. `004` untuk `020006.000.000.004`); daftar **peserta Verified** yang cocok muncul di bawah kolom dan cukup diketuk. Nomor 15 digit penuh juga tetap diterima.
 2. Arahkan kamera ke QR undangan. Cocokkan popup data anggota—nama, Nomor Buku Anggota, jenis, status anggota, dan status Verified—dengan orang yang hadir.
