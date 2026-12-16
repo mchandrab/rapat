@@ -8,10 +8,12 @@
     </a>
     <div class="dropdown-menu">
         <div class="dropdown-header text-secondary">Masuk sebagai {{ ucfirst(auth()->user()->role) }}</div>
-        <label class="form-check form-switch dropdown-item">
-            <input class="form-check-input" type="checkbox" data-theme-toggle>
-            <span class="form-check-label">Tema gelap</span>
-        </label>
+        <div class="dropdown-item">
+            <label class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" data-theme-toggle>
+                <span class="form-check-label">Tema gelap</span>
+            </label>
+        </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="dropdown-item"><i class="ti ti-logout me-2"></i>Keluar</button>

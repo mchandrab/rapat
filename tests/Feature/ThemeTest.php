@@ -65,7 +65,7 @@ class ThemeTest extends TestCase
         $posUserMenu = strpos($html, 'aria-label="Menu pengguna"');
         $this->assertNotFalse($posUserMenu);
         $posMenu = strpos($html, '<div class="dropdown-menu">', $posUserMenu);
-        $posToggle = strpos($html, 'form-check form-switch dropdown-item', $posMenu);
+        $posToggle = strpos($html, 'form-check form-switch mb-0', $posMenu);
         $posLogout = strpos($html, route('logout'), $posMenu);
 
         $this->assertNotFalse($posMenu);
@@ -73,6 +73,12 @@ class ThemeTest extends TestCase
         $this->assertNotFalse($posLogout);
         $this->assertLessThan($posLogout, $posToggle);
         $this->assertStringContainsString('data-bs-auto-close="outside"', $html);
+
+        // dropdown-item tidak boleh digabung dengan form-switch: padding dropdown-item menghapus
+        // padding form-check yang dibutuhkan margin negatif input, sehingga switch terdorong keluar kotak.
+        $this->assertStringNotContainsString('form-check form-switch dropdown-item', $html);
+        $this->assertStringContainsString('<div class="dropdown-item">', $html);
+        $this->assertStringContainsString('class="form-check-input" type="checkbox" data-theme-toggle', $html);
     }
 
     public function test_font_inter_lokal_tersedia(): void
