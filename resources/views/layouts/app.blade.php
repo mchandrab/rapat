@@ -28,12 +28,9 @@
                 </a>
             </div>
 
-            {{-- Tabler memindahkan .navbar-footer ke dasar sidebar pada layar lebar. --}}
-            <div class="navbar-footer ms-auto ms-lg-0">
-                <ul class="navbar-nav flex-row align-items-center justify-content-end gap-1">
-                    <li class="nav-item">
-                        @include('layouts.partials.theme-toggle')
-                    </li>
+            {{-- Sebelum collapse: di mobile tetap di baris atas, Tabler memindahkannya ke dasar sidebar di desktop. --}}
+            <div class="navbar-footer">
+                <ul class="navbar-nav">
                     @include('layouts.partials.user-menu')
                 </ul>
             </div>
@@ -48,7 +45,7 @@
                     </li>
 
                     @foreach (config('menu.'.auth()->user()->role, []) as $group)
-                        <li class="nav-item erat-nav-section mt-3">
+                        <li class="nav-item erat-nav-section">
                             <span class="nav-link text-secondary small text-uppercase fw-bold">{{ $group['label'] }}</span>
                         </li>
                         @foreach ($group['items'] as $item)

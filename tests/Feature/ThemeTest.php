@@ -35,6 +35,46 @@ class ThemeTest extends TestCase
             ->assertDontSee('<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">', false);
     }
 
+    public function test_sidebar_mengikuti_struktur_container_tabler(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $html = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+
+        // Tabler menumpuk kolom sidebar lewat aturan > [class^='container']; tanpa ini aside menjadi flex-row.
+        $this->assertMatchesRegularExpression(
+            '/<aside class="navbar navbar-vertical navbar-expand-lg"[^>]*>\s*<div class="container-fluid">/',
+            $html
+        );
+        $this->assertStringContainsString('<nav class="collapse navbar-collapse" id="sidebar-menu"', $html);
+
+        // Footer harus berada sebelum collapse: mobile menaruhnya di baris atas, desktop memindahkannya ke dasar via order:1.
+        $posFooter = strpos($html, 'class="navbar-footer"');
+        $posMenu = strpos($html, 'id="sidebar-menu"');
+        $this->assertNotFalse($posFooter);
+        $this->assertNotFalse($posMenu);
+        $this->assertLessThan($posMenu, $posFooter);
+    }
+
+    public function test_tombol_tema_berada_di_dalam_menu_pengguna(): void
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+
+        $html = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+
+        $posUserMenu = strpos($html, 'aria-label="Menu pengguna"');
+        $this->assertNotFalse($posUserMenu);
+        $posMenu = strpos($html, '<div class="dropdown-menu">', $posUserMenu);
+        $posToggle = strpos($html, 'form-check form-switch dropdown-item', $posMenu);
+        $posLogout = strpos($html, route('logout'), $posMenu);
+
+        $this->assertNotFalse($posMenu);
+        $this->assertNotFalse($posToggle);
+        $this->assertNotFalse($posLogout);
+        $this->assertLessThan($posLogout, $posToggle);
+        $this->assertStringContainsString('data-bs-auto-close="outside"', $html);
+    }
+
     public function test_font_inter_lokal_tersedia(): void
     {
         $this->assertFileExists(public_path('vendor/inter/InterVariable.woff2'));

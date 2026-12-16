@@ -64,6 +64,10 @@ html {
     font-size: 1.25rem;
 }
 
+.erat-app .navbar-vertical .navbar-nav {
+    --sidebar-nav-padding-y: 0.5rem;
+}
+
 .erat-nav-section .nav-link {
     padding-block: 0.25rem;
     font-size: 0.75rem;
@@ -128,21 +132,12 @@ html {
     display: none;
 }
 
-/* Header mobile: logo aplikasi di kiri, aksi tema/pengguna di kanan. */
-@media (max-width: 991.98px) {
-    .erat-app .navbar-vertical > .container-fluid {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
+/* ===== Shell aplikasi: sidebar vertical floating ===== */
 
-    /* Semua menu ada di bottom bar, jadi tombol menu tidak ditampilkan. */
+@media (max-width: 991.98px) {
+    /* Seluruh menu ada di bottom bar, jadi tombol menu tidak ditampilkan. */
     .erat-app .navbar-vertical > .container-fluid > .navbar-toggler {
         display: none;
-    }
-
-    .erat-app .navbar-vertical > .container-fluid > .navbar-brand {
-        margin-inline: 0;
     }
 }
 

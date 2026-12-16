@@ -9,8 +9,13 @@
 
         document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
             const label = dark ? 'Gunakan tema terang' : 'Gunakan tema gelap';
-            button.setAttribute('aria-label', label);
             button.setAttribute('title', label);
+
+            if (button.type === 'checkbox') {
+                button.checked = dark;
+            } else {
+                button.setAttribute('aria-label', label);
+            }
         });
     };
 
