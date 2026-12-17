@@ -79,6 +79,7 @@ class ThemeTest extends TestCase
         $this->assertStringNotContainsString('form-check form-switch dropdown-item', $html);
         $this->assertStringContainsString('<div class="dropdown-item">', $html);
         $this->assertStringContainsString('class="form-check-input" type="checkbox" data-theme-toggle', $html);
+        $this->assertStringContainsString('data-theme-label>Tema terang</span>', $html);
     }
 
     public function test_tombol_menu_mobile_membuka_sidebar_tanpa_bottom_nav(): void

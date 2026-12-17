@@ -11,7 +11,7 @@
         <div class="dropdown-item">
             <label class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" data-theme-toggle>
-                <span class="form-check-label">Tema gelap</span>
+                <span class="form-check-label" data-theme-label>Tema terang</span>
             </label>
         </div>
         <form method="POST" action="{{ route('logout') }}">

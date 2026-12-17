@@ -17,6 +17,12 @@
                 button.setAttribute('aria-label', label);
             }
         });
+
+        const teks = dark ? 'Tema gelap' : 'Tema terang';
+
+        document.querySelectorAll('[data-theme-label]').forEach((el) => {
+            el.textContent = teks;
+        });
     };
 
     document.addEventListener('click', (event) => {
